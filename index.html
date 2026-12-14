@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hold steady</title>
-<meta name="claude:search" content="A personal self-control training app with a 30-day plan, a daily habit checklist and a guided urge protocol with a 10-minute delay timer and intensity ratings. It also has a trading discipline section with a pre-trade rules check, daily limits and a trade journal, plus pattern charts. Calm deep-teal design, like a habit tracker or urge-surfing coach.">
+<meta name="claude:search" content="A personal self-control training app built around a full daily routine timeline from 7 AM to 10:30 PM, a 30-day plan, a daily checklist and a guided urge protocol with a 10-minute delay timer and intensity ratings. It also has a small trading discipline section with a pre-trade rules check, daily limits and a trade journal, plus pattern charts. Calm deep-teal design, like a habit tracker or urge-surfing coach.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -45,8 +45,38 @@ header{background:var(--band);color:var(--bandink)}
 .sos{display:grid;gap:12px}
 .urge{background:var(--acc);color:var(--accink);font-size:clamp(22px,3.4vw,30px);font-weight:800;border-radius:22px;padding:26px 20px;min-height:130px;box-shadow:0 10px 30px rgba(0,0,0,.25);line-height:1.1}
 .urge small{display:block;font-size:15px;font-weight:600;margin-top:8px;opacity:.85}
-.turge{background:#f3d9a4;color:#2a1a02;font-size:19px;border-radius:18px;padding:16px}
-.turge small{display:block;font-size:14px;font-weight:600;opacity:.8}
+.turge{background:rgba(255,255,255,.1);color:var(--bandink);font-size:15px;font-weight:600;border-radius:14px}
+.nowcard{background:rgba(255,255,255,.1);border-radius:16px;padding:14px 16px;cursor:pointer}
+.nowcard span{display:block;font-size:13px;color:var(--bandmut)}.nowcard b{font-size:20px}
+.two{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;align-items:start}
+.side{display:grid;gap:18px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.tl{margin-top:14px}
+.blk{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:14px;padding:14px 12px;border-radius:14px;border-left:3px solid var(--line);margin-left:2px}
+.blk+.blk{margin-top:4px}
+.blk .tm{font-weight:800;font-size:15px;color:var(--mut);font-variant-numeric:tabular-nums}
+.blk h3{margin-bottom:4px}
+.blk.now{background:var(--soft);border-left-color:var(--acc)}
+.blk.now .tm{color:var(--ink)}
+.blk.done{border-left-color:var(--good)}
+.nowtag,.donetag{font-size:12px;font-weight:800;border-radius:99px;padding:2px 9px;vertical-align:middle;margin-left:6px}
+.nowtag{background:var(--acc);color:var(--accink)}.donetag{background:var(--goodbg);color:var(--good)}
+.st{display:flex;gap:10px;align-items:center;font-weight:500;margin:2px 0;padding:6px 0;min-height:40px;cursor:pointer}
+.st input{width:22px;height:22px;flex:none;accent-color:var(--good)}
+.st.on span{color:var(--mut);text-decoration:line-through}
+.pri3{display:grid;gap:8px;margin-top:8px}
+.gt{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--band);color:var(--bandink);border-radius:12px;padding:10px 14px;margin-top:8px}
+.gt b{font-size:28px;font-variant-numeric:tabular-nums}.gt span{flex:1;font-size:14px}
+.gt button{color:var(--bandink);border-color:rgba(255,255,255,.3)}
+.lnk{display:inline-block;margin-top:6px;color:var(--good);font-weight:700}
+.proto{padding-left:0;list-style:none;counter-reset:p;margin:14px 0}
+.proto li{counter-increment:p;display:grid;grid-template-columns:2.4em minmax(0,1fr);column-gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.proto li::before{content:counter(p);grid-row:span 2;width:2em;height:2em;border-radius:50%;background:var(--band);color:var(--bandink);display:grid;place-items:center;font-weight:800}
+.proto span{font-size:15px;color:var(--mut)}
+.say2{font-size:19px;font-weight:700;border-left:4px solid var(--acc);padding-left:14px}
+.ph{padding:10px 12px;border-radius:12px;margin:6px 0}.ph.on{background:var(--soft);border-left:3px solid var(--acc)}
+.pr li{margin:6px 0;font-weight:600}
+@media(max-width:600px){.blk{grid-template-columns:minmax(0,1fr);gap:4px}}
 .sync{font-size:13px;color:var(--bandmut);text-align:center}
 nav{background:var(--band);border-top:1px solid rgba(255,255,255,.1);position:sticky;top:0;z-index:5}
 nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:6px}
@@ -150,12 +180,13 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
   </div>
   <div class="sos">
    <button class="urge" id="urgeBtn">Urge now<small>Stop, stand, leave. I'll walk you through it.</small></button>
-   <button class="turge" id="tradeUrgeBtn">Trade urge<small>FOMO, revenge, moving a stop, oversizing</small></button>
+   <div class="nowcard" id="nowCard"></div>
+   <button class="turge" id="tradeUrgeBtn">Trading urge? FOMO, revenge, moving a stop</button>
    <div class="sync" id="sync">Loading your data…</div>
   </div>
  </div>
  <nav><div class="wrap" id="tabs">
-  <a href="#today">Today</a><a href="#trading">Trading</a><a href="#log">Urge log</a><a href="#reflect">Reflect</a><a href="#plans">If-then plans</a><a href="#patterns">Patterns</a>
+  <a href="#today">My day</a><a href="#plan">My plan</a><a href="#log">Urge log</a><a href="#reflect">Reflect</a><a href="#plans">If-then plans</a><a href="#patterns">Patterns</a><a href="#trading">Trading</a>
  </div></nav>
 </header>
 <main><div class="wrap" id="view"></div></main>
@@ -177,20 +208,34 @@ const fmtT=ts=>new Date(ts).toLocaleString([], {weekday:'short',day:'numeric',mo
 const pct=(a,b)=>b?Math.round(100*a/b):0;
 
 const HABITS=[
- {id:'nophone',core:1,label:'No phone in bed',hint:'Get up without scrolling. Phone stays out of reach at night.'},
- {id:'drill',core:1,label:'5-minute mental drill',hint:'Repeat "I control my actions, not my urges", picture resisting, then breathe.'},
- {id:'move',core:1,label:'Any movement',hint:'A walk counts. So does ten minutes of bodyweight work.'},
- {id:'reflect',core:1,label:'9:30 PM reflection',hint:'Five questions in the Reflect tab. Analyse, don\'t punish.'},
- {id:'impulse',label:'3 harmless impulse interruptions',hint:'Want to check your phone? Stop, wait 5 seconds, notice, decide.',count:3},
+ {id:'wake',core:1,label:'Wake up without scrolling',hint:'Out of bed, no phone, no social media.'},
+ {id:'mental',core:1,label:'Morning mental training',hint:'10 minutes: repeat, visualise, breathe.'},
+ {id:'move',core:1,label:'Exercise or move my body',hint:'Morning exercise or the evening walk.'},
+ {id:'impulse',core:1,label:'Three harmless impulse interruptions',hint:'Stop, wait 5 seconds, notice, decide, return.'},
+ {id:'follow',core:1,label:'Follow my planned activities',hint:'My three priorities and focused work blocks.'},
+ {id:'protocol',core:1,label:'Use STOP–MOVE–REDIRECT when needed',hint:'Tick it if I used it, or if no urge needed it.'},
+ {id:'triggers',core:1,label:'Identify and manage triggers',hint:'The 8 PM check: name them, reduce exposure.'},
+ {id:'reflect',core:1,label:'Complete evening reflection',hint:'The 5 questions in Reflect. Analyse, don\'t punish.'},
+ {id:'sleep',core:1,label:'Protect my sleep',hint:'Phone away, wind down, 7 to 9 hours.'},
  {id:'rehearse',label:'Rehearse the interruption twice',hint:'30 seconds: reach for the trigger, stop, stand, walk away.',count:2},
- {id:'priorities',label:'Write 3 priorities',hint:'Before 8 AM. Phone away while you work on them.'},
- {id:'midday',label:'Midday reset',hint:'Stressed, bored, tired? Any urges? Am I starting to negotiate?'},
- {id:'focus',label:'Focused work blocks',hint:'45 minutes on, 10 off. No instant gratification on breaks.'},
- {id:'develop',label:'20 minutes of personal development',hint:'Read, study or practise a skill.'},
- {id:'triggers',label:'8 PM trigger check',hint:'Name tonight\'s risky situations and make them harder to reach.'},
- {id:'sleep',label:'Protect sleep',hint:'Phone away by 10:30. Aim for 7 to 9 hours.'},
  {id:'traderules',label:'Followed my trading rules today',hint:'Every trade passed the rule check, and I stopped at my limits.'}
 ];
+const ROUTINE=[
+ {id:'wake',at:420,t:'7:00',title:'Wake up',check:'wake',steps:['Get out of bed without scrolling','Make my bed','Drink water','Open the curtains','No social media yet']},
+ {id:'mind',at:430,t:'7:10',title:'Mental training',sub:'10 minutes.',check:'mental',steps:['2 min: repeat "I control my actions, not my urges."','3 min: picture myself resisting a familiar temptation','5 min: mindful breathing, back to the breath when thoughts appear'],timer:[['Repeat: "I control my actions, not my urges."',2],['Picture yourself resisting a familiar temptation',3],['Breathe. When a thought appears, come back to the breath',5]]},
+ {id:'ex',at:440,t:'7:20',title:'Physical exercise',sub:'Jogging, walking, cycling, the gym or bodyweight work.',check:'move',steps:['20–30 minutes of exercise'],timer:[['Exercise',25]]},
+ {id:'plan',at:480,t:'8:00',title:'Plan the day',steps:['Write down three priorities','Phone away while I focus on important tasks']},
+ {id:'imp',at:500,t:'Morning',title:'Impulse training',sub:'When I want to check my phone for no reason: stop, wait five seconds, notice the desire, make a conscious decision, go back to what I was doing.',check:'impulse',steps:['Interruption 1','Interruption 2','Interruption 3']},
+ {id:'mid',at:750,t:'12:30',title:'Midday reset',sub:'10 minutes. Am I stressed? Bored? Tired? Having urges? Starting to negotiate with myself?',steps:['10-minute check-in','Eat lunch','Take a walk if I can']},
+ {id:'work',at:780,t:'1:00–5:00',title:'Focused work',sub:'45-minute sessions with 10-minute breaks. No reaching for instant gratification on breaks.',check:'follow',steps:['Session 1','Session 2','Session 3','Session 4','Breaks without instant gratification'],timer:[['Focus. Phone away',45],['Break. Move, drink water, no scrolling',10]]},
+ {id:'pm',at:1050,t:'5:30',title:'Exercise or walking',sub:'Another short movement session, if it suits the day.',check:'move',steps:['Short movement session']},
+ {id:'dev',at:1080,t:'6:00',title:'Personal development',sub:'Reading, studying, learning a skill or working on a meaningful goal.',steps:['20 minutes of development'],timer:[['Read, study or practise',20]]},
+ {id:'trig',at:1200,t:'8:00',title:'Trigger management',sub:'My weak spots: being alone, boredom, stress, lying in bed, the phone late at night.',check:'triggers',steps:['Name tonight\'s risky situations','Reduce exposure: app limits, phone in another room']},
+ {id:'refl',at:1290,t:'9:30',title:'Evening reflection',sub:'If I made a mistake, analyse it. Don\'t punish yourself.',check:'reflect',steps:['Answer my 5 questions'],link:'reflect',linkText:'Open the reflection'},
+ {id:'wind',at:1320,t:'10:00',title:'Wind down',sub:'Until 10:30.',check:'sleep',steps:['Put my phone away','No aimless scrolling','Read something relaxing','Prepare for tomorrow','In bed in time for 7–9 hours']}
+];
+const PROTO=[['Stop','Interrupt the physical behaviour as soon as I recognise what\'s happening. Don\'t wait until I\'ve finished thinking about it.'],['Name it','"This is an urge. I recognise what\'s happening."'],['Refuse the negotiation','"I\'m not going to make an impulsive decision. I don\'t need to debate this."'],['Move','Change my environment. Stand up, leave the room, put the phone down, get away from the trigger.'],['Delay','Don\'t act on it for 10 minutes. Let the feeling exist without obeying it.'],['Redirect','Do a planned alternative: walk, read, shower, exercise or finish a task.'],['Continue','Return to my day without analysing the urge. If it stays, repeat the delay and redirect.']];
+const BARG=['Just this once','It won\'t matter','I\'ll stop tomorrow','I\'ve already resisted for so long','I deserve it','What\'s the harm?'];
 const PHASES=[
  {from:1,to:7,name:'Awareness and interruption',focus:'Catch urges early and move your body first. Use the protocol even for small urges, so it becomes a reflex.',try:'Today: the moment you notice, stand up before you think about it.'},
  {from:8,to:14,name:'No negotiation',focus:'Spot the bargaining stage. If you notice yourself arguing, that already settles it: the answer is no for now.',try:'Today: write down the exact words your mind uses to bargain.'},
@@ -207,13 +252,15 @@ const TURGES=['FOMO / chasing','Revenge trade','Moving my stop','Oversizing','Ov
 const TEMO=['Calm','Confident','Anxious','Frustrated','Greedy','Bored','Tired','Fearful'];
 const DEF_RULES=['The setup matches my written criteria','Risk is within my per-trade limit','Stop loss is set before I enter','Size is calculated, not guessed','I am not chasing or trying to win back a loss','I know my exit plan'];
 const DEF_RED=['Go for a walk','Cold water on my face','Read for 10 minutes','10 push-ups or squats','Shower','Do one small task','Close the charts','Message a friend'];
-const DEF_SET=()=>({start:dk(),habits:['nophone','drill','move','reflect'],redirects:DEF_RED.slice(),rules:DEF_RULES.slice(),maxTrades:3,maxLosses:2,saved:false});
+const DEF_SET=()=>({start:dk(),habits:HABITS.filter(h=>h.core).map(h=>h.id),redirects:DEF_RED.slice(),rules:DEF_RULES.slice(),maxTrades:3,maxLosses:2,saved:false});
 const LISTS=['days','urges','refl','plans','trades'];
 const TIPS=['Urges rise, peak and fade, like a wave. You only need to ride this one.','Where do you feel it? Chest, hands, stomach? Just notice it.','You don\'t need to make the urge go away. You only need to not obey it.','If your mind starts arguing, that settles it: no for now.','This feeling is temporary. Your decision was made when you were calm.','Breathe out slowly, longer than you breathe in.','An intrusive thought isn\'t an instruction.','Every minute you wait is a rep. This is the training.'];
 
 let S={set:DEF_SET(),days:{},urges:{},refl:{},plans:{},trades:{}};
 const LSK='holdsteady.v1';
 try{const o=JSON.parse(localStorage.getItem(LSK)||'null');if(o){for(const k in S)if(o[k])S[k]=o[k];S.set={...DEF_SET(),...S.set}}}catch(e){}
+const fixHabits=()=>{const core=HABITS.filter(h=>h.core).map(h=>h.id);S.set.habits=[...core,...(S.set.habits||[]).filter(id=>!core.includes(id)&&HABITS.some(h=>h.id===id))]};
+fixHabits();
 const local0=JSON.parse(JSON.stringify(S));
 const lsSave=()=>{try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}};
 let db=null,base=null,pending=false;
@@ -227,7 +274,7 @@ function del(kind,id){delete S[kind][id];lsSave();if(db)db.doc(base+'/lists/'+ki
 function pushAll(src){db.doc(base+'/settings').set(src.set).catch(()=>{});for(const k of LISTS)for(const id in src[k]){S[k][id]=src[k][id];db.doc(base+'/lists/'+k+'/'+id).set(src[k][id]).catch(()=>{})}}
 
 async function initDb(){
- if(!window.claude||!window.claude.use){syncMsg('Saved in this browser. Back up from the Today tab.');return}
+ if(!window.claude||!window.claude.use){syncMsg('Saved in this browser. Back up from the My plan tab.');return}
  const timer=setTimeout(()=>syncMsg('Saved in this browser'),10000);
  try{
   const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
@@ -238,7 +285,7 @@ async function initDb(){
   let pushed=false;
   db.doc(base+'/settings').onSnapshot(s=>{
    clearTimeout(timer);
-   if(s.exists){S.set={...DEF_SET(),...s.data()};lsSave()}
+   if(s.exists){S.set={...DEF_SET(),...s.data()};fixHabits();lsSave()}
    else if(!(s.metadata&&s.metadata.fromCache)&&local0.set.saved&&!pushed){pushed=true;pushAll(local0)}
    syncMsg('Synced to your Claude account');refresh();
   },()=>syncMsg('Saved in this browser'));
@@ -258,7 +305,7 @@ const dayNum=()=>Math.floor((pd(today())-pd(S.set.start))/864e5)+1;
 const phaseOf=n=>PHASES.find(p=>n>=p.from&&n<=p.to)||PHASES[3];
 const dayRec=k=>S.days[k]||{id:k,done:{},counts:{},skips:0,lock:false};
 const habitById=id=>HABITS.find(h=>h.id===id);
-const dayScore=k=>{const r=S.days[k];if(!r)return 0;const hs=S.set.habits;let d=0;for(const id of hs){const h=habitById(id);if(!h)continue;if(h.count?(r.counts?.[id]||0)>=h.count:r.done?.[id])d++}return hs.length?d/hs.length:0};
+const dayScore=k=>{if(!S.days[k])return 0;const hs=S.set.habits.filter(habitById);return hs.length?hs.filter(id=>checkDone(k,id)).length/hs.length:0};
 const urgeList=()=>Object.values(S.urges).sort((a,b)=>b.ts-a.ts);
 const tradeList=()=>Object.values(S.trades).sort((a,b)=>b.ts-a.ts);
 const tradesOn=k=>tradeList().filter(t=>t.date===k);
@@ -273,6 +320,7 @@ function header(){
  let h='';for(let i=0;i<30;i++){const k=dk(new Date(pd(S.set.start).getTime()+i*864e5+36e5*2));const sc=dayScore(k);const isT=i+1===n;h+=`<i class="${sc>=.99?'f':sc>=.5?'h':sc>0?'p':''}${isT?' t':''}" title="Day ${i+1}"></i>`}
  $('#dots').innerHTML=h;
  $('#princ').textContent=PRINC[pi%PRINC.length];
+ const nb=nowBlock(),nc=$('#nowCard');if(nb){nc.innerHTML='<span>Now in your routine</span><b>'+esc(nb.t)+' · '+esc(nb.title)+'</b>';nc.onclick=()=>{location.hash='today';setTimeout(()=>{const el=document.getElementById('b-'+nb.id);el&&el.scrollIntoView({block:'center'})},60)}}else{nc.innerHTML='<span>Outside routine hours</span><b>Rest and protect your sleep</b>';nc.onclick=null}
 }
 $('#nextPrinc').onclick=()=>{pi++;$('#princ').textContent=PRINC[pi%PRINC.length]};
 setInterval(()=>{pi++;$('#princ').textContent=PRINC[pi%PRINC.length]},20000);
@@ -282,27 +330,51 @@ const chipHtml=(name,opts,sel,multi)=>`<div class="chips" data-chips="${name}" d
 function readChips(root,name){const c=root.querySelector(`[data-chips="${name}"]`);if(!c)return null;const v=[...c.querySelectorAll('.chip.on')].map(b=>b.dataset.v);return c.dataset.multi==='1'?v:(v[0]||'')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-chips] .chip');if(!b)return;const c=b.parentElement;if(c.dataset.multi!=='1')c.querySelectorAll('.chip').forEach(x=>{if(x!==b){x.classList.remove('on');x.setAttribute('aria-pressed','false')}});b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'))});
 
+function blockDone(k,b){const r=dayRec(k);return b.steps.every((_,i)=>r.steps?.[b.id+':'+i])}
+function checkDone(k,id){const r=dayRec(k),h=habitById(id);if(!h)return false;if(h.count)return (r.counts?.[id]||0)>=h.count;if(r.done?.[id])return true;return ROUTINE.some(b=>b.check===id&&blockDone(k,b))}
+function nowBlock(){const d=new Date(),m=d.getHours()*60+d.getMinutes();let cur=null;for(const b of ROUTINE)if(m>=b.at)cur=b;if(m>=1350||m<420)return null;return cur}
+let GT=null;
+function gtHtml(b){if(!b.timer)return '';if(GT&&GT.id===b.id)return `<div class="gt" id="gt"><b id="gtc">--:--</b><span id="gtl"></span><button class="sm ghost" data-gtstop>Stop</button></div>`;return `<button class="sm" data-gt="${b.id}" style="margin-top:8px">Start guided timer (${b.timer.reduce((a,x)=>a+x[1],0)} min)</button>`}
 function vToday(){
- const n=dayNum(),p=phaseOf(Math.min(Math.max(n,1),30)),k=today(),r=dayRec(k);
+ const n=dayNum(),p=phaseOf(Math.min(Math.max(n,1),30)),k=today(),r=dayRec(k),nb=nowBlock();
  const active=S.set.habits.map(habitById).filter(Boolean),inactive=HABITS.filter(h=>!S.set.habits.includes(h.id));
  const us=urgeList().filter(u=>dk(new Date(u.ts))===k),res=us.filter(u=>u.outcome==='resisted').length;
- const done=active.filter(h=>h.count?(r.counts?.[h.id]||0)>=h.count:r.done?.[h.id]).length;
- return `<div class="grid">
- <div class="card"><h3>Today's checklist</h3><p class="mut small">${done} of ${active.length} done. Not about perfect days. Any rep counts.</p>
-  ${active.map(h=>{const c=h.count?(r.counts?.[h.id]||0):0;const on=h.count?c>=h.count:!!r.done?.[h.id];return `<div class="habit">${h.count?`<div class="counter"><button class="sm" data-cnt="${h.id}" data-d="-1" aria-label="Less">−</button><b>${c}/${h.count}</b><button class="sm" data-cnt="${h.id}" data-d="1" aria-label="More">+</button></div>`:`<button class="tick${on?' on':''}" data-tick="${h.id}" aria-pressed="${on}" aria-label="${esc(h.label)}">${on?'✓':''}</button>`}<div class="t"><b>${esc(h.label)}</b><span>${esc(h.hint)}</span></div>${h.core?'':`<button class="x" data-rmh="${h.id}" aria-label="Remove habit">Remove</button>`}</div>`}).join('')}
-  <details><summary>Add a habit</summary><p class="mut small">Add one a week, once the ones you have feel automatic. A small routine you keep beats a big one you drop.</p>
-  ${inactive.length?inactive.map(h=>`<div class="habit"><div class="t"><b>${esc(h.label)}</b><span>${esc(h.hint)}</span></div><button class="sm" data-addh="${h.id}">Add</button></div>`).join(''):'<p class="empty">Everything from your plan is in.</p>'}</details>
+ const done=active.filter(h=>checkDone(k,h.id)).length;
+ const tot=ROUTINE.reduce((a,b)=>a+b.steps.length,0),sd=ROUTINE.reduce((a,b)=>a+b.steps.filter((_,i)=>r.steps?.[b.id+':'+i]).length,0);
+ return `<div class="two">
+ <div class="card"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="flex:none">My daily routine</h2><span class="mut small" style="flex:none">${sd} of ${tot} steps</span></div>
+ <p class="mut small">Tick each step as you go. ${nb?'The highlighted block is what you should be doing now.':'Outside routine hours right now. Rest, and protect your sleep.'} Missing a step is fine. Pick up at the next block.</p>
+ <div class="tl">${ROUTINE.map(b=>{const now=nb&&nb.id===b.id,bd=blockDone(k,b);return `<div class="blk${now?' now':''}${bd?' done':''}" id="b-${b.id}"><div class="tm">${esc(b.t)}</div><div class="bd"><h3>${esc(b.title)}${now?' <span class="nowtag">Now</span>':''}${bd?' <span class="donetag">Done</span>':''}</h3>${b.sub?`<p class="small mut">${esc(b.sub)}</p>`:''}
+  ${b.steps.map((s,i)=>{const on=!!r.steps?.[b.id+':'+i];return `<label class="st${on?' on':''}"><input type="checkbox" data-step="${b.id}:${i}"${on?' checked':''}><span>${esc(s)}</span></label>`}).join('')}
+  ${b.id==='plan'?`<div class="pri3">${[0,1,2].map(i=>`<input data-pri="${i}" placeholder="Priority ${i+1}" value="${esc(r.pri?.[i]||'')}" aria-label="Priority ${i+1}" autocomplete="off">`).join('')}</div>`:''}
+  ${gtHtml(b)}${b.link?`<a class="lnk" href="#${b.link}">${esc(b.linkText)}</a>`:''}</div></div>`}).join('')}</div></div>
+ <div class="side">
+ <div class="focus"><h3>${n<1?'Before you start':'Days '+p.from+'–'+p.to+': '+esc(p.name)}</h3><p>${esc(p.focus)}</p><p><b>${esc(p.try)}</b></p></div>
+ <div class="card"><h3>Daily checklist</h3><p class="mut small">${done} of ${active.length} done. Ticks fill in by themselves when you finish the matching routine block. Not about perfect days.</p>
+  ${active.map(h=>{const c=h.count?(r.counts?.[h.id]||0):0;const on=checkDone(k,h.id);return `<div class="habit">${h.count?`<div class="counter"><button class="sm" data-cnt="${h.id}" data-d="-1" aria-label="Less">−</button><b>${c}/${h.count}</b><button class="sm" data-cnt="${h.id}" data-d="1" aria-label="More">+</button></div>`:`<button class="tick${on?' on':''}" data-tick="${h.id}" aria-pressed="${on}" aria-label="${esc(h.label)}">${on?'✓':''}</button>`}<div class="t"><b>${esc(h.label)}</b><span>${esc(h.hint)}</span></div>${h.core?'':`<button class="x" data-rmh="${h.id}" aria-label="Remove habit">Remove</button>`}</div>`}).join('')}
+  ${inactive.length?`<details><summary>Extra habits</summary>${inactive.map(h=>`<div class="habit"><div class="t"><b>${esc(h.label)}</b><span>${esc(h.hint)}</span></div><button class="sm" data-addh="${h.id}">Add</button></div>`).join('')}</details>`:''}
  </div>
- <div class="grid" style="grid-template-columns:minmax(0,1fr)">
- <div class="focus"><h3>${n<1?'Before you start':esc(p.name)}</h3><p>${esc(p.focus)}</p><p><b>${esc(p.try)}</b></p></div>
- <div class="card"><h3>Today so far</h3><div class="stat"><div><b>${us.length}</b><span>urges noticed</span></div><div><b>${res}</b><span>not acted on</span></div><div><b>${tradesOn(k).length}</b><span>trades taken</span></div></div>
+ <div class="card"><h3>Today so far</h3><div class="stat"><div><b>${us.length}</b><span>urges noticed</span></div><div><b>${res}</b><span>not acted on</span></div></div>
   <p class="mut small" style="margin-top:10px">Noticing counts. A logged slip is useful data, not a failure.</p></div>
- <div class="card"><h3>The protocol, in short</h3><p><b>Move first:</b> stop, stand, leave. <b>Then:</b> name it, refuse the debate, delay 10 minutes, redirect, carry on.</p><p class="mut small">The moment you notice, your body moves. Thinking comes after.</p>
- <details><summary>Your 30-day plan</summary>${PHASES.map(x=>`<p><b>Days ${x.from}–${x.to}: ${esc(x.name)}.</b> ${esc(x.focus)}</p>`).join('')}
- <label for="startDate">Day 1 is</label><div class="row"><input type="date" id="startDate" value="${esc(S.set.start)}"><button class="sm ghost" id="restart">Start again from today</button></div></details>
- <details><summary>When to get extra support</summary><p class="small">If thoughts become repetitive, distressing, or feel like they must be neutralised, or if checking, resisting or this routine itself starts to feel compulsive, talk to a GP or a therapist. CBT and ERP (exposure and response prevention) are well-supported treatments for that. Don't try to push thoughts away by force. Let them be there, and choose what you do.</p><p class="small">If you're ever in crisis, contact local emergency services or a crisis line.</p></details>
- <details><summary>Back up or restore your data</summary><p class="small">Everything is saved in this browser only. Download a backup every week or so, and use it to move your data to another device or browser.</p><div class="row"><button class="sm" id="exp">Download backup</button><button class="sm ghost" id="cpy">Copy backup</button></div><label for="imp">Restore from a backup file</label><input type="file" id="imp" accept="application/json,.json"><p class="small mut">Restoring merges the backup with what's already here.</p></details>
- </div></div></div>`;
+ </div></div>`;
+}
+function vPlan(){
+ const n=dayNum();
+ return `<div class="grid">
+ <div class="card"><h2>STOP–MOVE–REDIRECT</h2><p class="mut small">My emergency protocol for whenever temptation appears. The aim isn't to make the urge disappear. It's to choose my behaviour despite it.</p>
+  <ol class="proto">${PROTO.map(x=>`<li><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join('')}</ol>
+  <button class="pri" id="practice" style="width:100%">Practise it now (calm run-through)</button></div>
+ <div class="card"><h2>No negotiation</h2><p class="mut small">When temptation appears, my mind starts bargaining. These are the lines to recognise:</p>
+  <div class="chips" style="margin:10px 0">${BARG.map(x=>`<span class="chip">“${esc(x)}”</span>`).join('')}</div>
+  <p>My response:</p><p class="say2">“I recognise what I'm doing. I'm trying to negotiate with myself. I don't need to continue this conversation. My decision hasn't changed.”</p>
+  <p class="small">Make important decisions when calm, never when overwhelmed. This isn't never reconsidering. It's not letting an intense, temporary urge decide. <b>If I notice I'm arguing with myself, that settles it: no for now.</b></p></div>
+ <div class="card"><h2>My 30 days</h2>${PHASES.map(x=>{const on=n>=x.from&&n<=x.to;return `<div class="ph${on?' on':''}"><b>Days ${x.from}–${x.to} · ${esc(x.name)}${on?' · you are here':''}</b><p class="small">${esc(x.focus)}</p></div>`}).join('')}
+  <label for="startDate">Day 1 is</label><div class="row"><input type="date" id="startDate" value="${esc(S.set.start)}"><button class="sm ghost" id="restart">Start again from today</button></div></div>
+ <div class="card"><h2>My principles</h2><ol class="pr">${PRINC.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+  <p class="small mut">I don't expect to get rid of every unwanted thought or desire. I'm building control over how I respond to them.</p>
+  <details><summary>When to get extra support</summary><p class="small">If thoughts become repetitive, distressing, or feel like they must be neutralised, or if checking, resisting or this routine itself starts to feel compulsive, talk to a GP or a therapist. CBT and ERP (exposure and response prevention) are well-supported treatments for that. Don't try to push thoughts away by force. Let them be there, and choose what you do.</p><p class="small">If you're ever in crisis, contact local emergency services or a crisis line.</p></details>
+  ${db?'':`<details><summary>Back up or restore your data</summary><p class="small">Everything is saved in this browser only. Download a backup every week or so, and use it to move your data to another device or browser.</p><div class="row"><button class="sm" id="exp">Download backup</button><button class="sm ghost" id="cpy">Copy backup</button></div><label for="imp">Restore from a backup file</label><input type="file" id="imp" accept="application/json,.json"><p class="small mut">Restoring merges the backup with what's already here.</p></details>`}</div>
+ </div>`;
 }
 
 function vTrading(){
@@ -310,7 +382,7 @@ function vTrading(){
  const mt=+S.set.maxTrades||0,ml=+S.set.maxLosses||0;
  const why=r.lock?'You closed trading for today.':(mt&&ts.length>=mt)?`You've taken ${ts.length} of your ${mt} trades.`:(ml&&losses>=ml)?`You've hit ${losses} losing trades, your limit is ${ml}.`:'';
  const all=tradeList(),fol=all.filter(t=>t.followed==='yes').length;
- return `<div class="grid">
+ return `<p class="mut" style="margin:0 0 16px">A small add-on for trading: the same self-control, applied before every trade. A good trading day is one where you followed your rules.</p><div class="grid">
  <div>${why?`<div class="lock"><h3>Trading is closed for today</h3><p>${esc(why)} You set this limit when you were calm. There's nothing to decide now.</p><p style="color:var(--bandmut)">Close the platform. Log anything left, then go and do something else.</p></div>`:`
  <div class="card" id="gate"><h3>Before every trade</h3><p class="mut small">Tick each rule honestly. If one isn't true, that's your answer.</p>
   ${S.set.rules.map((x,i)=>`<label class="rule"><input type="checkbox" data-rule="${i}"><span>${esc(x)}</span></label>`).join('')}
@@ -323,7 +395,7 @@ function vTrading(){
   <label for="rulesTa">My trading rules, one per line</label><textarea id="rulesTa" rows="7">${esc(S.set.rules.join('\n'))}</textarea>
   <button class="pri sm" id="saveRules" style="margin-top:10px">Save limits and rules</button></details></div>
  </div>
- <div class="card"><h3>Log a trade</h3><p class="mut small">Success is following your rules, not the P&amp;L. ${all.length?`So far: rules followed on ${fol} of ${all.length} trades (${pct(fol,all.length)}%).`:''}</p>
+ <div class="card"><details${pendingFollowed?' open':''} style="border:0;margin:0;padding:0"><summary>Log a trade</summary><p class="mut small">Success is following your rules, not the P&amp;L. ${all.length?`So far: rules followed on ${fol} of ${all.length} trades (${pct(fol,all.length)}%).`:''}</p>
   <form id="tradeForm"><label for="tMkt">Market</label><input id="tMkt" placeholder="e.g. EURUSD, NQ, AAPL" autocomplete="off">
   <label>Did I follow all my rules?</label>${chipHtml('followed',[['yes','Yes, all of them'],['no','No']],pendingFollowed||'',false)}
   <label>Rules I broke, if any</label>${chipHtml('broken',S.set.rules,[],true)}
@@ -333,11 +405,11 @@ function vTrading(){
   <label>Result</label>${chipHtml('res',[['win','Win'],['loss','Loss'],['be','Breakeven'],['open','Still open']],'',false)}
   <label for="tR">Result in R (optional)</label><input id="tR" type="number" step="0.1" inputmode="decimal" placeholder="e.g. 1.5 or -1">
   <label for="tNote">Note</label><textarea id="tNote" placeholder="What happened, what I'd do the same or differently"></textarea>
-  <button class="pri" style="width:100%;margin-top:12px">Save trade</button></form></div>
- <div class="card"><h3>Recent trades</h3>${all.length?all.slice(0,25).map(t=>`<div class="entry"><div class="row" style="justify-content:space-between"><b style="flex:none">${esc(t.market||'Trade')}</b><span class="mut small" style="flex:none">${esc(fmtT(t.ts))}</span></div>
+  <button class="pri" style="width:100%;margin-top:12px">Save trade</button></form></details></div>
+ <div class="card"><details style="border:0;margin:0;padding:0"><summary>Recent trades (${all.length})</summary>${all.length?all.slice(0,25).map(t=>`<div class="entry"><div class="row" style="justify-content:space-between"><b style="flex:none">${esc(t.market||'Trade')}</b><span class="mut small" style="flex:none">${esc(fmtT(t.ts))}</span></div>
   <span class="tag ${t.followed==='yes'?'g':'s'}">${t.followed==='yes'?'Rules followed':'Rule broken'}</span>${t.result?`<span class="tag">${esc({win:'Win',loss:'Loss',be:'Breakeven',open:'Open'}[t.result]||t.result)}${t.r!==''&&t.r!=null?' · '+esc(t.r)+'R':''}</span>`:''}${t.urge&&t.urge!=='None'?`<span class="tag">${esc(t.urge)}</span>`:''}${t.emotion?`<span class="tag">${esc(t.emotion)}</span>`:''}
   ${(t.broken||[]).length?`<p class="small mut">Broke: ${esc(t.broken.join('; '))}</p>`:''}${t.excuse&&t.excuse!=='None'?`<p class="small">Excuse: “${esc(t.excuse)}”</p>`:''}${t.note?`<p class="small">${esc(t.note)}</p>`:''}
-  <button class="x" data-del="trades:${esc(t.id)}">Delete</button></div>`).join(''):'<p class="empty">No trades logged yet. Log every one, wins and losses alike.</p>'}</div>
+  <button class="x" data-del="trades:${esc(t.id)}">Delete</button></div>`).join(''):'<p class="empty">No trades logged yet. Log every one, wins and losses alike.</p>'}</details></div>
  </div>`;
 }
 let pendingFollowed='';
@@ -410,10 +482,10 @@ function vPatterns(){
  </div>`;
 }
 
-const VIEWS={today:vToday,trading:vTrading,log:vLog,reflect:vReflect,plans:vPlans,patterns:vPatterns};
+const VIEWS={today:vToday,plan:vPlan,trading:vTrading,log:vLog,reflect:vReflect,plans:vPlans,patterns:vPatterns};
 const cur=()=>{const h=location.hash.slice(1);return VIEWS[h]?h:'today'};
 function render(){header();const v=cur();$('#view').innerHTML=VIEWS[v]();document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));pending=false}
-function refresh(){const a=document.activeElement;if(a&&$('#view').contains(a)&&a.matches('input,textarea,select')){pending=true;header();return}render()}
+function refresh(){const a=document.activeElement;if(a&&$('#view').contains(a)&&a.matches('input:not([type=checkbox]),textarea,select')){pending=true;header();return}render()}
 $('#view').addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!$('#view').contains(document.activeElement))render()},50));
 window.addEventListener('hashchange',()=>{render();window.scrollTo({top:$('nav').offsetTop})});
 
@@ -430,6 +502,9 @@ V.addEventListener('click',e=>{
  else if(t.id==='restart'){if(t.dataset.sure){S.set.start=k;saveSet();render();toast('Day 1 is today. Your logs are kept.')}else{t.dataset.sure=1;t.textContent='Tap again to confirm'}}
  else if(t.id==='exp'){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='hold-steady-backup-'+k+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Backup downloaded')}
  else if(t.id==='cpy'){navigator.clipboard.writeText(JSON.stringify(S)).then(()=>toast('Backup copied. Paste it somewhere safe.'),()=>toast('Copy was blocked. Use Download instead.'))}
+ else if(t.dataset.gt){const b=ROUTINE.find(x=>x.id===t.dataset.gt);GT={id:b.id,seq:b.timer,idx:0,end:Date.now()+b.timer[0][1]*6e4};render();gtTick()}
+ else if(t.hasAttribute('data-gtstop')){GT=null;render()}
+ else if(t.id==='practice')openOv('life');
  else if(t.id==='quickLog')openOv('life',6);
  else if(t.id==='lockDay'){if(t.dataset.sure){const r=dayRec(k);r.lock=true;save('days',r);render()}else{t.dataset.sure=1;t.textContent='Tap again. No more trades today.'}}
  else if(t.id==='saveRules'){S.set.maxTrades=Math.max(0,parseInt($('#mt').value)||0);S.set.maxLosses=Math.max(0,parseInt($('#ml').value)||0);const rl=$('#rulesTa').value.split('\n').map(x=>x.trim()).filter(Boolean);if(rl.length)S.set.rules=rl;saveSet();render();toast('Saved')}
@@ -441,6 +516,8 @@ V.addEventListener('click',e=>{
  else if(t.id==='gateUrge')openOv('trade',0);
 });
 V.addEventListener('change',e=>{
+ if(e.target.dataset.step){const k=today(),r=dayRec(k);r.steps={...(r.steps||{})};r.steps[e.target.dataset.step]=e.target.checked;save('days',r);const y=scrollY;render();scrollTo(0,y);return}
+ if(e.target.dataset.pri!=null){const k=today(),r=dayRec(k);r.pri=[...(r.pri||['','',''])];r.pri[+e.target.dataset.pri]=e.target.value.slice(0,120);save('days',r);return}
  if(e.target.id==='startDate'&&e.target.value){S.set.start=e.target.value;saveSet();render()}
  if(e.target.id==='imp'&&e.target.files[0]){e.target.files[0].text().then(txt=>{const o=JSON.parse(txt);if(!o||typeof o!=='object'||!o.set)throw 0;S.set={...DEF_SET(),...o.set,saved:true};for(const k of LISTS)if(o[k]&&typeof o[k]==='object')S[k]={...S[k],...o[k]};lsSave();if(db){saveSet();for(const k of LISTS)for(const id in S[k])db.doc(base+'/lists/'+k+'/'+id).set(S[k][id]).catch(()=>{})}render();toast('Backup restored')}).catch(()=>toast('That file isn\'t a Hold steady backup'))}
  if(e.target.id==='rDate'&&e.target.value){reflDate=e.target.value;render()}
@@ -452,11 +529,12 @@ V.addEventListener('submit',e=>{
   save('trades',{id:nid(),ts:Date.now(),date:today(),market:$('#tMkt').value.trim().slice(0,60),followed:fol,broken:readChips(f,'broken'),urge:readChips(f,'turge'),emotion:readChips(f,'temo'),excuse:readChips(f,'texc'),result:readChips(f,'res'),r:$('#tR').value,note:$('#tNote').value.trim()});
   render();toast(fol==='yes'?'Logged. Rules followed is a win, whatever the P&L.':'Logged. Honest logging is how this gets better.');
  }
- if(f.id==='reflForm'){const k=$('#rDate').value||today();const o={id:k};RQ.forEach((_,i)=>o['q'+i]=$('#rq'+i).value.trim());o.well=$('#rqw').value.trim();save('refl',o);if(k===today()&&S.set.habits.includes('reflect')){const r=dayRec(k);r.done={...(r.done||{}),reflect:true};save('days',r)}render();toast('Reflection saved')}
+ if(f.id==='reflForm'){const k=$('#rDate').value||today();const o={id:k};RQ.forEach((_,i)=>o['q'+i]=$('#rq'+i).value.trim());o.well=$('#rqw').value.trim();save('refl',o);if(k===today()){const r=dayRec(k);r.done={...(r.done||{}),reflect:true};r.steps={...(r.steps||{}),'refl:0':true};save('days',r)}render();toast('Reflection saved')}
  if(f.id==='planForm'){const a=$('#pIf').value.trim(),b=$('#pThen').value.trim();if(!a||!b){toast('Fill in both parts');return}save('plans',{id:nid(),ts:Date.now(),cat:readChips(f,'pcat')||'life',if:a.replace(/^if\s+/i,''),then:b.replace(/^then\s+/i,'')});render();toast('Plan added')}
  if(f.id==='redForm'){const v=$('#redIn').value.trim();if(v){S.set.redirects=[...S.set.redirects,v.slice(0,60)];saveSet();render()}}
 });
 
+function gtTick(){clearInterval(gtTick.h);gtTick.h=setInterval(()=>{if(!GT)return clearInterval(gtTick.h);let rem=GT.end-Date.now();if(rem<=0){GT.idx++;if(GT.idx>=GT.seq.length){GT=null;clearInterval(gtTick.h);toast('Timer done. Tick it off.');render();return}GT.end=Date.now()+GT.seq[GT.idx][1]*6e4;rem=GT.end-Date.now();toast(GT.seq[GT.idx][0])}const c=$('#gtc'),l=$('#gtl');if(c){c.textContent=Math.floor(rem/6e4)+':'+String(Math.floor(rem%6e4/1e3)).padStart(2,'0');l.textContent=GT.seq[GT.idx][0]}},500)}
 let gateTimer=null;
 function runGate(btn){
  const boxes=[...V.querySelectorAll('[data-rule]')],ok=boxes.every(b=>b.checked),out=$('#gateOut');
