@@ -24,6 +24,7 @@ jobs:
       - run: node scripts/remind.js /tmp/sent.json
         env:
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          GH_TOKEN: ${{ github.token }}
           FORCE: ${{ github.event_name == 'workflow_dispatch' }}
       - name: Save what was sent
         if: always()

@@ -190,6 +190,33 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
 .toast.show{opacity:1}
 @media(max-width:600px){nav a{padding:10px 10px;font-size:15px}nav .wrap{gap:0;padding-inline:8px}.top{padding-block:18px}.dots{margin:12px 0 4px}}
 @media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}.urge{min-height:100px;padding:20px}}
+.dash .dhead{display:flex;justify-content:space-between;gap:16px;align-items:center}
+.dash h2{font-size:clamp(22px,4vw,30px);margin-top:4px}
+.score{flex:none;display:grid;place-content:center;justify-items:center;width:104px;height:104px;border-radius:50%;background:var(--band);color:var(--bandink);text-decoration:none;text-align:center}
+.score b{font-size:36px;line-height:1}.score span{font-size:11px;color:var(--bandmut);max-width:72px;line-height:1.15;margin-top:2px}
+.pbar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:16px}.pbar i{display:block;height:100%;background:var(--good);border-radius:99px}
+.objs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:16px}
+.obj{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:14px;padding:10px 12px}
+.obj>div{flex:1}.obj b{display:block;font-size:15px}.obj span{display:block;font-size:13px;color:var(--mut)}.obj a{color:var(--good);font-weight:700}
+.obj.on b{color:var(--mut);text-decoration:line-through}
+.obj .tick{width:40px;height:40px}
+.obj.nx{background:transparent;border:1px solid var(--line)}.obj .nxl{flex:none;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--acc)}
+.mainobj{grid-column:1/-1}
+.motiv{margin-top:14px;font-weight:700;color:var(--mut);font-size:15px}
+.parth{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:20px 0 6px 2px}
+.rb{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.card>h3+.rb{border:0}
+.rb .tm{flex:none;width:5.8em;font-weight:800;font-size:14px;color:var(--mut)}.rbt{flex:1}.rbt b{display:block}.rbt span.small{display:block}
+.bedit{background:var(--soft);border-radius:14px;padding:4px 14px 14px;margin:8px 0}
+.pt{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}.pt .tick{width:40px;height:40px}.pt>div{flex:1}
+.ptl{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--acc)}.pt p{margin:2px 0 0}.pt.on p{color:var(--mut)}
+.why{background:var(--soft);border-radius:12px;padding:10px 12px;margin:10px 0}
+.pdays{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin-top:6px}
+.pd{min-height:38px;padding:0;border-radius:10px;font-size:14px}.pd.h{background:var(--goodbg);color:var(--good)}.pd.f{background:var(--good);color:#fff}.pd.t{outline:2px solid var(--acc)}.pd.v{box-shadow:inset 0 0 0 2px var(--ink)}
+.ten .clock{margin:10px 0}.ten p{color:var(--bandmut)}
+.chal.on{border-color:var(--good)}
+.grid14{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;margin:16px 0 8px}.g14{background:var(--soft);border-radius:8px;padding:6px 2px;text-align:center;font-size:11px}.g14 b{display:block;font-size:11px;overflow-wrap:anywhere}.g14.on{background:var(--goodbg);color:var(--good)}
+.c30{gap:2px}.c30 div i{max-width:none}
+@media(max-width:600px){.grid14{grid-template-columns:repeat(7,minmax(0,1fr))}.score{width:84px;height:84px}.score b{font-size:28px}.rb .tm{width:4.8em;font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -208,7 +235,7 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
   </div>
  </div>
  <nav><div class="wrap" id="tabs">
-  <a href="#today">Today</a><a href="#reflect">Reflect</a><a href="#progress">Progress</a><a href="#toolkit">Toolkit</a><a href="#trading">Trading</a>
+  <a href="#today">Today</a><a href="#routine">Routine</a><a href="#training">Training</a><a href="#reflect">Reflect</a><a href="#progress">Progress</a><a href="#toolkit">Toolkit</a><a href="#trading">Trading</a>
  </div></nav>
 </header>
 <main><div class="wrap" id="view"></div></main>
@@ -261,10 +288,10 @@ const ROUTINE=[
 const PROTO=[['Stop','Interrupt the physical behaviour as soon as I recognise what\'s happening. Don\'t wait until I\'ve finished thinking about it.'],['Name it','"This is an urge. I recognise what\'s happening."'],['Refuse the negotiation','"I\'m not going to make an impulsive decision. I don\'t need to debate this."'],['Move','Change my environment. Stand up, leave the room, put the phone down, get away from the trigger.'],['Delay','Don\'t act on it for 10 minutes. Let the feeling exist without obeying it.'],['Redirect','Do a planned alternative: walk, read, shower, exercise or finish a task.'],['Continue','Return to my day without analysing the urge. If it stays, repeat the delay and redirect.']];
 const BARG=['Just this once','It won\'t matter','I\'ll stop tomorrow','I\'ve already resisted for so long','I deserve it','What\'s the harm?'];
 const PHASES=[
- {from:1,to:7,name:'Awareness and interruption',focus:'Catch urges early and move your body first. Use the protocol even for small urges, so it becomes a reflex.',try:'Today: the moment you notice, stand up before you think about it.'},
- {from:8,to:14,name:'No negotiation',focus:'Spot the bargaining stage. If you notice yourself arguing, that already settles it: the answer is no for now.',try:'Today: write down the exact words your mind uses to bargain.'},
- {from:15,to:21,name:'Discomfort tolerance',focus:'Let the urge sit in your body without obeying it. Rate it, watch it peak, watch it fade.',try:'Today: during one delay, stay with the feeling for the full ten minutes.'},
- {from:22,to:30,name:'Consistency',focus:'Use the tools on your own. Look at your patterns and fix your weakest spot.',try:'Today: check Patterns and pick one trigger to design out of your day.'}
+ {from:1,to:7,name:'Awareness',focus:'Understand your habits, triggers and weak spots.',try:'Today: do the programme day in Training.'},
+ {from:8,to:14,name:'Structure',focus:'Build a daily routine you actually follow.',try:'Today: do the programme day in Training.'},
+ {from:15,to:21,name:'Self-control',focus:'Resist impulses, hold focus, delay rewards.',try:'Today: do the programme day in Training.'},
+ {from:22,to:30,name:'Consistency',focus:'Keep going when motivation is low.',try:'Today: do the programme day in Training.'}
 ];
 const PRINC=['Wanting something doesn\'t mean I need to do it.','An intrusive thought isn\'t an instruction.','I don\'t need to eliminate an urge before I can resist it.','Interrupt unwanted behaviour as early as possible.','Don\'t rely on motivation. Rely on rules made when calm.','My environment should support my goals.','One mistake doesn\'t erase my progress.','Measure improvement by actions, not intentions.','If I\'m arguing with myself, the answer is no for now.','In trading, a good day is a day I followed my rules.'];
 const TRIG=['Boredom','Stress','Tired','Alone','Lying in bed','Phone late at night','Social media','After a loss','Market moving fast','Other'];
@@ -277,10 +304,10 @@ const TEMO=['Calm','Confident','Anxious','Frustrated','Greedy','Bored','Tired','
 const DEF_RULES=['The setup matches my written criteria','Risk is within my per-trade limit','Stop loss is set before I enter','Size is calculated, not guessed','I am not chasing or trying to win back a loss','I know my exit plan'];
 const DEF_RED=['Go for a walk','Cold water on my face','Read for 10 minutes','10 push-ups or squats','Shower','Do one small task','Close the charts','Message a friend'];
 const DEF_SET=()=>({start:dk(),habits:HABITS.filter(h=>h.core).map(h=>h.id),redirects:DEF_RED.slice(),rules:DEF_RULES.slice(),maxTrades:3,maxLosses:2,saved:false});
-const LISTS=['days','urges','refl','plans','trades'];
+const LISTS=['days','urges','refl','plans','trades','train','prog'];
 const TIPS=['Urges rise, peak and fade, like a wave. You only need to ride this one.','Where do you feel it? Chest, hands, stomach? Just notice it.','You don\'t need to make the urge go away. You only need to not obey it.','If your mind starts arguing, that settles it: no for now.','This feeling is temporary. Your decision was made when you were calm.','Breathe out slowly, longer than you breathe in.','An intrusive thought isn\'t an instruction.','Every minute you wait is a rep. This is the training.'];
 
-let S={set:DEF_SET(),days:{},urges:{},refl:{},plans:{},trades:{},del:{}};
+let S={set:DEF_SET(),days:{},urges:{},refl:{},plans:{},trades:{},train:{},prog:{},del:{}};
 const LSK='holdsteady.v1';
 try{const o=JSON.parse(localStorage.getItem(LSK)||'null');if(o){for(const k in S)if(o[k])S[k]=o[k];S.set={...DEF_SET(),...S.set}}}catch(e){}
 const fixHabits=()=>{const core=HABITS.filter(h=>h.core).map(h=>h.id);S.set.habits=[...core,...(S.set.habits||[]).filter(id=>!core.includes(id)&&HABITS.some(h=>h.id===id))]};
@@ -342,7 +369,7 @@ function header(){
  $('#dayTitle').textContent=n<1?'Starts '+pd(S.set.start).toLocaleDateString([], {day:'numeric',month:'short'}):n<=30?'Day '+n+' of 30':'Day '+n+', past the 30';
  $('#phaseLine').textContent=n>30?'Keep going: consistency is the skill now':'Week '+Math.ceil(Math.min(n,30)/7.5+.01)+' · '+p.name;
  if(n>=1&&n<=30)$('#phaseLine').textContent=(n<=7?'Week 1':n<=14?'Week 2':n<=21?'Week 3':'Week 4')+' · '+p.name;
- let h='';for(let i=0;i<30;i++){const k=dk(new Date(pd(S.set.start).getTime()+i*864e5+36e5*2));const sc=dayScore(k);const isT=i+1===n;h+=`<i class="${sc>=.99?'f':sc>=.5?'h':sc>0?'p':''}${isT?' t':''}" title="Day ${i+1}"></i>`}
+ let h='';for(let i=0;i<30;i++){const k=dk(new Date(pd(S.set.start).getTime()+i*864e5+36e5*2));const sc=scoreOf(k)/100;const isT=i+1===n;h+=`<i class="${sc>=.8?'f':sc>=.5?'h':sc>0?'p':''}${isT?' t':''}" title="Day ${i+1}"></i>`}
  $('#dots').innerHTML=h;
  const pe=$('#princ');if(pe)pe.textContent=PRINC[pi%PRINC.length];
  const nb=nowBlock(),nc=$('#nowCard');if(nb){nc.innerHTML='<span>Now in your routine</span><b>'+esc(nb.t)+' · '+esc(nb.title)+'</b>';nc.onclick=()=>{location.hash='today';setTimeout(()=>{const el=document.getElementById('b-'+nb.id);el&&el.scrollIntoView({block:'center'})},60)}}else if(wakeOf(today())==null&&new Date().getHours()>=4&&new Date().getHours()<15){nc.innerHTML='<span>Your day hasn\'t started</span><b>Tap here, then "I\'m up"</b>';nc.onclick=()=>{location.hash='today';window.scrollTo({top:$('nav').offsetTop})}}else{nc.innerHTML='<span>Outside routine hours</span><b>Rest and protect your sleep</b>';nc.onclick=null}
@@ -355,13 +382,13 @@ function readChips(root,name){const c=root.querySelector(`[data-chips="${name}"]
 document.addEventListener('click',e=>{const b=e.target.closest('[data-chips] .chip');if(!b)return;const c=b.parentElement;if(c.dataset.multi!=='1')c.querySelectorAll('.chip').forEach(x=>{if(x!==b){x.classList.remove('on');x.setAttribute('aria-pressed','false')}});b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'))});
 
 function blockDone(k,b){const r=dayRec(k);return b.steps.every((_,i)=>r.steps?.[b.id+':'+i])}
-function checkDone(k,id){const r=dayRec(k),h=habitById(id);if(!h)return false;if(h.count)return (r.counts?.[id]||0)>=h.count;if(r.done?.[id])return true;return ROUTINE.some(b=>b.check===id&&blockDone(k,b))}
+function checkDone(k,id){const r=dayRec(k),h=habitById(id);if(!h)return false;if(h.count)return (r.counts?.[id]||0)>=h.count;if(r.done?.[id])return true;return blocks().some(b=>b.check===id&&blockDone(k,b))}
 const DEF_WAKE=420;
 const wakeOf=k=>{const w=dayRec(k).wake;return typeof w==='number'?w:null};
 const fmtM=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60);return ((h+11)%12+1)+':'+String(m%60).padStart(2,'0')+(h<12?' am':' pm')};
 const hhmm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
-function sched(k){const w=wakeOf(k),base=w??DEF_WAKE;return ROUTINE.map(b=>{const at=b.fixed?b.at:base+b.off;return {...b,at,t:b.lbl||(fmtM(at)+(b.dur?' – '+fmtM(at+b.dur):''))}}).sort((a,b)=>a.at-b.at)}
-function nowBlock(){const k=today(),w=wakeOf(k),d=new Date();let m=d.getHours()*60+d.getMinutes();if(m<240)m+=1440;const L=sched(k);let cur=null;for(const b of L){if(!b.fixed&&w==null)continue;if(m>=b.at&&(!b.len||m<b.at+b.len))cur=b}const wd=L.find(b=>b.id==='wind');if(w!=null&&wd&&m>=wd.at+30&&!(cur&&cur.fixed))return null;return cur}
+function sched(k){const w=wakeOf(k),base=w??DEF_WAKE;const po=p=>PARTS.findIndex(x=>x[0]===p);return blocks().map(b=>{const at=b.mode==='clock'?b.at:b.mode==='none'?null:base+(b.off||0);return {...b,fixed:b.mode==='clock',at,part:partOf(b,at),t:at==null?'Anytime':b.lbl||(fmtM(at)+(b.dur?' – '+fmtM(at+b.dur):''))}}).sort((a,b)=>(po(a.part)-po(b.part))||((a.at??1e5)-(b.at??1e5)))}
+function nowBlock(){const k=today(),w=wakeOf(k),d=new Date();let m=d.getHours()*60+d.getMinutes();if(m<240)m+=1440;const L=sched(k);let cur=null;for(const b of L){if(b.at==null||(!b.fixed&&w==null))continue;if(m>=b.at&&(!b.len||m<b.at+b.len))cur=b}const wd=L.find(b=>b.id==='wind');if(w!=null&&wd&&m>=wd.at+30&&!(cur&&cur.fixed))return null;return cur}
 let GT=null;
 function gtHtml(b){if(!b.timer)return '';if(GT&&GT.id===b.id)return `<div class="gt" id="gt"><b id="gtc">--:--</b><span id="gtl"></span><button class="sm ghost" data-gtstop>Stop</button></div>`;return `<button class="sm" data-gt="${b.id}" style="margin-top:8px">Start guided timer (${b.timer.reduce((a,x)=>a+x[1],0)} min)</button>`}
 function wakeBar(k){const w=wakeOf(k);return w==null?`<div class="wakebar"><button class="go2" id="imUp">I'm up. Start my day</button><div class="row" style="align-items:center"><label for="wakeT" class="small" style="margin:0;flex:none">Woke up earlier?</label><input type="time" id="wakeT" style="flex:1 1 120px"></div><p class="small mut" style="margin:0">Your routine runs from whenever you get up. Until you start, the times below assume ${fmtM(DEF_WAKE)}. Market check-ins stay at 2:25 and 2:55 pm.</p></div>`:`<div class="wakebar on"><span>Day started at <b>${fmtM(w)}</b>. Every time below follows from that.</span><label class="small" style="margin:0;display:flex;gap:8px;align-items:center">Change <input type="time" id="wakeT" value="${hhmm(w)}" style="width:auto"></label></div>`}
@@ -393,7 +420,7 @@ const intro=(t)=>`<p class="intro">${t}</p>`;
 const sec=(id,title,desc,body)=>`<section class="sec" id="s-${id}"><h2>${title}</h2>${desc?`<p class="sd">${desc}</p>`:''}${body}</section>`;
 function vToolkit(){
  const n=dayNum();
- const jump=[['now','In the moment'],['ifthen','If-then plans'],['plan','30 days and principles'],['phone','Phone setup'],['more','Sync and settings']];
+ const jump=[['now','In the moment'],['ifthen','If-then plans'],['plan','Principles'],['phone','Phone setup'],['more','Sync and settings']];
  return intro('Everything you use to stay in control: what to do in the moment, rules you set while calm, and how to set up your phone.')+
  `<div class="jump">${jump.map(j=>`<button class="sm ghost" data-jump="${j[0]}">${j[1]}</button>`).join('')}</div>`+
  sec('now','In the moment','When an urge hits, press <b>Urge now</b> at the top. This is what it walks you through.',`<div class="grid">
@@ -406,7 +433,7 @@ function vToolkit(){
   <p class="small"><b>If I notice I'm arguing with myself, that settles it: no for now.</b> Big decisions get made when calm, never in the middle of an urge.</p></div></div>`)+
  sec('ifthen','If-then plans','Decide now, while you\'re calm, exactly what you\'ll do in a risky moment. When it happens, there\'s nothing left to debate.',vPlans())+
  sec('plan','My 30 days and principles','',`<div class="grid">
- <div class="card"><h3>My 30 days</h3>${PHASES.map(x=>{const on=n>=x.from&&n<=x.to;return `<div class="ph${on?' on':''}"><b>Days ${x.from}–${x.to} · ${esc(x.name)}${on?' · you are here':''}</b><p class="small">${esc(x.focus)}</p></div>`}).join('')}</div>
+ <div class="card"><h3>30-day programme</h3><p class="small">Awareness, Structure, Self-control, Consistency. A lesson, an exercise and a challenge every day.</p><a class="lnk" href="#training">Open today\'s programme day</a></div>
  <div class="card"><h3>My principles</h3><ol class="pr">${PRINC.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
   <p class="small mut">I don't expect to get rid of every unwanted thought or desire. I'm building control over how I respond to them.</p></div></div>`)+
  sec('phone','Phone setup','Reminders through the day, and blocking trading apps when an urge hits.',`<div class="grid">${vRemind()}${vBlock()}</div>`)+
@@ -417,7 +444,7 @@ function vToolkit(){
 function vProgress(){
  return intro('How you\'re doing over time. Every urge and slip you log shows up here, so you can see your weak spots and fix them.')+
  `<div class="row" style="margin-bottom:18px"><button class="pri" id="quickLog" style="flex:none">Log an urge after the fact</button></div>`+
- vPatterns()+sec('log','Urge log','Every urge you\'ve logged, newest first.',vLog());
+ scoreHtml()+sec('urges','Urges and triggers','',vPatterns())+sec('log','Urge log','Every urge you\'ve logged, newest first.',vLog());
 }
 const PRESTATE=['Calm','Rested','Focused','Tired','Stressed','Frustrated','Bored','FOMO','Want to win back a loss'];
 const BADSTATE=['Tired','Stressed','Frustrated','FOMO','Want to win back a loss'];
@@ -456,6 +483,7 @@ function vTrading(){
   <label for="rulesTa">My trading rules, one per line</label><textarea id="rulesTa" rows="7">${esc(S.set.rules.join('\n'))}</textarea>
   <button class="pri sm" id="saveRules" style="margin-top:10px">Save limits and rules</button></details></div>
  </div>
+ ${postHtml()}
  <div class="card"><details${pendingFollowed?' open':''} style="border:0;margin:0;padding:0"><summary>Log a trade</summary><p class="mut small">Success is following your rules, not the P&amp;L. ${all.length?`So far: rules followed on ${fol} of ${all.length} trades (${pct(fol,all.length)}%).`:''}</p>
   <form id="tradeForm"><label for="tMkt">Market</label><input id="tMkt" placeholder="e.g. EURUSD, NQ, AAPL" autocomplete="off">
   <label>Did I follow all my rules?</label>${chipHtml('followed',[['yes','Yes, all of them'],['no','No']],pendingFollowed||'',false)}
@@ -542,8 +570,8 @@ function vPatterns(){
  </div>`;
 }
 
-const VIEWS={today:vToday,reflect:vReflect,progress:vProgress,toolkit:vToolkit,trading:vTrading};
-const ALIAS={plan:'toolkit',plans:'toolkit',patterns:'progress',log:'progress'};
+const VIEWS={today:vToday2,routine:vRoutine,training:vTraining,reflect:vReflect2,progress:vProgress,toolkit:vToolkit,trading:vTrading};
+const ALIAS={plan:'toolkit',plans:'toolkit',patterns:'progress',log:'progress',programme:'training',program:'training'};
 const cur=()=>{const h=location.hash.slice(1);return VIEWS[h]?h:ALIAS[h]||'today'};
 function render(){header();const v=cur();$('#view').innerHTML=VIEWS[v]();document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));pending=false}
 function refresh(){const a=document.activeElement;if(a&&$('#view').contains(a)&&a.matches('input:not([type=checkbox]),textarea,select')){pending=true;header();return}render()}
@@ -563,7 +591,7 @@ V.addEventListener('click',e=>{
  else if(t.id==='restart'){if(t.dataset.sure){S.set.start=k;saveSet();render();toast('Day 1 is today. Your logs are kept.')}else{t.dataset.sure=1;t.textContent='Tap again to confirm'}}
  else if(t.id==='exp'){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='hold-steady-backup-'+k+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Backup downloaded')}
  else if(t.id==='cpy'){navigator.clipboard.writeText(JSON.stringify(S)).then(()=>toast('Backup copied. Paste it somewhere safe.'),()=>toast('Copy was blocked. Use Download instead.'))}
- else if(t.dataset.gt){const b=ROUTINE.find(x=>x.id===t.dataset.gt);GT={id:b.id,seq:b.timer,idx:0,end:Date.now()+b.timer[0][1]*6e4};render();gtTick()}
+ else if(t.dataset.gt){const b=blocks().find(x=>x.id===t.dataset.gt);GT={id:b.id,seq:b.timer,idx:0,end:Date.now()+b.timer[0][1]*6e4};render();gtTick()}
  else if(t.hasAttribute('data-gtstop')){GT=null;render()}
  else if(t.id==='practice')openOv('life');
  else if(t.id==='syncGo')syncNow(true);
@@ -614,6 +642,310 @@ V.addEventListener('submit',e=>{
  if(f.id==='planForm'){const a=$('#pIf').value.trim(),b=$('#pThen').value.trim();if(!a||!b){toast('Fill in both parts');return}save('plans',{id:nid(),ts:Date.now(),cat:readChips(f,'pcat')||'life',if:a.replace(/^if\s+/i,''),then:b.replace(/^then\s+/i,'')});render();toast('Plan added')}
  if(f.id==='redForm'){const v=$('#redIn').value.trim();if(v){S.set.redirects=[...S.set.redirects,v.slice(0,60)];saveSet();render()}}
 });
+
+/* ================= v2: routine builder, training, programme, score ================= */
+const PARTS=[['morning','Morning'],['afternoon','Afternoon'],['evening','Evening']];
+const DEF_REM=['pre','mkt'];
+const defBlocks=()=>ROUTINE.map(b=>({...b,steps:b.steps.slice(),mode:b.fixed?'clock':'wake',rem:DEF_REM.includes(b.id)}));
+const blocks=()=>Array.isArray(S.set.blocks)&&S.set.blocks.length?S.set.blocks:defBlocks();
+const partOf=(b,at)=>at==null?(b.part||'morning'):at<720?'morning':at<1020?'afternoon':'evening';
+const addD=(k,n)=>dk(new Date(pd(k).getTime()+n*864e5+72e5));
+const lastDays=(n,from)=>{from=from||today();return Array.from({length:n},(_,i)=>addD(from,i-(n-1)))};
+const longDate=k=>pd(k).toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'});
+
+/* ---------- the 30-day programme ---------- */
+const STAGES=[{from:1,to:7,name:'Awareness',d:'Understand your habits, triggers and weak spots.'},{from:8,to:14,name:'Structure',d:'Build a daily routine you actually follow.'},{from:15,to:21,name:'Self-control',d:'Resist impulses, hold focus, delay rewards.'},{from:22,to:30,name:'Consistency',d:'Keep going when motivation is low.'}];
+const stageOf=n=>STAGES.find(s=>n>=s.from&&n<=s.to)||STAGES[3];
+const PROG=[
+['Notice the gap','Every impulse has a short gap between the urge and the action. Self-control lives in that gap, and the first skill is simply seeing it.','Log every urge today the moment you notice it, including the ones you act on. Use Urge now or the 10-minute rule.','Catch 3 urges before acting, and write down what each one wanted.','You can\'t interrupt what you don\'t notice. Awareness comes before control.'],
+['Map your triggers','Most urges are set off by a situation, a feeling or a time of day. They\'re predictable, which means they can be planned for.','Write your top 5 trigger situations: place, time, feeling, people, device.','Keep your phone in another room for a full 2-hour work block.','Once you know your triggers, you can design them out instead of fighting them with willpower.'],
+['Hear the bargain','Giving in nearly always starts with a sentence: "just this once", "I\'ll start after this", "it won\'t matter".','Write the exact words your mind used today when it wanted to delay or give in.','Each time you hear one of those sentences, say "that\'s the bargain" and stand up.','Naming the excuse turns it from a reason into a warning sign.'],
+['Know your energy','Self-control is weaker when you\'re tired, hungry or stressed. That\'s biology, not weakness.','Rate your energy from 1 to 10 in the morning, at midday and in the evening.','Put your hardest task in your highest-energy slot tomorrow, and protect that slot.','Working with your energy beats fighting it every day.'],
+['Find the leaks','Procrastination hides in small, untracked gaps: five minutes here, ten there.','Write what you actually did each hour from waking up until lunch.','No phone for the first 60 minutes after you wake up.','You can only fix the leaks you can see.'],
+['Ride the wave','Urges rise, peak and fade within minutes if you don\'t feed them.','During your next urge, rate it at the start and every 2 minutes while you wait.','Complete one full 10-minute rule without acting on the urge.','Watching an urge fade proves you can outlast it.'],
+['Week 1 review','Patterns tell the truth, single days don\'t.','Read this week\'s reflections and the Progress tab. Write down your top trigger and your top excuse.','Write one if-then plan for your number one trigger (Toolkit → If-then plans).','Turning what you\'ve seen into a plan is where change starts.'],
+['Set your anchors','A routine needs a few anchors that don\'t move: when you get up, your first task, and bedtime.','Set or check your three anchors in the Routine tab.','Hit all three anchors today.','Anchors remove daily decisions, and fewer decisions means fewer chances to negotiate.'],
+['Decide the night before','Mornings fall apart when you decide what to do in the morning.','Tonight, write tomorrow\'s main objective in your reflection, plus the very first task.','Start that first task within 15 minutes of getting up tomorrow.','Deciding in advance turns starting into following.'],
+['Shrink the start','Procrastination is mostly avoiding the first two minutes of a task, not the task itself.','Break your hardest task down until the first step takes under 2 minutes.','Do that first step the moment you sit down, before checking anything.','Starting is the hard part. Momentum does the rest.'],
+['Design your space','It\'s easier to avoid a temptation than to resist it.','Change 3 things in your environment: log out of an app, charge your phone outside the bedroom, put your work where you\'ll see it.','Keep all 3 changes in place for the whole day.','Your environment makes choices before your willpower has to.'],
+['Train your focus','Attention is trained like a muscle: set reps, then rest.','Run two 45-minute focus sessions with the guided timer in your routine.','No phone and no new tabs during either session.','Deep focus is a skill. Repetition builds it.'],
+['Shut the day down','Evenings drift when the day has no clear end.','Write a 4-step shutdown ritual, for example: tidy, plan tomorrow, phone away, read.','Do the ritual tonight and be in bed on time.','A good morning starts the night before.'],
+['Week 2 review','Structure only works if it\'s realistic.','Check Routine → consistency and find the block you miss most.','Fix that block today: move it, shrink it, or give it a clear trigger.','Adjusting the plan beats blaming yourself.'],
+['No negotiation','If you\'re arguing with yourself, the answer is no for now.','Write 3 rules you\'ll keep without debate, such as no phone in bed.','Keep all 3 today. Notice every time you want to renegotiate.','Rules made when calm protect you from decisions made mid-craving.'],
+['Delay a reward','Delaying gratification is a skill, and it gets stronger with reps.','Pick something you\'d normally have straight away: a snack, a video, a game.','Delay it by 2 hours, then decide calmly whether you still want it.','Every delay teaches your brain that wanting can wait.'],
+['Sit with discomfort','Boredom and restlessness feel urgent, but they aren\'t emergencies.','Sit for 10 minutes with no phone, music or task. Just notice the urges.','Do the most boring task on your list without a break.','Tolerating discomfort is the core of self-control.'],
+['Interrupt under pressure','A technique only works in the moment if you\'ve practised it.','Run the impulse interruption exercise on the strongest urge you had this week.','Use the 5 questions live, on real urges, at least twice today.','Rehearsal turns a technique into a reflex.'],
+['One thing at a time','Switching tasks is a small impulse that quietly wrecks focus.','Write your three priorities, in order.','Work on one task at a time for the whole work block. No switching until it\'s done or the timer ends.','Resisting small switches builds control for the big moments.'],
+['Act without motivation','Motivation usually follows action, not the other way round.','List 3 tasks you\'ve been avoiding.','Start the worst one within 5 minutes of reading this, and keep going for 25 minutes.','Doing hard things without wanting to is what discipline means.'],
+['Week 3 review','Control grows from many small reps, not a few big moments.','Compare this week\'s urges resisted and challenges done with week 1.','Pick your weakest situation and write a stronger if-then plan for it.','Seeing progress in numbers keeps you going on days it doesn\'t feel like progress.'],
+['Your minimum day','Consistency means doing a minimum on bad days, not being perfect on good ones.','Define your minimum day: the 3 things you do no matter what.','Do your full routine today, even if you don\'t feel like it.','A minimum keeps the chain alive on your worst days.'],
+['Never miss twice','One miss is an accident. Two in a row is the start of a new habit.','Write what you\'ll do on the day after any missed routine.','Make up the block you most often miss, today.','Fast recovery matters more than a perfect streak.'],
+['Hardest thing first','Doing the hardest task first protects the rest of the day.','Name today\'s hardest task.','Finish it before any reward: no phone, snacks or news until it\'s done.','Earned rewards strengthen the link between effort and pay-off.'],
+['Who you\'re becoming','Habits stick when they match who you believe you are.','Write 3 sentences that start with "I\'m someone who…".','Act on each sentence at least once today.','Every action is a vote for the person you\'re becoming.'],
+['Raise the bar','A small, controlled stretch keeps you growing.','Pick one routine block and make it 20% harder: longer, earlier or stricter.','Complete the harder version today.','Capacity grows when you stretch it on purpose.'],
+['Hold steady near a trigger','Avoiding triggers only goes so far. You also need to stay steady when they\'re close.','Choose a mild trigger situation, such as your phone on the desk while you work.','Stay in it for 30 minutes without giving in.','Practising near a trigger builds real confidence that you can handle it.'],
+['Low-stimulation day','Constant quick rewards make normal work feel dull.','List your quick hits: short videos, snacks, notifications, checking charts.','Go without them until your evening reflection.','Lowering easy stimulation makes focus and effort feel easier.'],
+['Write your rules','You understand a skill when you can explain it in your own words.','Write your personal rules for handling urges in 5 lines.','Follow your 5 lines all day.','Your own words are the ones you\'ll remember in the moment.'],
+['The next 30 days','The programme ends here. The practice doesn\'t.','Look back over the 30 days: your best change, your biggest weakness, your best tool.','Set your routine and 3 rules for the next 30 days.','Discipline lasts when you keep choosing it on purpose.']
+];
+const progRec=n=>S.prog['p'+n]||{id:'p'+n,n};
+const progDone=n=>{const p=progRec(n);return [p.les,p.ex,p.ch].filter(Boolean).length};
+
+/* ---------- daily training challenges ---------- */
+const DELAY=['Wait 30 minutes after waking before checking social media','Have your first treat or snack 2 hours later than usual','Watch nothing until your main task is done','Leave your phone alone for the first 20 minutes of a break','Put off one non-essential purchase for 48 hours','Finish your meal before you look at your phone','Wait 10 minutes before replying to any non-urgent message','No music or podcast on your next walk','Save your favourite show for after your reflection','Have dessert only if every routine block is done','No checking news or charts for fun until lunch','Have your first coffee 60 minutes later than usual','Do 25 minutes of work before opening any app you enjoy','Wait 24 hours before buying anything you want today'];
+const DISC=['Start your hardest task within 5 minutes of sitting down','End your shower with 30 to 60 seconds of cold water','Exercise for 20 minutes, especially if you don\'t feel like it','Make the call or send the message you\'ve been avoiding','Work 45 minutes in silence, no music','Do 50 push-ups or squats in sets through the day','Spend 15 minutes tidying the space you\'ve been ignoring','Sit still for 10 minutes with no phone or input','Say no to one thing you\'d normally say yes to out of habit','Walk 20 minutes without your phone','Do a task you\'ve put off for more than a week','Get up at your alarm, no snooze','Finish each task fully before starting the next, all day','Write for 15 minutes about what you\'re avoiding, and why'];
+const dIdx=(k,off)=>{const n=Math.round(pd(k).getTime()/864e5);return ((n+off)%14+14)%14};
+const delayOf=k=>DELAY[dIdx(k,0)],discOf=k=>DISC[dIdx(k,5)];
+const TEN_URGE=['Procrastinate','Scroll social media','Check my phone','Watch videos','Junk food','Trade outside my plan','Other'];
+const trainList=()=>Object.values(S.train||{}).sort((a,b)=>b.ts-a.ts);
+const trainOn=k=>trainList().filter(x=>x.date===k);
+const urgesOn=k=>urgeList().filter(u=>dk(new Date(u.ts-4*36e5))===k);
+
+/* ---------- discipline score ---------- */
+const W={routine:40,training:15,challenges:20,reflection:15,consistency:10};
+const WL={routine:'Routine',training:'Self-control training',challenges:'Challenges',reflection:'Evening reflection',consistency:'Consistency'};
+const routineFrac=k=>{const r=dayRec(k);let t=0,d=0;blocks().forEach(b=>b.steps.forEach((_,i)=>{t++;if(r.steps&&r.steps[b.id+':'+i])d++}));return t?d/t:0};
+const reflOk=k=>{const x=S.refl[k];if(!x)return false;const v=x.v===2?[x.fol,x.good,x.lack,x.diff,x.obj,(x.distr||[]).length?'y':'']:[x.q0,x.q1,x.q2,x.q3,x.q4,x.well];return v.filter(Boolean).length>=3};
+const progChOn=k=>Object.values(S.prog||{}).some(p=>p.ch&&p.chDate===k);
+function scoreParts(k){const r=dayRec(k);
+ const training=(trainOn(k).some(x=>x.ok)||urgesOn(k).some(u=>u.outcome==='resisted'))?1:0;
+ const challenges=[progChOn(k),r.ch&&r.ch.delay,r.ch&&r.ch.disc].filter(Boolean).length/3;
+ let c=0;for(let i=1;i<=7;i++)if(routineFrac(addD(k,-i))>=.5)c++;
+ return {routine:routineFrac(k),training,challenges,reflection:reflOk(k)?1:0,consistency:c/7}}
+const scoreOf=k=>{const p=scoreParts(k);return Math.round(Object.keys(W).reduce((a,x)=>a+W[x]*p[x],0))};
+const hasAct=k=>!!(S.days[k]||S.refl[k]||trainOn(k).length);
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+function streakInfo(th=60){const t=today();let cur=0;let k=scoreOf(t)>=th?t:addD(t,-1);if(k!==t&&scoreOf(k)<th)k=null;while(k&&scoreOf(k)>=th&&cur<400){cur++;k=addD(k,-1)}
+ let best=0,run=0;const st=S.set.start<t?S.set.start:t;let d=Math.max(0,Math.round((pd(t)-pd(st))/864e5));d=Math.min(d,400);for(let i=d;i>=0;i--){if(scoreOf(addD(t,-i))>=th){run++;best=Math.max(best,run)}else run=0}return {cur,best:Math.max(best,cur)}}
+const ADVICE={routine:'Shrink your routine or move the block you miss most (see Routine).',training:'Do one 10-minute rule or impulse interruption each day, even a small one.',challenges:'Do the programme challenge early, before any reward.',reflection:'Keep the evening reflection to 5 minutes at a fixed time.',consistency:'Aim for a minimum day: at least half your routine, every day.'};
+function compAvg(days){const o={};Object.keys(W).forEach(x=>o[x]=avg(days.map(k=>scoreParts(k)[x])));return o}
+const CONS=['Consistency beats intensity. Do today\'s minimum, then see.','You don\'t need to feel like it. You only need to start.','A missed block isn\'t a missed day. Pick up at the next one.','Never miss twice.','Small reps, every day. That\'s the whole method.','Discipline is choosing what you want most over what you want now.','The plan was made when you were calm. Follow it.','Showing up on a hard day counts double.','Motivation comes and goes. Your routine doesn\'t have to.','Do the next right thing. Then the one after that.'];
+
+/* ---------- reminders for important tasks ---------- */
+function remItems(){const k=today(),w=wakeOf(k),fixed=[],dated=[];blocks().filter(b=>b.rem).forEach(b=>{const it={t:b.title.slice(0,60),b:(b.sub||b.steps[0]||'').slice(0,140),u:b.link==='trading'?'./#trading':'./#today'};if(b.mode==='clock'&&typeof b.at==='number')fixed.push({m:b.at,...it});else if(b.mode==='wake'&&w!=null&&w+(b.off||0)<1440)dated.push({m:w+(b.off||0),...it})});return {tz:Intl.DateTimeFormat().resolvedOptions().timeZone,date:dk(new Date()),fixed,dated,_u:Date.now()}}
+let remT=null;const pushRem=()=>{clearTimeout(remT);remT=setTimeout(writeRem,2500)};
+async function writeRem(){if(typeof syncCfg==='undefined'||!syncCfg||!canSync())return;try{
+ const body=JSON.stringify(remItems());if(syncCfg.remLast===body.replace(/"_u":\d+/,''))return;
+ let rid=syncCfg.rgist;if(!rid){const L=await gh('/gists?per_page=100');const g=L.find(x=>x.description==='Hold steady reminders');rid=g?g.id:(await ghW('/gists',{method:'POST',body:JSON.stringify({description:'Hold steady reminders',public:false,files:{'reminders.json':{content:body}}})})).id;syncCfg.rgist=rid}
+ await ghW('/gists/'+rid,{method:'PATCH',body:JSON.stringify({files:{'reminders.json':{content:body}}})});
+ const id=await gistId();await ghW('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{'reminders-id':{content:rid}}})});
+ syncCfg.remLast=body.replace(/"_u":\d+/,'');try{localStorage.setItem(SYK,JSON.stringify(syncCfg))}catch(e){}
+}catch(e){}}
+// while the app is open, nudge at important tasks too
+setInterval(()=>{try{const k=today(),d=new Date();let m=d.getHours()*60+d.getMinutes();if(m<240)m+=1440;const seen=JSON.parse(localStorage.getItem('holdsteady.nudged')||'{}');
+ for(const b of sched(k)){if(!b.rem||b.at==null||(!b.fixed&&wakeOf(k)==null))continue;const key=k+'|'+b.id;if(m>=b.at&&m<b.at+10&&!seen[key]&&!blockDone(k,b)){seen[key]=1;localStorage.setItem('holdsteady.nudged',JSON.stringify(seen));toast('Now: '+b.title);try{if(Notification.permission==='granted'&&swReg)swReg.showNotification(b.title,{body:b.sub||b.steps[0]||'',tag:'n'+b.id,icon:'icons/icon-192.png',data:{url:'./#today'}})}catch(e){}}}}catch(e){}},30000);
+
+/* ---------- Today ---------- */
+function nextBlock(k){const d=new Date();let m=d.getHours()*60+d.getMinutes();if(m<240)m+=1440;return sched(k).find(b=>!blockDone(k,b)&&(b.at==null||b.at+(b.len||b.dur||30)>=m))}
+function dashHtml(k){
+ const r=dayRec(k),sc=scoreOf(k),n=dayNum(),pn=Math.min(Math.max(n,1),30),pr=progRec(pn),pg=PROG[pn-1];
+ const B=sched(k);let st=0,sd=0;B.forEach(b=>b.steps.forEach((_,i)=>{st++;if(r.steps&&r.steps[b.id+':'+i])sd++}));
+ const extra=[!!pr.ch,!!(r.ch&&r.ch.delay),!!(r.ch&&r.ch.disc),reflOk(k)],tot=st+extra.length,done=sd+extra.filter(Boolean).length;
+ const d=new Date();let m=d.getHours()*60+d.getMinutes();if(m<240)m+=1440;const timed=B.filter(b=>b.at!=null&&(b.fixed||wakeOf(k)!=null));const due=timed.length?timed.filter(b=>b.at<=m).length/timed.length:0;
+ const rf=st?sd/st:0,gap=Math.round(100*(rf-due));
+ const yObj=(S.refl[addD(k,-1)]||{}).obj||'',obj=r.obj!=null?r.obj:yObj,nb=nextBlock(k);
+ const chk=(id,on,label,sub)=>`<div class="obj${on?' on':''}"><button class="tick${on?' on':''}" data-dch="${id}" aria-pressed="${on}" aria-label="${esc(label)}">${on?'✓':''}</button><div><b>${esc(label)}</b>${sub?`<span>${sub}</span>`:''}</div></div>`;
+ return `<div class="card dash"><div class="dhead"><div><span class="mut small">${esc(longDate(k))}${n>=1&&n<=30?' · Day '+n+' of 30':''}</span><h2>${d.getHours()<12&&d.getHours()>=4?'Good morning':d.getHours()<17&&d.getHours()>=12?'Afternoon':'Evening'}. Here's today.</h2></div>
+ <a class="score" href="#progress" title="How the score works: Progress tab"><b>${sc}</b><span>discipline score</span></a></div>
+ <div class="pbar" aria-label="${done} of ${tot} done"><i style="width:${pct(done,tot)}%"></i></div>
+ <p class="small mut" style="margin-top:6px"><b style="color:var(--ink)">${done} done</b> · ${tot-done} to go${timed.length&&wakeOf(k)!=null&&due>0?` · ${gap>=0?'on track with your routine':'about '+(-gap)+'% behind where your routine expects'}`:''}</p>
+ <div class="objs"><div class="mainobj"><label for="objIn" class="small" style="margin:0 0 4px">Main objective today</label><input id="objIn" value="${esc(obj)}" placeholder="The one thing that makes today a win" autocomplete="off">${r.obj==null&&yObj?'<span class="small mut">Set in last night\'s reflection</span>':''}</div>
+ ${nb?`<div class="obj nx"><span class="nxl">Up next</span><div><b>${esc(nb.title)}</b><span>${esc(nb.t)}</span></div><button class="sm ghost" data-gob="${esc(nb.id)}">Go</button></div>`:''}
+ ${chk('prog',!!pr.ch,n<1?'Programme starts '+esc(pd(S.set.start).toLocaleDateString([], {day:'numeric',month:'short'})):'Programme challenge: '+pg[0],n<1?'':esc(pg[3])+' <a href="#training">Lesson</a>')}
+ ${chk('delay',!!(r.ch&&r.ch.delay),'Delay challenge',esc(delayOf(k)))}
+ ${chk('disc',!!(r.ch&&r.ch.disc),'Discomfort challenge',esc(discOf(k)))}
+ ${chk('refl',reflOk(k),'Evening reflection','<a href="#reflect">Six questions</a>, about 5 minutes')}
+ </div><p class="motiv">${esc(CONS[dIdx(k,2)%CONS.length])}</p></div>`;
+}
+function timelineHtml(k){const r=dayRec(k),nb=nowBlock(),L=sched(k);let last='';
+ return L.map(b=>{const head=b.part!==last?`<h3 class="parth">${esc((PARTS.find(p=>p[0]===b.part)||['',''])[1])}</h3>`:'';last=b.part;const now=nb&&nb.id===b.id,bd=blockDone(k,b);
+ return head+`<div class="blk${now?' now':''}${bd?' done':''}" id="b-${esc(b.id)}"><div class="tm">${esc(b.t)}${b.rem?' <span title="Reminder on" aria-label="Reminder on">🔔</span>':''}</div><div class="bd"><h3>${esc(b.title)}${now?' <span class="nowtag">Now</span>':''}${bd?' <span class="donetag">Done</span>':''}</h3>${b.sub?`<p class="small mut">${esc(b.sub)}</p>`:''}
+  ${b.steps.map((s,i)=>{const on=!!(r.steps&&r.steps[b.id+':'+i]);return `<label class="st${on?' on':''}"><input type="checkbox" data-step="${esc(b.id)}:${i}"${on?' checked':''}><span>${esc(s)}</span></label>`}).join('')}
+  ${b.id==='plan'?`<div class="pri3">${[0,1,2].map(i=>`<input data-pri="${i}" placeholder="Priority ${i+1}" value="${esc((r.pri&&r.pri[i])||'')}" aria-label="Priority ${i+1}" autocomplete="off">`).join('')}</div>`:''}
+  ${gtHtml(b)}${b.link?`<a class="lnk" href="#${esc(b.link)}">${esc(b.linkText||'Open')}</a>`:''}</div></div>`}).join('')}
+function vToday2(){
+ const k=today(),r=dayRec(k),nb=nowBlock();
+ const active=S.set.habits.map(habitById).filter(Boolean),inactive=HABITS.filter(h=>!S.set.habits.includes(h.id));
+ const us=urgesOn(k),res=us.filter(u=>u.outcome==='resisted').length,done=active.filter(h=>checkDone(k,h.id)).length;
+ const tot=blocks().reduce((a,b)=>a+b.steps.length,0),sd=blocks().reduce((a,b)=>a+b.steps.filter((_,i)=>r.steps&&r.steps[b.id+':'+i]).length,0);
+ return dashHtml(k)+`<div class="two" style="margin-top:18px">
+ <div class="card"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="flex:none">My daily routine</h2><span class="mut small" style="flex:none">${sd} of ${tot} steps · <a href="#routine">Edit</a></span></div>
+ <p class="mut small">Tick each step as you go. ${nb?'The highlighted block is what you should be doing now.':wakeOf(k)==null?'Tap "I\'m up" when you get up, and the times line up with your morning.':'Outside routine hours right now. Rest, and protect your sleep.'} Missed one? Pick up at the next block.</p>
+ ${wakeBar(k)}<div class="tl${wakeOf(k)==null?' planned':''}">${timelineHtml(k)}</div></div>
+ <div class="side">
+ <div class="princ"><q id="princ">${esc(PRINC[pi%PRINC.length])}</q><button class="sm" id="nextPrinc" aria-label="Next principle">Next</button></div>
+ <div class="card"><h3>Daily checklist</h3><p class="mut small">${done} of ${active.length} done. Ticks fill in by themselves when you finish the matching routine block.</p>
+  ${active.map(h=>{const c=h.count?((r.counts&&r.counts[h.id])||0):0;const on=checkDone(k,h.id);return `<div class="habit">${h.count?`<div class="counter"><button class="sm" data-cnt="${h.id}" data-d="-1" aria-label="Less">−</button><b>${c}/${h.count}</b><button class="sm" data-cnt="${h.id}" data-d="1" aria-label="More">+</button></div>`:`<button class="tick${on?' on':''}" data-tick="${h.id}" aria-pressed="${on}" aria-label="${esc(h.label)}">${on?'✓':''}</button>`}<div class="t"><b>${esc(h.label)}</b><span>${esc(h.hint)}</span></div>${h.core?'':`<button class="x" data-rmh="${h.id}" aria-label="Remove habit">Remove</button>`}</div>`}).join('')}
+  ${inactive.length?`<details><summary>Extra habits</summary>${inactive.map(h=>`<div class="habit"><div class="t"><b>${esc(h.label)}</b><span>${esc(h.hint)}</span></div><button class="sm" data-addh="${h.id}">Add</button></div>`).join('')}</details>`:''}
+ </div>
+ <div class="card"><h3>Self-control today</h3><div class="stat"><div><b>${us.length}</b><span>urges noticed</span></div><div><b>${res}</b><span>not acted on</span></div><div><b>${trainOn(k).filter(x=>x.ok).length}</b><span>training reps</span></div></div>
+  <div class="row" style="margin-top:12px"><a class="lockbtn" href="#training">10-minute rule</a></div></div>
+ </div></div>`;
+}
+
+/* ---------- Routine ---------- */
+let editB=null;
+function vRoutine(){
+ const k=today(),L=sched(k),days=lastDays(14).filter(x=>x<=k);const act=days.filter(hasAct);
+ const rate=b=>act.length?pct(act.filter(d=>blockDone(d,b)).length,act.length):0;
+ const d7=lastDays(7).map(routineFrac),avg7=Math.round(100*avg(d7));
+ let rs=0;{let x=routineFrac(k)>=.8?k:addD(k,-1);while(routineFrac(x)>=.8&&rs<400){rs++;x=addD(x,-1)}}
+ const rated=L.map(b=>[b,rate(b)]).sort((a,b)=>a[1]-b[1]);
+ const row=b=>{if(editB===b.id)return editHtml(b);return `<div class="rb"><div class="tm">${esc(b.t)}</div><div class="rbt"><b>${esc(b.title)}</b>${b.rem?' <span class="tag g">🔔 Reminder</span>':''}<span class="small mut">${b.steps.length} step${b.steps.length===1?'':'s'} · done ${rate(b)}% of active days</span></div><button class="sm ghost" data-edb="${esc(b.id)}">Edit</button></div>`};
+ return intro('Build your routine your way: morning, afternoon and evening. Times can follow when you get up, be a fixed clock time, or be "anytime". Turn on a reminder for the tasks that matter most.')+
+ `<div class="stat" style="margin-bottom:18px"><div><b>${Math.round(100*routineFrac(k))}%</b><span>routine done today</span></div><div><b>${avg7}%</b><span>average, last 7 days</span></div><div><b>${rs}</b><span>day streak at 80%+</span></div>${act.length>=3&&rated.length?`<div><b style="font-size:20px">${esc(rated[0][0].title)}</b><span>missed most (${rated[0][1]}%)</span></div>`:''}</div>
+ <div class="grid">${PARTS.map(p=>`<div class="card"><h3>${p[1]}</h3>${L.filter(b=>b.part===p[0]).map(row).join('')||'<p class="empty">Nothing here yet.</p>'}${editB==='new:'+p[0]?editHtml({id:'',title:'',sub:'',steps:[],mode:'clock',at:p[0]==='morning'?480:p[0]==='afternoon'?780:1140,off:60,part:p[0],rem:false},p[0]):`<button class="sm" data-newb="${p[0]}" style="margin-top:10px">+ Add a task</button>`}</div>`).join('')}
+ <div class="card"><h3>Consistency, last 14 days</h3><div class="cols">${lastDays(14).map(d=>{const f=routineFrac(d);return `<div><span>${f?Math.round(100*f):''}</span><i class="b" style="height:${Math.max(2,100*f)}%"></i><span class="mut">${pd(d).getDate()}</span></div>`}).join('')}</div><p class="small mut">Share of routine steps ticked each day.</p>
+ <details><summary>Reset</summary><p class="small">Go back to the original routine from your plan. Your history is kept.</p><button class="sm ghost" id="resetBlocks">Reset my routine</button></details></div></div>`;
+}
+function editHtml(b,newPart){const mode=b.mode||'wake';const oh=Math.floor((b.off||0)/60),om=(b.off||0)%60;
+ return `<form class="bedit" id="bForm" data-id="${esc(b.id)}" data-new="${newPart||''}"><label for="bTitle">Task</label><input id="bTitle" value="${esc(b.title)}" required autocomplete="off" placeholder="e.g. Read for 20 minutes">
+ <label for="bSub">Note (optional)</label><input id="bSub" value="${esc(b.sub||'')}" autocomplete="off">
+ <label>When</label>${chipHtml('bmode',[['wake','After I get up'],['clock','Fixed time'],['none','Anytime']],mode,false)}
+ <div class="mrow" data-m="wake"${mode==='wake'?'':' hidden'}><div class="row"><div><label for="bOffH">Hours after waking</label><input id="bOffH" type="number" min="0" max="20" inputmode="numeric" value="${oh}"></div><div><label for="bOffM">Minutes</label><input id="bOffM" type="number" min="0" max="59" inputmode="numeric" value="${om}"></div></div></div>
+ <div class="mrow" data-m="clock"${mode==='clock'?'':' hidden'}><label for="bAt">Time</label><input id="bAt" type="time" value="${hhmm(typeof b.at==='number'?b.at:540)}"></div>
+ <div class="mrow" data-m="none"${mode==='none'?'':' hidden'}><label for="bPart">Part of the day</label><select id="bPart">${PARTS.map(p=>`<option value="${p[0]}"${(b.part||newPart)===p[0]?' selected':''}>${p[1]}</option>`).join('')}</select></div>
+ <label for="bSteps">Steps to tick, one per line</label><textarea id="bSteps" rows="4" placeholder="Leave empty for a single tick">${esc(b.steps.join('\n'))}</textarea>
+ <label class="rule"><input type="checkbox" id="bRem"${b.rem?' checked':''}><span>Remind me${mode==='wake'?' (sent once you tap "I\'m up")':''}</span></label>
+ <div class="row" style="margin-top:10px"><button class="pri sm">Save</button><button type="button" class="sm ghost" data-edcancel>Cancel</button>${b.id?`<button type="button" class="sm x" data-delb="${esc(b.id)}">Delete task</button>`:''}</div></form>`}
+
+/* ---------- Training ---------- */
+let progView=null,tenDone=false;
+function tenHtml(k){const r=dayRec(k),t=r.ten;
+ if(t&&t.start){const el=Date.now()-t.start,left=Math.max(0,6e5-el);
+  if(left>0)return `<div class="lock ten"><span class="small" style="color:var(--bandmut)">Resisting: ${esc(t.urge||'the urge')}</span><div class="clock" id="tenClock" data-end="${t.start+6e5}">${Math.floor(left/6e4)}:${String(Math.floor(left%6e4/1e3)).padStart(2,'0')}</div><p style="text-align:center">Do this instead: <b>${esc(t.act||'your main task')}</b>. The urge will peak and fade. You don't have to obey it.</p><div class="row"><button class="ghost sm" data-ten="gave" style="color:var(--bandink)">I gave in</button><button class="sm" data-tenlock style="background:var(--acc);color:var(--accink)">Make it a hard lock</button></div></div>`;
+  return `<div class="focus"><h3>10 minutes done.</h3><p>Did you hold off?</p><div class="row" style="margin-top:8px"><button class="pri" data-ten="held">Yes, I held</button><button class="ghost" data-ten="gave">No, I gave in</button></div></div>`}
+ return `<form id="tenForm"><label>What's the urge?</label>${chipHtml('tenu',TEN_URGE,'',false)}<label for="tenAct">What productive thing will you do instead?</label><input id="tenAct" list="tenActs" placeholder="e.g. 10 minutes on my main task" autocomplete="off"><datalist id="tenActs">${['Work on my main task',...S.set.redirects].map(x=>`<option value="${esc(x)}">`).join('')}</datalist><button class="pri" style="width:100%;margin-top:12px">Start 10 minutes</button></form>`}
+function vTraining(){
+ const k=today(),r=dayRec(k),n=dayNum(),cur=Math.min(Math.max(n,1),30),v=progView||cur,pg=PROG[v-1],pr=progRec(v),stg=stageOf(v),lockedDay=v>Math.max(n,0);
+ const tl=trainList(),tens=tl.filter(x=>x.kind==='ten'),ints=tl.filter(x=>x.kind==='int');
+ const chDays=Object.values(S.days).filter(d=>d.ch);const dl=chDays.filter(d=>d.ch.delay).length,dc=chDays.filter(d=>d.ch.disc).length;
+ const pt=(id,on,label,body)=>`<div class="pt${on?' on':''}"><button class="tick${on?' on':''}" data-pt="${id}" aria-pressed="${on}" ${lockedDay?'disabled':''} aria-label="${label} done">${on?'✓':''}</button><div><span class="ptl">${label}</span><p>${esc(body)}</p></div></div>`;
+ return intro('Exercises that train the gap between an urge and what you do about it. Short, daily, and tracked.')+
+ `<div class="jump"><button class="sm ghost" data-jump="prog">30-day programme</button><button class="sm ghost" data-jump="ten">10-minute rule</button><button class="sm ghost" data-jump="int">Impulse interruption</button><button class="sm ghost" data-jump="daily">Daily challenges</button><button class="sm ghost" data-jump="tprog">Your training</button></div>`+
+ sec('prog','30-day programme',`Four stages. Each day has one lesson, one exercise and one challenge.`,`<div class="two"><div class="card"><span class="tag">${esc(stg.name)} · days ${stg.from}–${stg.to}</span><h2 style="margin:8px 0 4px">Day ${v}: ${esc(pg[0])}</h2>
+ ${lockedDay?`<p class="small warnline">This day opens on ${esc(pd(addD(S.set.start,v-1)).toLocaleDateString([], {weekday:'long',day:'numeric',month:'short'}))}. Have a look, but do today's first.</p>`:''}
+ <p class="why"><b>Why it matters:</b> ${esc(pg[4])}</p>
+ ${pt('les',!!pr.les,'Lesson',pg[1])}${pt('ex',!!pr.ex,'Exercise',pg[2])}${pt('ch',!!pr.ch,'Challenge',pg[3])}
+ <label for="pNote">Notes for this day</label><textarea id="pNote" data-pn="${v}" placeholder="What you wrote down for the exercise"${lockedDay?' disabled':''}>${esc(pr.note||'')}</textarea>
+ <div class="row" style="margin-top:12px">${v>1?`<button class="sm ghost" data-pday="${v-1}">← Day ${v-1}</button>`:''}${v!==cur?`<button class="sm ghost" data-pday="${cur}">Today (day ${cur})</button>`:''}${v<30?`<button class="sm ghost" data-pday="${v+1}">Day ${v+1} →</button>`:''}</div></div>
+ <div class="card"><h3>All 30 days</h3>${STAGES.map(s=>`<p class="small" style="margin-top:10px"><b>${esc(s.name)}</b> · ${esc(s.d)}</p><div class="pdays">${Array.from({length:s.to-s.from+1},(_,i)=>{const d=s.from+i,c=progDone(d);return `<button class="pd${c===3?' f':c?' h':''}${d===cur?' t':''}${d===v?' v':''}" data-pday="${d}" aria-label="Day ${d}, ${c} of 3 done">${d}</button>`}).join('')}</div>`).join('')}
+ <p class="small mut" style="margin-top:10px">${Object.values(S.prog||{}).filter(p=>p.les&&p.ex&&p.ch).length} of 30 days fully done. Missed a day? Go back and do it. The programme waits for you.</p></div></div>`)+
+ sec('ten','The 10-minute rule','Want to procrastinate, scroll or do something you\'ll regret? Start the timer, do something productive, and let the urge pass. Nothing is blocked; it\'s your choice. For a hard lock that also blocks TradingView, use Urge now.',`<div class="grid"><div class="card">${tenHtml(k)}</div>
+ <div class="card"><h3>Your 10-minute rule so far</h3><div class="stat"><div><b>${tens.filter(x=>x.ok).length}</b><span>held</span></div><div><b>${tens.length?pct(tens.filter(x=>x.ok).length,tens.length)+'%':'–'}</b><span>hold rate</span></div></div>${tens.length?`<details><summary>Recent</summary>${tens.slice(0,10).map(x=>`<div class="entry"><span class="tag ${x.ok?'g':'s'}">${x.ok?'Held':'Gave in'}</span> <b class="small">${esc(x.urge||'Urge')}</b> <span class="small mut">${esc(fmtT(x.ts))}</span>${x.act?`<p class="small mut">Did instead: ${esc(x.act)}</p>`:''}</div>`).join('')}</details>`:''}</div></div>`)+
+ sec('int','Impulse interruption','Five questions that put a gap between the urge and the action. Use it live, or right after.',`<div class="grid"><div class="card"><form id="intForm">
+ <label>1. What am I feeling?</label>${chipHtml('ifeel',FEEL,[],true)}
+ <label>2. What triggered this urge?</label>${chipHtml('itrig',TRIG,'',false)}
+ <label for="iWant">3. What do I actually want to do?</label><input id="iWant" autocomplete="off" placeholder="e.g. scroll for a bit, skip my workout">
+ <label for="iDisc">4. What would the disciplined version of me do?</label><textarea id="iDisc" rows="2"></textarea>
+ <label>5. Can I wait 10 minutes before acting?</label>${chipHtml('iwait',[['yes','Yes. Start the 10-minute rule'],['no','Not this time']],'',false)}
+ <button class="pri" style="width:100%;margin-top:12px">Done</button></form></div>
+ <div class="card"><h3>What your interruptions show</h3>${ints.length?`<p class="small">${ints.length} done · waited ${pct(ints.filter(x=>x.ok).length,ints.length)}% of the time</p><h3 style="margin-top:12px;font-size:15px">Top triggers</h3>${bars(tally(ints.map(x=>x.trigger)))}<h3 style="margin-top:12px;font-size:15px">Top feelings</h3>${bars(tally(ints.flatMap(x=>x.feel||[])))}${ints[0].disc?`<p class="small" style="margin-top:12px"><b>Last time, the disciplined you said:</b> “${esc(ints[0].disc)}”</p>`:''}`:'<p class="empty">Your answers build a picture of your urges here.</p>'}</div></div>`)+
+ sec('daily','Today\'s challenges','A new pair every day. Delay a reward, and do one thing you\'d normally avoid.',`<div class="grid">
+ <div class="card chal${r.ch&&r.ch.delay?' on':''}"><span class="tag">Delayed gratification</span><h3 style="margin:8px 0">${esc(delayOf(k))}</h3><button class="${r.ch&&r.ch.delay?'ghost':'pri'} sm" data-dch="delay">${r.ch&&r.ch.delay?'Done ✓ (undo)':'I did it'}</button></div>
+ <div class="card chal${r.ch&&r.ch.disc?' on':''}"><span class="tag">Discomfort training</span><h3 style="margin:8px 0">${esc(discOf(k))}</h3><button class="${r.ch&&r.ch.disc?'ghost':'pri'} sm" data-dch="disc">${r.ch&&r.ch.disc?'Done ✓ (undo)':'I did it'}</button></div></div>`)+
+ sec('tprog','Your training over time','',`<div class="card"><div class="stat"><div><b>${tens.filter(x=>x.ok).length+ints.filter(x=>x.ok).length}</b><span>impulses held off</span></div><div><b>${dl}</b><span>delay challenges done</span></div><div><b>${dc}</b><span>discomfort challenges done</span></div><div><b>${Object.values(S.prog||{}).filter(p=>p.ch).length}</b><span>programme challenges</span></div></div>
+ <div class="grid14">${lastDays(14).map(d=>{const t=trainOn(d),dr=S.days[d]||{};const marks=[t.some(x=>x.kind==='ten'&&x.ok)?'T':'',t.some(x=>x.kind==='int')?'I':'',dr.ch&&dr.ch.delay?'D':'',dr.ch&&dr.ch.disc?'C':'',progChOn(d)?'P':''].filter(Boolean);return `<div class="g14${marks.length?' on':''}" title="${esc(longDate(d))}"><span>${pd(d).getDate()}</span><b>${marks.join('')||'·'}</b></div>`}).join('')}</div>
+ <p class="small mut">T 10-minute rule held · I interruption · D delay · C discomfort · P programme challenge</p></div>`);
+}
+
+/* ---------- Reflect ---------- */
+const RQ2=['Did I follow my routine today?','Where did I show good discipline?','Where did I lack self-control?','What distractions or triggers affected me?','What could I have done differently?','What is my main objective for tomorrow?'];
+const DISTR=['Phone','Social media','Videos / TV','Tiredness','Stress','Boredom','Other people','Food','Procrastination','Charts / markets','Late night','Other'];
+const FOL=[['yes','Yes'],['mostly','Mostly'],['partly','Partly'],['no','No']];
+function reflView(x){if(x.v===2)return `${x.fol?`<p class="small"><b>${RQ2[0]}</b> ${esc((FOL.find(f=>f[0]===x.fol)||['',''])[1])}</p>`:''}${[['good',1],['lack',2]].map(([f,i])=>x[f]?`<p class="small"><b>${RQ2[i]}</b><br>${esc(x[f])}</p>`:'').join('')}${(x.distr||[]).length||x.distrNote?`<p class="small"><b>${RQ2[3]}</b><br>${esc((x.distr||[]).join(', '))}${x.distrNote?' · '+esc(x.distrNote):''}</p>`:''}${x.diff?`<p class="small"><b>${RQ2[4]}</b><br>${esc(x.diff)}</p>`:''}${x.obj?`<p class="small"><b>${RQ2[5]}</b><br>${esc(x.obj)}</p>`:''}`;
+ return `${RQ.map((q,i)=>x['q'+i]?`<p class="small"><b>${esc(q)}</b><br>${esc(x['q'+i])}</p>`:'').join('')}${x.well?`<p class="small"><b>Went well:</b> ${esc(x.well)}</p>`:''}`}
+function vReflect2(){
+ const k=reflDate||today(),x=S.refl[k]||{},legacy=x.id&&x.v!==2,sv=reflSaved[k];
+ const past=Object.values(S.refl).sort((a,b)=>a.id<b.id?1:-1);
+ const rec=past.filter(p=>p.v===2).slice(0,14);
+ const t7=lastDays(7),p7=lastDays(7,addD(today(),-7)),a=compAvg(t7),b=compAvg(p7),hasPrev=p7.some(hasAct);
+ const diffs=Object.keys(W).map(c=>[c,a[c]-b[c]]).sort((m,n)=>n[1]-m[1]);
+ return intro('Your evening check-in. Six questions, about five minutes. Analyse, don\'t punish: a mistake is information for tomorrow.')+`<div class="grid"><div class="card"><h3>Evening reflection</h3>
+ <form id="reflForm2"><label for="rDate">Date</label><input type="date" id="rDate" value="${esc(k)}" max="${today()}">
+ <label>1. ${RQ2[0]} <span class="mut small">(${Math.round(100*routineFrac(k))}% of steps ticked)</span></label>${chipHtml('rfol',FOL,x.fol||'',false)}
+ <label for="rGood">2. ${RQ2[1]}</label><textarea id="rGood">${esc(x.good||(legacy?x.q3||'':''))}</textarea>
+ <label for="rLack">3. ${RQ2[2]}</label><textarea id="rLack">${esc(x.lack||'')}</textarea>
+ <label>4. ${RQ2[3]}</label>${chipHtml('rdis',DISTR,x.distr||[],true)}<input id="rDisN" style="margin-top:8px" placeholder="Anything else (optional)" value="${esc(x.distrNote||(legacy?x.q1||'':''))}" autocomplete="off">
+ <label for="rDiff">5. ${RQ2[4]}</label><textarea id="rDiff">${esc(x.diff||(legacy?x.q4||'':''))}</textarea>
+ <label for="rObj">6. ${RQ2[5]}</label><input id="rObj" value="${esc(x.obj||'')}" placeholder="This shows on tomorrow's Today page" autocomplete="off">
+ <button class="pri" style="width:100%;margin-top:12px">${S.refl[k]?'Update reflection':'Save reflection'}</button>${sv?`<p class="savedmsg" role="status">✓ Saved at ${esc(sv)}. It's in your past reflections.</p>`:S.refl[k]?'<p class="small mut" style="margin-top:8px">Already saved for this date. Saving again updates it.</p>':''}</form></div>
+ <div class="side"><div class="card"><h3>What your reflections show</h3>${rec.length>=2?`<p class="small"><b>Routine followed</b> (last ${rec.length} reflections)</p>${bars(FOL.map(f=>[f[1],rec.filter(p=>p.fol===f[0]).length]).filter(r=>r[1]),'g')}<p class="small" style="margin-top:12px"><b>Distractions that keep coming up</b></p>${bars(tally(rec.flatMap(p=>p.distr||[])),'acc')}`:'<p class="empty">After a few reflections, your recurring distractions and how often you follow your routine show up here.</p>'}
+ ${hasPrev?`<p class="small" style="margin-top:14px"><b>This week vs last week</b></p>${diffs.filter(d=>Math.abs(d[1])>=.05).map(d=>`<p class="small">${d[1]>0?'<span class="tag g">Improving</span>':'<span class="tag s">Struggling</span>'} ${esc(WL[d[0]])}: ${Math.round(100*b[d[0]])}% → ${Math.round(100*a[d[0]])}%</p>`).join('')||'<p class="small mut">About the same as last week across the board.</p>'}`:''}</div>
+ <div class="card"><h3>Past reflections</h3>${past.length?past.slice(0,60).map(p=>`<details${p.id===k?' open':''}><summary>${esc(longDate(p.id))}</summary>${reflView(p)}</details>`).join(''):'<p class="empty">Your saved reflections will show here.</p>'}</div></div></div>`;
+}
+
+/* ---------- Progress ---------- */
+function scoreHtml(){
+ const k=today(),d30=lastDays(30),sc30=d30.map(scoreOf),act30=d30.filter(hasAct),st=streakInfo();
+ const w7=lastDays(7),w7p=lastDays(7,addD(k,-7)),a=compAvg(w7),b=compAvg(w7p);
+ const s7=Math.round(avg(w7.map(scoreOf))),s7p=Math.round(avg(w7p.map(scoreOf))),s30=Math.round(avg(act30.map(scoreOf)));
+ const weak=Object.keys(W).sort((x,y)=>a[x]-a[y]).slice(0,2);const diffs=Object.keys(W).map(c=>[c,a[c]-b[c]]).sort((m,n)=>n[1]-m[1]);
+ const up=diffs[0],down=diffs[diffs.length-1],prevAct=w7p.some(hasAct);
+ const blk=sched(k).map(bl=>{const ad=lastDays(30).filter(hasAct);return [bl.title,ad.length?pct(ad.filter(d=>blockDone(d,bl)).length,ad.length):0]}).sort((x,y)=>y[1]-x[1]);
+ const hb=S.set.habits.map(habitById).filter(Boolean).map(h=>{const ad=lastDays(30).filter(hasAct);return [h.label,ad.length?pct(ad.filter(d=>checkDone(d,h.id)).length,ad.length):0]});
+ const tr=lastDays(30).filter(hasAct);
+ return sec('score','Discipline score','Out of 100, from what you actually did: routine steps (40), a self-control exercise held (15), the day\'s three challenges (20), a real evening reflection (15) and how many of the last 7 days you did at least half your routine (10). Opening the app scores nothing.',
+ `<div class="stat" style="margin-bottom:18px"><div><b>${scoreOf(k)}</b><span>today</span></div><div><b>${s7}</b><span>7-day average${prevAct?` (${s7>=s7p?'+':''}${s7-s7p})`:''}</span></div><div><b>${act30.length?s30:'–'}</b><span>30-day average, active days</span></div><div><b>${st.cur}</b><span>day streak at 60+ (best ${st.best})</span></div></div>
+ <div class="grid"><div class="card"><h3>Last 30 days</h3><div class="cols c30">${d30.map((d,i)=>`<div title="${esc(longDate(d))}: ${sc30[i]}"><i class="b" style="height:${Math.max(2,sc30[i])}%"></i><span class="mut">${i%5===4||i===29?pd(d).getDate():''}</span></div>`).join('')}</div></div>
+ <div class="card"><h3>Where the points come from (last 7 days)</h3>${bars(Object.keys(W).map(c=>[WL[c],Math.round(100*a[c]),Math.round(100*a[c])+'%']),'g')}
+ <h3 style="margin-top:16px">Needs work</h3>${weak.map(c=>`<p class="small"><b>${esc(WL[c])}</b> (${Math.round(100*a[c])}%): ${esc(ADVICE[c])}</p>`).join('')}</div>
+ <div class="card"><h3>Weekly review</h3>${prevAct||w7.some(hasAct)?`<p class="small">Score ${s7p} → <b>${s7}</b> on average.</p>${up&&up[1]>.02?`<p class="small"><span class="tag g">Better</span> ${esc(WL[up[0]])}: ${Math.round(100*b[up[0]])}% → ${Math.round(100*a[up[0]])}%</p>`:''}${down&&down[1]<-.02?`<p class="small"><span class="tag s">Slipped</span> ${esc(WL[down[0]])}: ${Math.round(100*b[down[0]])}% → ${Math.round(100*a[down[0]])}%</p>`:''}
+ <p class="small" style="margin-top:8px">This week: ${w7.filter(d=>reflOk(d)).length}/7 reflections · ${w7.filter(d=>(S.days[d]&&S.days[d].ch&&(S.days[d].ch.delay||S.days[d].ch.disc))||progChOn(d)).length}/7 days with a challenge · ${(()=>{const u=w7.flatMap(urgesOn);return u.length?pct(u.filter(x=>x.outcome==='resisted').length,u.length)+'% of '+u.length+' urges not acted on':'no urges logged'})()}</p>
+ <p class="small"><b>Focus for next week:</b> ${esc(ADVICE[weak[0]])}</p>`:'<p class="empty">Your first weekly review appears after a few days of use.</p>'}</div>
+ <div class="card"><h3>Habit completion, last 30 days</h3>${tr.length?`<p class="small mut">Share of active days each one was done.</p>${bars(blk.map(x=>[x[0],x[1],x[1]+'%']),'g')}<details><summary>Checklist habits</summary>${bars(hb.map(x=>[x[0],x[1],x[1]+'%']),'g')}</details>`:'<p class="empty">Tick some routine steps to see this.</p>'}</div></div>`)}
+
+/* ---------- trading: post-session checklist ---------- */
+const POST=['I stayed within my max trades','Every trade had a stop loss, and I didn\'t move it against me','No revenge or FOMO trades','I kept to my risk limit on every trade','I followed my strategy, not my feelings','I logged every trade honestly'];
+function postHtml(){const r=dayRec(today()),p=r.post;
+ if(p)return `<div class="card"><h3>After the session ✓</h3><p class="small">Rules kept: <b>${p.items.filter(Boolean).length} of ${POST.length}</b>${p.items.every(Boolean)?' · a disciplined session, whatever the P&amp;L.':''}</p>${p.items.map((v,i)=>v?'':`<p class="small warnline">✗ ${esc(POST[i])}</p>`).join('')}${p.note?`<p class="small">${esc(p.note)}</p>`:''}<button class="x" id="postRedo">Redo</button></div>`;
+ return `<div class="card"><h3>After the session</h3><p class="mut small">Tick only what's true. This is about following rules, not profit.</p><form id="postForm">${POST.map((x,i)=>`<label class="rule"><input type="checkbox" data-post="${i}"><span>${esc(x)}</span></label>`).join('')}<label for="postNote">One lesson from today (optional)</label><input id="postNote" autocomplete="off"><button class="pri" style="width:100%;margin-top:12px">Save</button></form></div>`}
+
+/* ---------- events ---------- */
+const keepY=f=>{const y=scrollY;f();scrollTo(0,y)};
+V.addEventListener('click',e=>{
+ const ch=e.target.closest('[data-chips="bmode"] .chip');if(ch){setTimeout(()=>{const m=readChips(V,'bmode');V.querySelectorAll('.mrow').forEach(x=>x.hidden=x.dataset.m!==m)},0);return}
+ const t=e.target.closest('button');if(!t)return;const k=today();if(t.id==='imUp')pushRem();
+ if(t.dataset.dch){const id=t.dataset.dch;if(id==='refl'){location.hash='reflect';return}
+  if(id==='prog'){const n=Math.min(Math.max(dayNum(),1),30);if(dayNum()<1)return;const p={...progRec(n)};p.ch=!p.ch;p.chDate=p.ch?k:'';save('prog',p)}
+  else{const r=dayRec(k);r.ch={...(r.ch||{})};r.ch[id]=!r.ch[id];save('days',r);if(r.ch[id])toast(id==='delay'?'Delay held. That\'s the skill.':'Done. Hard things get easier with reps.')}
+  keepY(render)}
+ else if(t.dataset.pt){const v=progView||Math.min(Math.max(dayNum(),1),30);const p={...progRec(v)};p[t.dataset.pt]=!p[t.dataset.pt];if(t.dataset.pt==='ch')p.chDate=p.ch?k:'';save('prog',p);keepY(render);if(p.les&&p.ex&&p.ch)toast('Day '+v+' complete.')}
+ else if(t.dataset.pday){progView=+t.dataset.pday;render();const el=document.getElementById('s-prog');el&&el.scrollIntoView()}
+ else if(t.dataset.gob){const el=document.getElementById('b-'+t.dataset.gob);el&&el.scrollIntoView({block:'center',behavior:'smooth'})}
+ else if(t.dataset.ten){const r=dayRec(k),tt=r.ten||{};save('train',{id:nid(),ts:Date.now(),date:k,kind:'ten',ok:t.dataset.ten==='held',urge:tt.urge||'',act:tt.act||''});delete r.ten;save('days',r);tenDone=false;keepY(render);toast(t.dataset.ten==='held'?'Held. Every one of these is a rep.':'Logged. Noticing still counts. Try again next time.')}
+ else if(t.hasAttribute('data-tenlock')){openOv('life')}
+ else if(t.dataset.edb){editB=t.dataset.edb;keepY(render);setTimeout(()=>{const f=$('#bTitle');f&&f.focus()},50)}
+ else if(t.dataset.newb){editB='new:'+t.dataset.newb;keepY(render);setTimeout(()=>{const f=$('#bTitle');f&&f.focus()},50)}
+ else if(t.hasAttribute('data-edcancel')){editB=null;keepY(render)}
+ else if(t.dataset.delb){if(t.dataset.sure){S.set.blocks=blocks().filter(b=>b.id!==t.dataset.delb).map(b=>({...b}));if(!S.set.blocks.length)S.set.blocks=null;editB=null;saveSet();pushRem();keepY(render);toast('Task deleted')}else{t.dataset.sure=1;t.textContent='Tap again to delete'}}
+ else if(t.id==='resetBlocks'){if(t.dataset.sure){S.set.blocks=null;saveSet();pushRem();render();toast('Routine reset')}else{t.dataset.sure=1;t.textContent='Tap again to reset'}}
+ else if(t.id==='postRedo'){const r=dayRec(k);delete r.post;save('days',r);keepY(render)}
+});
+V.addEventListener('change',e=>{
+ if(e.target.id==='objIn'){const r=dayRec(today());r.obj=e.target.value.trim().slice(0,160);save('days',r);toast('Objective saved')}
+ if(e.target.dataset.pn){const p={...progRec(+e.target.dataset.pn)};p.note=e.target.value.slice(0,2000);save('prog',p);toast('Saved')}
+ if(e.target.id==='wakeT')pushRem();
+});
+V.addEventListener('submit',e=>{const f=e.target;
+ if(f.id==='bForm'){const title=$('#bTitle').value.trim().slice(0,80);if(!title){toast('Give the task a name');return}const mode=readChips(f,'bmode')||'clock';
+  const steps=$('#bSteps').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12);const id=f.dataset.id||('c'+nid());
+  const L=blocks().map(b=>({...b,steps:b.steps.slice()}));let b=L.find(x=>x.id===id);if(!b){b={id};L.push(b)}
+  const [h,m]=($('#bAt').value||'09:00').split(':').map(Number);
+  Object.assign(b,{title,sub:$('#bSub').value.trim().slice(0,200),steps:steps.length?steps:[title],mode,rem:$('#bRem').checked,part:$('#bPart').value});
+  if(mode==='clock'){b.at=h*60+m;b.fixed=1;delete b.lbl}else{delete b.fixed}
+  if(mode==='wake'){b.off=Math.max(0,(+$('#bOffH').value||0)*60+(+$('#bOffM').value||0));}
+  if(mode!=='clock'&&b.len&&!b.fixed)delete b.len;
+  S.set.blocks=L;editB=null;saveSet();pushRem();keepY(render);toast('Routine saved')}
+ if(f.id==='tenForm'){const u=readChips(f,'tenu');if(!u){toast('Pick the urge first');return}const r=dayRec(today());r.ten={start:Date.now(),urge:u,act:$('#tenAct').value.trim().slice(0,80)};save('days',r);keepY(render)}
+ if(f.id==='intForm'){const w=readChips(f,'iwait');if(!w){toast('Answer question 5');return}const want=$('#iWant').value.trim().slice(0,120);
+  save('train',{id:nid(),ts:Date.now(),date:today(),kind:'int',ok:w==='yes',feel:readChips(f,'ifeel'),trigger:readChips(f,'itrig'),want,disc:$('#iDisc').value.trim().slice(0,300)});
+  if(w==='yes'){const r=dayRec(today());r.ten={start:Date.now(),urge:want||'the urge',act:$('#iDisc').value.trim().slice(0,80)};save('days',r);render();setTimeout(()=>{const el=document.getElementById('s-ten');el&&el.scrollIntoView()},60);toast('10 minutes, starting now')}else{keepY(render);toast('Saved. Answering the questions is already a rep.')}}
+ if(f.id==='reflForm2'){const k=$('#rDate').value||today();const o={id:k,v:2,fol:readChips(f,'rfol'),good:$('#rGood').value.trim(),lack:$('#rLack').value.trim(),distr:readChips(f,'rdis'),distrNote:$('#rDisN').value.trim(),diff:$('#rDiff').value.trim(),obj:$('#rObj').value.trim().slice(0,160)};
+  save('refl',o);reflSaved[k]=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});if(k===today()){const r=dayRec(k);r.done={...(r.done||{}),reflect:true};const rb=blocks().find(b=>b.id==='refl');if(rb){r.steps={...(r.steps||{})};rb.steps.forEach((_,i)=>r.steps['refl:'+i]=true)}save('days',r)}render();toast(reflOk(k)?'Reflection saved':'Saved. Answer at least 3 questions for it to count.')}
+ if(f.id==='postForm'){const r=dayRec(today());r.post={at:Date.now(),items:POST.map((_,i)=>!!f.querySelector(`[data-post="${i}"]`).checked),note:$('#postNote').value.trim().slice(0,300)};save('days',r);keepY(render);toast('Saved. Rules first, results second.')}
+});
+setInterval(()=>{const c=$('#tenClock');if(!c)return;const left=+c.dataset.end-Date.now();if(left<=0){if(!tenDone){tenDone=true;toast('10 minutes done');keepY(render)}return}c.textContent=Math.floor(left/6e4)+':'+String(Math.floor(left%6e4/1e3)).padStart(2,'0')},1000);
 
 function gtTick(){clearInterval(gtTick.h);gtTick.h=setInterval(()=>{if(!GT)return clearInterval(gtTick.h);let rem=GT.end-Date.now();if(rem<=0){GT.idx++;if(GT.idx>=GT.seq.length){GT=null;clearInterval(gtTick.h);toast('Timer done. Tick it off.');render();return}GT.end=Date.now()+GT.seq[GT.idx][1]*6e4;rem=GT.end-Date.now();toast(GT.seq[GT.idx][0])}const c=$('#gtc'),l=$('#gtl');if(c){c.textContent=Math.floor(rem/6e4)+':'+String(Math.floor(rem%6e4/1e3)).padStart(2,'0');l.textContent=GT.seq[GT.idx][0]}},500)}
 let gateTimer=null;
@@ -802,7 +1134,7 @@ async function syncNow(manual){
   const after=JSON.stringify(S);
   const files={'hold-steady.json':{content:JSON.stringify(await sEnc(S))}};if(!g.files||!g.files.lock)files.lock={content:JSON.stringify({state:'LOCKED-OFF',until:'2000-01-01T00:00:00.000Z'})};const pl=pendLock;if(pl)files.lock={content:JSON.stringify(pl)};
   await ghW('/gists/'+id,{method:'PATCH',body:JSON.stringify({files})});if(pl&&pendLock===pl)pendLock=null;
-  lastSync=Date.now();syncMsg('Synced across your devices');joinActive();
+  lastSync=Date.now();syncMsg('Synced across your devices');if(!syncNow.rem){syncNow.rem=1;typeof pushRem==='function'&&pushRem()}joinActive();
   if(after!==before&&!P&&!$('#view').contains(document.activeElement))render();else header();
   if(manual)toast('Synced');
  }catch(e){syncErr=e.message||'Sync failed';syncMsg('Sync problem: '+syncErr);if(manual)toast(syncErr)}
@@ -837,7 +1169,7 @@ function syncCard(){
 }
 
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const BUILD='202612151135';
+const BUILD='202612151700';
 async function checkUpdate(){if(window.claude||location.protocol!=='https:')return;try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v.build&&v.build!==BUILD){if($('#view').contains(document.activeElement)||(P&&OV.contains(document.activeElement)&&document.activeElement.matches('input,textarea'))){setTimeout(checkUpdate,20000);return}keepP();location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 setTimeout(checkUpdate,1500);setInterval(checkUpdate,15*60000);
