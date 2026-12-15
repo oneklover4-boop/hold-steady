@@ -690,12 +690,13 @@ const keepP=()=>{try{P?localStorage.setItem(PK,JSON.stringify(P)):localStorage.r
 const locked=()=>!!P&&!P.free&&!P.done;
 function openOv(mode,step=0,resume){
  P=resume||{mode,step,start:step>=6?null:Date.now(),ratings:[],dur:600000,redirect:'',ts:Date.now(),free:step>=6,done:false};
+ if(!resume&&P.start&&!P.free){S.active={start:P.start,mode:P.mode,dur:P.dur,_u:Date.now()};lsSave();if(typeof syncCfg!=='undefined'&&syncCfg)setTimeout(syncNow,200)}
  clearInterval(openOv.lt);openOv.lt=setInterval(()=>{if(!P)return clearInterval(openOv.lt);if(P.start&&!P.done&&!P.free&&Date.now()-P.start>=P.dur){P.done=true;keepP();if(P.step===4)delayBtns();const em=OV.querySelector('.emerg');em&&em.remove()}lockBar()},1000);
  $('#ov').classList.add('show');document.body.style.overflow='hidden';
  if(locked()){try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}}
  keepP();drawOv();
 }
-function closeOv(){if(locked())return;clearInterval(tick);clearInterval(dwell);P=null;keepP();$('#ov').classList.remove('show');document.body.style.overflow='';try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}render()}
+function closeOv(){if(locked())return;if(P&&S.active&&S.active.start===P.start&&!S.active.closed){S.active={...S.active,closed:true,_u:Date.now()};lsSave();typeof syncSoon==='function'&&syncSoon()}clearInterval(tick);clearInterval(dwell);P=null;keepP();$('#ov').classList.remove('show');document.body.style.overflow='';try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}render()}
 $('#ovClose').onclick=closeOv;
 const urgeUrl=()=>'https://oneklover4-boop.github.io/hold-steady/#u-'+(P.mode==='trade'?'t':'l')+'-'+P.start;
 function autoLock(){if(!S.set.autoLock||!P||!P.start)return;const r=dayRec(today());r.tlock=P.start+P.dur;save('days',r);const u=urgeUrl();setTimeout(()=>{location.href='shortcuts://run-shortcut?name=Lock%20trading&input=text&text='+encodeURIComponent(u)},300)}
@@ -755,7 +756,7 @@ OV.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||!P)return;
  if(b.hasAttribute('data-n')){if(b.disabled)return;if(P.step===5)P.redirect=readChips(OV,'red');P.step++;drawOv()}
  else if(b.dataset.rate){const el=(Date.now()-P.start)/60000;P.ratings.push({m:Math.round(el*10)/10,v:+b.dataset.rate});keepP();OV.querySelectorAll('[data-rate]').forEach(x=>x.classList.toggle('on',x===b));$('#surf').innerHTML=P.ratings.map(r=>`<i style="height:${Math.max(3,r.v*10)}%"></i>`).join('');if(!P.done)$('#rp').textContent='Noted. Keep breathing.'}
- else if(b.id==='again'){P.dur+=600000;P.done=false;keepP();lockBar();startTick()}
+ else if(b.id==='again'){P.dur+=600000;if(S.active&&S.active.start===P.start){S.active={...S.active,dur:P.dur,_u:Date.now()};lsSave();syncSoon()}P.done=false;keepP();lockBar();startTick()}
  else if(b.id==='ovSkip'){P.step=7;drawOv()}
  else if(b.id==='ovEnd')closeOv();
 });
@@ -789,6 +790,7 @@ function mergeIn(R){
  S.del=S.del||{};for(const k in (R.del||{}))S.del[k]=Math.max(S.del[k]||0,R.del[k]);
  for(const kind of LISTS){const rl=R[kind]||{};S[kind]=S[kind]||{};for(const id in rl){const l=S[kind][id],r=rl[id];if(!l||(r._u||0)>(l._u||0))S[kind][id]=r}
   for(const id in S[kind]){const t=S.del[kind+':'+id];if(t&&t>=(S[kind][id]._u||0))delete S[kind][id]}}
+ if(R.active&&(R.active._u||0)>((S.active&&S.active._u)||0))S.active=R.active;
  if(R.set&&(R.set._u||0)>(S.set._u||0)){S.set={...DEF_SET(),...R.set};fixHabits()}
 }
 async function syncNow(manual){
@@ -801,7 +803,7 @@ async function syncNow(manual){
   lsSave();
   const after=JSON.stringify(S);
   await gh('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{'hold-steady.json':{content:JSON.stringify(await sEnc(S))}}})});
-  lastSync=Date.now();syncMsg('Synced across your devices');
+  lastSync=Date.now();syncMsg('Synced across your devices');joinActive();
   if(after!==before&&!P&&!$('#view').contains(document.activeElement))render();else header();
   if(manual)toast('Synced');
  }catch(e){syncErr=e.message||'Sync failed';syncMsg('Sync problem: '+syncErr);if(manual)toast(syncErr)}
@@ -810,6 +812,9 @@ async function syncNow(manual){
 let syncT=null;const syncSoon=()=>{if(!syncCfg)return;clearTimeout(syncT);syncT=setTimeout(syncNow,3000)};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow()});
 if(syncCfg&&canSync())setTimeout(syncNow,800);
+function joinActive(){const a=S.active;if(!a||a.closed||P)return;const el=Date.now()-a.start;if(el<0||el>=a.dur)return;let sp=null;try{sp=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
+ if(sp&&sp.start===a.start&&sp.step<7){if(!sp.done)openOv(sp.mode,sp.step,{...sp,dur:a.dur});return}
+ if(sp&&sp.start===a.start)return;openOv(a.mode,el>60000?4:0,{mode:a.mode,step:el>60000?4:0,start:a.start,ratings:[],dur:a.dur,redirect:'',ts:a.start,free:false,done:false})}
 function syncCard(){
  if(!canSync())return '';
  if(syncCfg)return `<div class="card" id="syncCard"><h3>Sync my devices: on</h3><p class="small">This device syncs with your others through your own GitHub account, encrypted with your sync password. ${lastSync?'Last synced '+esc(new Date(lastSync).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))+'.':''}</p>${syncErr?`<p class="small warnline">${esc(syncErr)}</p>`:''}<div class="row"><button class="sm" id="syncGo">Sync now</button><button class="sm ghost" id="syncOff">Turn off on this device</button></div></div>`;
@@ -823,7 +828,7 @@ function syncCard(){
 }
 
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const BUILD='202612150951';
+const BUILD='202612151001';
 async function checkUpdate(){if(window.claude||location.protocol!=='https:')return;try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v.build&&v.build!==BUILD){if(P||$('#view').contains(document.activeElement)){toast('Update ready. It installs next time you open the app.');return}location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 setTimeout(checkUpdate,1500);setInterval(checkUpdate,15*60000);
