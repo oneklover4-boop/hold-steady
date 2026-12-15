@@ -6,6 +6,6 @@ It's one static `index.html` served by GitHub Pages. All data stays in your brow
 
 ## Install and reminders
 
-On iPhone or iPad: open the site in Safari, tap Share → Add to Home Screen, then open it from the icon. Turn on reminders under **My plan → Reminders**.
+On iPhone or iPad: open the site in Safari, tap Share → Add to Home Screen, then open it from the icon. Turn on reminders under **Toolkit → Phone setup**.
 
 Reminders are sent by `.github/workflows/reminders.yml` every 15 minutes, using `scripts/remind.js`. It needs a repository secret `VAPID_PRIVATE`, and device codes listed in `subscribers.json`.

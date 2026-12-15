@@ -1,10 +1,13 @@
 name: Routine reminders
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '*/10 * * * *'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: reminders
+  cancel-in-progress: false
 jobs:
   send:
     runs-on: ubuntu-latest
@@ -15,7 +18,18 @@ jobs:
         with:
           node-version: 20
       - run: npm install --no-save web-push@3.6.7
-      - run: node scripts/remind.js
+      - name: Load what was already sent
+        run: |
+          git fetch --depth 1 origin reminder-state 2>/dev/null && git show FETCH_HEAD:sent.json > /tmp/sent.json || echo '{}' > /tmp/sent.json
+      - run: node scripts/remind.js /tmp/sent.json
         env:
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
           FORCE: ${{ github.event_name == 'workflow_dispatch' }}
+      - name: Save what was sent
+        if: always()
+        run: |
+          [ -f /tmp/sent.json.changed ] || exit 0
+          d=$(mktemp -d) && cd "$d" && git init -q && git checkout -q -b reminder-state
+          cp /tmp/sent.json sent.json && git add sent.json
+          git -c user.name=reminders -c user.email=reminders@users.noreply.github.com commit -qm "Reminder state"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" reminder-state
