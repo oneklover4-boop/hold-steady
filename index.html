@@ -306,6 +306,8 @@ footer{padding:10px 0 calc(30px + env(safe-area-inset-bottom))}footer .sync{colo
 .chips .chip button.x{color:inherit}
 @media(max-width:600px){.pdays{grid-template-columns:repeat(7,minmax(0,1fr))}.ring{width:78px;height:78px}.ring b{font-size:26px}.card{padding:16px;border-radius:16px}.rb .tm{width:4.6em;font-size:13px}nav a{padding:8px 10px;font-size:14px}.hbar{padding-top:calc(8px + env(safe-area-inset-top))}}
 @media(prefers-reduced-motion:reduce){.bcirc,.pbar i{transition:none}}
+.mem{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px}.mem p{margin:4px 0 0}
+.sug .say2{margin:10px 0}.tkmore{margin-top:26px;color:var(--mut)}.ln{margin-top:14px}.answers{margin-top:12px}
 </style>
 </head>
 <body>
@@ -317,7 +319,7 @@ footer{padding:10px 0 calc(30px + env(safe-area-inset-bottom))}footer .sync{colo
  </div></nav>
 </header>
 <main><div class="wrap" id="view"></div></main>
-<footer><div class="wrap"><div class="sync small" id="sync">Loading your data…</div></div></footer>
+<footer><div class="wrap"><div class="sync small" id="sync">Loading your data…</div><p class="small" style="text-align:center;margin-top:6px"><a href="#toolkit-setup">Settings</a></p></div></footer>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Urge protocol"><div class="in">
  <div class="bar0"><div class="steps" id="ovSteps"></div><button class="close sm" id="ovClose">Close</button><span class="lockt" id="ovLock" hidden>Locked</span></div>
@@ -405,7 +407,7 @@ function del(kind,id){delete S[kind][id];S.del=S.del||{};S.del[kind+':'+id]=Date
 function pushAll(src){db.doc(base+'/settings').set(src.set).catch(()=>{});for(const k of LISTS)for(const id in src[k]){S[k][id]=src[k][id];db.doc(base+'/lists/'+k+'/'+id).set(src[k][id]).catch(()=>{})}}
 
 async function initDb(){
- if(!window.claude||!window.claude.use){syncMsg('Saved in this browser. Back up in Toolkit → Setup.');return}
+ if(!window.claude||!window.claude.use){syncMsg('Saved on this device only.');return}
  const timer=setTimeout(()=>syncMsg('Saved in this browser'),10000);
  try{
   const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
@@ -770,7 +772,7 @@ const PROG=[
 ['Write your rules','You understand a skill when you can say it in your own words, and your own words are what you remember under pressure.','Write your personal rules for handling urges in 5 lines.','Follow your 5 lines all day.','Your own rules are easier to recall in the moment than someone else\'s.','"1. Notice. 2. Stand up. 3. Wait 10 minutes. 4. Do the redirect. 5. Move on."','Which of my 5 rules did I actually use today?','plans'],
 ['The next 30 days','The programme ends, but the practice doesn\'t. Plan how you\'ll keep going.','Look back over the 30 days: your best change, biggest weakness and most useful tool.','Set your routine and 3 rules for the next 30 days.','Discipline lasts when you keep choosing it on purpose.','Keep the morning anchors, add one focus session, keep the evening reflection.','What will I keep doing, and what will I change?','routine']
 ];
-const TOOLS={ten:['10-minute rule','toolkit-ex','s-ten'],int:['Impulse interruption','toolkit-ex','s-int'],focus:['Focus timer','toolkit-focus',''],delay:['Delay a reward','toolkit-ex','s-delay'],breathe:['Breathing reset','toolkit-ex','s-breathe'],plans:['If-then plans','toolkit-plans',''],routine:['Edit routine','routine','']};
+const TOOLS={ten:['urge flow','toolkit-urges','s-flow'],int:['urge flow','toolkit-urges','s-flow'],focus:['Focus timer','toolkit-focus',''],delay:['delay tool','toolkit-urges','s-flow'],breathe:['urge flow','toolkit-urges','s-flow'],plans:['If-then plans','toolkit-plans',''],routine:['Edit routine','routine','']};
 const progRec=n=>S.prog['p'+n]||{id:'p'+n,n};
 const progDone=n=>{const p=progRec(n);return [p.les,p.ex,p.ch].filter(Boolean).length};
 const progDay=()=>Math.min(Math.max(dayNum(),1),30);
@@ -867,8 +869,8 @@ function dashHtml(k){
  <div class="pbar"><i style="width:${pc}%"></i></div><p class="small mut pline"><b>${pc}%</b> done · ${done} of ${tot} tasks · ${tot-done} to go</p></section>
  <div class="nextc">${nb?`<span class="eyebrow">Next</span><h2>${esc(nb.title)}</h2><p class="small mut">${esc(nb.t)}${nb.sub?' · '+esc(nb.sub):''}</p>`:`<span class="eyebrow">Next</span><h2>${reflOk(k)?'Rest. Today is done.':'Evening reflection'}</h2>`}
  <p class="coach">${esc(coach(k,r,frac,due,nb))}</p>
- <div class="qa"><button class="pri" data-focus="25" data-task="${esc(nb?nb.title:'')}">Focus 25</button><button data-focus="50" data-task="${esc(nb?nb.title:'')}">Deep work 50</button><button data-qint>Impulse check</button>${nb?`<button class="ghost" data-gob="${esc(nb.id)}">Go to task</button>`:`<a class="btnlink ghost" href="#reflect">Reflect</a>`}</div></div>
- <div class="grid2"><div class="card tight"><span class="eyebrow">Main objective</span><div class="objrow"><button class="tick${r.objDone?' on':''}" data-objdone aria-pressed="${!!r.objDone}" aria-label="Objective done">${r.objDone?'✓':''}</button><input id="objIn" value="${esc(obj)}" placeholder="The one thing that makes today a win" autocomplete="off"></div>${r.obj==null&&yObj?'<p class="small mut">From last night\'s reflection</p>':''}</div>
+ <div class="qa"><button class="pri" data-focus="25" data-task="${esc(nb?nb.title:'')}">Focus 25</button><button data-focus="50" data-task="${esc(nb?nb.title:'')}">Deep work 50</button><button data-qint>Urge help</button>${nb?`<button class="ghost" data-gob="${esc(nb.id)}">Go to task</button>`:`<a class="btnlink ghost" href="#reflect">Reflect</a>`}</div></div>
+ ${lastNight(k)}${sugHtml()}<div class="grid2"><div class="card tight"><span class="eyebrow">Main objective</span><div class="objrow"><button class="tick${r.objDone?' on':''}" data-objdone aria-pressed="${!!r.objDone}" aria-label="Objective done">${r.objDone?'✓':''}</button><input id="objIn" value="${esc(obj)}" placeholder="The one thing that makes today a win" autocomplete="off"></div>${r.obj==null&&yObj?'<p class="small mut">From last night\'s reflection</p>':''}</div>
  <div class="card tight${ch.on?' chdone':''}"><span class="eyebrow">Today's challenge</span><div class="objrow"><button class="tick${ch.on?' on':''}" data-dch="${ch.id}" aria-pressed="${ch.on}" aria-label="Challenge done">${ch.on?'✓':''}</button><div><b>${esc(ch.label)}</b><p class="small mut">${esc(ch.sub)}${ch.id==='prog'?' · <a href="#training">lesson</a>':''}</p></div></div></div></div>`;
 }
 function timelineHtml(k,ro){const r=dayRec(k),nb=ro?null:nowBlock(),L=sched(k);let last='';
@@ -919,11 +921,6 @@ function editHtml(b,newPart){const mode=b.mode||'wake';const oh=Math.floor((b.of
  <div class="row" style="margin-top:10px"><button class="pri sm">Save</button><button type="button" class="sm ghost" data-edcancel>Cancel</button>${b.id?`<button type="button" class="sm x" data-delb="${esc(b.id)}">Delete task</button>`:''}</div></form>`}
 
 /* ---------- Toolkit ---------- */
-const TK=[['focus','Focus'],['ex','Exercises'],['prog','Programme'],['plans','Plans'],['setup','Setup']];
-let progView=null,tenDone=false,IS=null,BR=null;
-function tkNav(s){return `<div class="seg" role="tablist">${TK.map(t=>`<a href="#toolkit-${t[0]}" role="tab" aria-selected="${t[0]===s}" class="${t[0]===s?'on':''}">${t[1]}</a>`).join('')}</div>`}
-function vToolkit2(){const s=TK.some(t=>t[0]===route()[1])?route()[1]:'focus';
- return tkNav(s)+({focus:tkFocus,ex:tkEx,prog:tkProg,plans:tkPlans,setup:tkSetup}[s])()}
 function tkFocus(){const fs=focusList(),k=today(),tf=fs.filter(x=>x.date===k),mins=a=>Math.round(a.reduce((x,y)=>x+(y.secs||0),0)/60);
  return `<p class="intro">Full-screen timer for one task. No switching. Each time your attention drifts, tap "I got distracted" and return. Counting distractions is the training.</p>
  <div class="grid"><div class="card"><h3>Start a session</h3><label for="fTask">What will you work on?</label><input id="fTask" autocomplete="off" placeholder="One specific task">
@@ -944,10 +941,6 @@ function intHtml(){const s=IS?IS.step:0;
  return `<div class="isteps">${IQ.map((_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div><form id="intStep"><label class="iq">${s+1}. ${esc(q[1])}</label>
  ${q[2]==='chips'?chipHtml('iv',q[3],v||[],true):q[2]==='chip'?chipHtml('iv',q[3],v||'',false):q[2]==='area'?`<textarea id="iv" rows="3" placeholder="${esc(q[3])}">${esc(v||'')}</textarea>`:`<input id="iv" autocomplete="off" placeholder="${esc(q[3])}" value="${esc(v||'')}">`}
  <div class="row" style="margin-top:12px">${s?'<button type="button" class="ghost sm" data-intback>Back</button>':''}<button class="pri">${s===IQ.length-1?'Finish':'Next'}</button></div></form>`}
-function waitHtml(k){const w=dayRec(k).wait;
- if(w&&w.until){const left=w.until-Date.now();if(left>0)return `<p>Waiting for: <b>${esc(w.reward)}</b></p><div class="clock sm2" id="waitClock" data-end="${w.until}">${left>36e5?Math.floor(left/36e5)+'h '+Math.floor(left%36e5/6e4)+'m':mmss(left)}</div><p class="small mut">When the time's up, decide calmly whether you still want it.</p><button class="ghost sm" data-wait="gave">I didn't wait</button>`;
-  return `<p>Time's up for <b>${esc(w.reward)}</b>. Did you wait?</p><div class="row"><button class="pri sm" data-wait="held">Yes, I waited</button><button class="ghost sm" data-wait="gave">No</button></div>`}
- return `<form id="waitForm"><label for="wRew">A reward you want right now</label><input id="wRew" autocomplete="off" placeholder="e.g. a snack, a video, checking my phone"><label>Delay it by</label>${chipHtml('wdel',[['30','30 min'],['60','1 hour'],['120','2 hours'],['1440','Until tomorrow']],'60',false)}<button class="pri" style="width:100%;margin-top:12px">Start waiting</button></form>`}
 function tkEx(){const k=today(),r=dayRec(k),tl=trainList(),by=kd=>tl.filter(x=>x.kind===kd),tens=by('ten'),ints=by('int'),ws=by('delay'),br=by('breathe'),dc=by('decide');
  const rec=(a,lbl)=>a.length?`<p class="small mut rec">${a.length} done${a[0].ok!==undefined&&lbl?' · '+pct(a.filter(x=>x.ok).length,a.length)+'% '+lbl:''} · last ${esc(fmtT(a[0].ts))}</p>`:'<p class="small mut rec">Not done yet</p>';
  return `<p class="intro">Short exercises that train the gap between an urge and what you do. Each one is recorded in Progress.</p><div class="grid">
@@ -967,7 +960,7 @@ function tkProg(){const n=dayNum(),cur=progDay(),v=progView||cur,pg=PROG[v-1],pr
  ${pt('les',!!pr.les,'Lesson',pg[1])}<p class="why"><b>Why it matters.</b> ${esc(pg[4])}<br><b>Example.</b> ${esc(pg[5])}</p>
  ${pt('ex',!!pr.ex,'Exercise',pg[2])}<label for="pNote" class="small">Your answer</label><textarea id="pNote" data-pn="${v}" placeholder="Write it here. It's saved with this day."${lockedDay?' disabled':''}>${esc(pr.note||'')}</textarea>${tool?`<a class="lnk" href="#${tool[1]}" data-scroll="${tool[2]}">Use the ${esc(tool[0].toLowerCase())}</a>`:''}
  ${pt('ch',!!pr.ch,'Challenge',pg[3])}
- <p class="small mut" style="margin-top:10px"><b>Tonight's question:</b> ${esc(pg[6])} It's added to your reflection.</p>
+ <p class="small mut" style="margin-top:10px"><b>Tonight's question:</b> ${esc(pg[6])} It's added to your reflection.</p>${stageAnswers(v)}
  <div class="row" style="margin-top:12px">${v>1?`<button class="sm ghost" data-pday="${v-1}">← Day ${v-1}</button>`:''}${v!==cur?`<button class="sm ghost" data-pday="${cur}">Today</button>`:''}${v<30?`<button class="sm ghost" data-pday="${v+1}">Day ${v+1} →</button>`:''}</div></div>
  <div class="card"><h3>30 days</h3>${STAGES.map(s=>`<p class="small" style="margin-top:12px"><b>${esc(s.name)}</b> · ${esc(s.d)}</p><div class="pdays">${Array.from({length:s.to-s.from+1},(_,i)=>{const d=s.from+i,c=progDone(d);return `<button class="pd${c===3?' f':c?' h':''}${d===cur?' t':''}${d===v?' v':''}" data-pday="${d}" aria-label="Day ${d}, ${c} of 3 done">${d}</button>`}).join('')}</div>`).join('')}
  <p class="small mut" style="margin-top:12px">${Object.values(S.prog||{}).filter(p=>p.les&&p.ex&&p.ch).length} of 30 days complete. Missed one? Go back and do it.</p>
@@ -983,6 +976,80 @@ function tkSetup(){return sec('acct','You','',`<div class="grid"><div class="car
  sec('more','Sync and data','',`<div class="grid">${syncCard()}<div class="card"><h3>About</h3><p class="small mut">App version ${esc(BUILD)}</p>
   <details><summary>When to get extra support</summary><p class="small">If thoughts become repetitive or distressing, or checking, resisting or this routine starts to feel compulsive, talk to a GP or a therapist. CBT and ERP are well-supported treatments for that. If you're ever in crisis, contact local emergency services or a crisis line.</p></details></div>
   ${db?'':`<div class="card"><h3>Backup</h3><p class="small">${syncCfg?'Synced across your linked devices through your private gist.':'Saved on this device only. Safari and the Home Screen app keep separate copies on iPhone.'}</p><p class="small mut" id="storeState">${storeOk?'Saving is working on this device.':'Warning: this browser is blocking saving.'}</p><div class="row"><button class="sm" id="exp">Download backup</button><button class="sm ghost" id="cpy">Copy backup</button></div><label for="imp">Restore from a backup file</label><input type="file" id="imp" accept="application/json,.json"></div>`}</div>`)}
+
+/* ================= v4: simpler Toolkit, your entries come back ================= */
+const TRIG_IF={'Boredom':'I feel bored','Stress':'I feel stressed','Tired':'I\'m tired','Alone':'I\'m alone with nothing planned','Lying in bed':'I\'m lying in bed with my phone','Phone late at night':'it\'s late and I pick up my phone','Social media':'I open social media without deciding to','After a loss':'I take a loss','Market moving fast':'the market moves fast without me'};
+const trigEvents=(days)=>{const from=addD(today(),-(days||14)),ev=[];
+ urgeList().forEach(u=>{const d=dk(new Date(u.ts-4*36e5));if(u.trigger&&d>=from)ev.push({trig:u.trigger,ts:u.ts,want:u.mode==='trade'?'trade':'',act:u.redirect||'',ok:u.outcome==='resisted'?true:u.outcome==='gave'?false:null,src:'urge'})});
+ trainList().forEach(x=>{if(x.trigger&&x.date>=from)ev.push({trig:x.trigger,ts:x.ts,want:x.want||'',act:x.act||'',ok:x.ok,src:x.kind})});
+ Object.values(S.refl).forEach(r=>{if(r.id>=from)(r.trig||[]).forEach(t=>ev.push({trig:t,ts:pd(r.id).getTime()+20*36e5,want:'',act:'',ok:null,src:'refl'}))});
+ return ev.filter(e=>e.trig&&e.trig!=='Other').sort((a,b)=>b.ts-a.ts)};
+function lastTime(trig,before){return trigEvents(60).find(e=>e.trig===trig&&e.ts<(before||Date.now()+1)&&e.src!=='refl'&&(e.want||e.act||e.ok!=null))}
+const planFor=trig=>{if(!trig)return null;const ps=Object.values(S.plans);return ps.find(p=>p.trig===trig)||ps.find(p=>p.if===TRIG_IF[trig])||ps.find(p=>(p.if||'').toLowerCase().includes(trig.toLowerCase().slice(0,4)))||null};
+const noSug=()=>{try{return JSON.parse(localStorage.getItem('holdsteady.nosug')||'[]')}catch(e){return []}};
+function suggestPlan(){const ev=trigEvents(14),c={};ev.forEach(e=>c[e.trig]=(c[e.trig]||0)+1);
+ const top=Object.entries(c).sort((a,b)=>b[1]-a[1]).find(([t,n])=>n>=3&&!planFor(t)&&!noSug().includes(t));if(!top)return null;
+ const act=(ev.find(e=>e.trig===top[0]&&e.act)||{}).act||S.set.redirects[0]||'go for a 10-minute walk';
+ return {trig:top[0],n:top[1],if:TRIG_IF[top[0]]||('I notice '+top[0].toLowerCase()),then:act.replace(/^i\s+/i,'').replace(/^./,ch=>ch.toLowerCase())}}
+function sugHtml(){const s=suggestPlan();if(!s)return '';return `<div class="card sug"><span class="eyebrow">From your entries</span><p style="margin-top:6px"><b>${esc(s.trig)}</b> has come up ${s.n} times in the last two weeks. Here's a plan built from what you wrote:</p><p class="say2">If ${esc(s.if)}, then I ${esc(s.then)}.</p><div class="row" style="margin-top:10px"><button class="pri sm" data-sugsave="${esc(s.trig)}">Make it my plan</button><button class="ghost sm" data-sugedit="${esc(s.trig)}">Edit first</button><button class="x" data-sugno="${esc(s.trig)}">Not now</button></div></div>`}
+const memHtml=(trig,before)=>{const p=planFor(trig),l=lastTime(trig,before);return (p?`<div class="mem"><span class="eyebrow">Your plan for this</span><p><b>If</b> ${esc(p.if)}, <b>then</b> ${esc(p.then)}.</p></div>`:'')+(l?`<div class="mem"><span class="eyebrow">Last time: ${esc(trig)}, ${esc(fmtT(l.ts))}</span><p>${l.want?'You wanted to '+esc(l.want.replace(/^to\s+/i,''))+'. ':''}${l.act?'You did '+esc(l.act)+' instead. ':''}${l.ok===true?'<b>You waited it out.</b>':l.ok===false?'You gave in that time.':''}</p></div>`:'')};
+const TK=[['focus','Focus'],['urges','Urges'],['prog','Programme']];
+let progView=null,tenDone=false,IS=null,BR=null,FL=null;
+function tkNav(s){return `<div class="seg" role="tablist">${TK.map(t=>`<a href="#toolkit-${t[0]}" role="tab" aria-selected="${t[0]===s}" class="${t[0]===s?'on':''}">${t[1]}</a>`).join('')}</div>`}
+function vToolkit2(){let s=route()[1];if(s==='ex')s='urges';const known=['focus','urges','prog','plans','setup'];if(!known.includes(s))s='focus';
+ const more=`<p class="tkmore small"><a href="#toolkit-plans">Plans and principles</a> · <a href="#toolkit-setup">Settings, reminders and sync</a></p>`;
+ if(s==='plans'||s==='setup')return `<p class="small"><a href="#toolkit">← Toolkit</a></p>`+(s==='plans'?tkPlans():tkSetup());
+ return tkNav(s)+({focus:tkFocus,urges:tkUrges,prog:tkProg}[s])()+more}
+const FQ=['What\'s pulling at you?','What are you feeling?','If you act on it now, what does it cost you?','What will you do for the next 10 minutes instead?'];
+function flowHtml(k){const r=dayRec(k),t=r.ten;
+ if(t&&t.start){const left=t.start+6e5-Date.now();
+  if(left>0)return `<div class="tenrun"><span class="eyebrow">Waiting out: ${esc(t.want||t.urge||'the urge')}</span><div class="clock" id="tenClock" data-end="${t.start+6e5}">${mmss(left)}</div>
+  <p class="small">${esc(WHY_WAIT[Math.floor(t.start/1000)%WHY_WAIT.length])}</p>${t.act?`<p><b>Instead:</b> ${esc(t.act)}</p>`:''}${t.cons?`<p class="small mut">You said acting on it would cost you: “${esc(t.cons)}”</p>`:''}${memHtml(t.trigger,t.start)}
+  ${BR?`<div class="breath"><div class="bcirc" id="bCirc"></div><p id="bTxt" class="btxt">Breathe in</p><p class="small mut" id="bLeft"></p></div>`:''}
+  <div class="row" style="margin-top:12px">${BR?'':'<button class="sm" data-brgo>Breathe with me</button>'}<button class="ghost sm" data-ten="gave">I gave in</button><button class="ghost sm" data-tenlock>Hard lock</button></div></div>`;
+  return `<div><h3>10 minutes done.</h3><p>How strong is it now? Did you wait it out?</p><div class="row" style="margin-top:8px"><button class="pri" data-ten="held">Yes, I waited</button><button class="ghost" data-ten="gave">No, I gave in</button></div></div>`}
+ const s=FL?FL.step:0,F=FL||{};
+ const body=s===0?`${chipHtml('fu',TEN_URGE,F.urge||'',false)}<label>What set it off?</label>${chipHtml('ft',TRIG,F.trig||'',false)}<label for="fw">In your words (optional)</label><input id="fw" autocomplete="off" value="${esc(F.want||'')}" placeholder="e.g. scroll for a bit">`
+  :s===1?chipHtml('ff',FEEL,F.feel||[],true)
+  :s===2?`<textarea id="fc" rows="3" placeholder="Right now, and later tonight or tomorrow">${esc(F.cons||'')}</textarea>`
+  :`<input id="fa" list="tenActs" autocomplete="off" value="${esc(F.act||(planFor(F.trig)||{}).then||'')}" placeholder="One specific thing you can start now"><datalist id="tenActs">${['Work on my main task',...S.set.redirects].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
+ return `<div class="isteps">${FQ.map((_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div><form id="flowStep"><label class="iq">${esc(FQ[s])}</label>${body}${s>0&&F.trig?memHtml(F.trig):''}
+ <div class="row" style="margin-top:12px">${s?'<button type="button" class="ghost sm" data-flback>Back</button>':''}${s===1||s===2?'<button type="button" class="ghost sm" data-flskip>Skip</button>':''}<button class="pri">${s===3?'Start 10 minutes':'Next'}</button></div></form>`}
+function tkUrges(){const k=today(),r=dayRec(k),tl=trainList(),flows=tl.filter(x=>x.kind==='ten'||x.kind==='int'),held=flows.filter(x=>x.ok).length,w=r.wait;
+ const ev=trigEvents(30),tt=tally(ev.map(e=>e.trig)).slice(0,3);
+ return `<p class="intro">For any urge to scroll, procrastinate or quit a task. Answer a few questions, then wait 10 minutes. For a lock that also blocks TradingView, use Urge now.</p>
+ <div class="two"><div class="card" id="s-flow"><h3>When an urge hits</h3>${flowHtml(k)}</div>
+ <div class="side">${sugHtml()}
+ <div class="card"><h3>Today's challenges</h3>
+ <div class="chalrow" style="border:0;margin:0;padding:0"><button class="tick${r.ch&&r.ch.delay?' on':''}" data-dch="delay" aria-pressed="${!!(r.ch&&r.ch.delay)}" aria-label="Delay challenge done">${r.ch&&r.ch.delay?'✓':''}</button><div><span class="eyebrow">Delay a reward</span><p class="small">${esc(delayOf(k))}</p></div></div>
+ <div class="chalrow"><button class="tick${r.ch&&r.ch.disc?' on':''}" data-dch="disc" aria-pressed="${!!(r.ch&&r.ch.disc)}" aria-label="Discomfort challenge done">${r.ch&&r.ch.disc?'✓':''}</button><div><span class="eyebrow">Do something hard</span><p class="small">${esc(discOf(k))}</p></div></div>
+ <details${w&&w.until?' open':''}><summary>Delay something you want right now</summary>${waitHtml(k)}</details></div>
+ <div class="card"><h3>What your urges show</h3>${flows.length||ev.length?`<p class="small">${flows.length?`You waited it out <b>${held} of ${flows.length}</b> times.`:''}${tt.length?` Most common triggers: ${tt.map(x=>esc(x[0])+' ('+x[1]+')').join(', ')}.`:''}</p>
+ ${flows.slice(0,4).map(x=>`<div class="entry"><span class="tag ${x.ok?'g':'s'}">${x.ok?'Waited':'Gave in'}</span> <span class="small mut">${esc(fmtT(x.ts))}${x.trigger?' · '+esc(x.trigger):''}</span>${x.want||x.act?`<p class="small">${x.want?'Wanted: '+esc(x.want)+'. ':''}${x.act?'Did instead: '+esc(x.act)+'.':''}</p>`:''}</div>`).join('')}
+ <p class="small"><a href="#progress">Full patterns in Progress</a></p>`:'<p class="empty">Each time you use this, your triggers and what worked show up here, and come back to you next time the same trigger hits.</p>'}</div></div></div>`}
+function waitHtml(k){const w=dayRec(k).wait;
+ if(w&&w.until){const left=w.until-Date.now();if(left>0)return `<p class="small" style="margin-top:8px">Waiting for: <b>${esc(w.reward)}</b></p><div class="clock sm2" id="waitClock" data-end="${w.until}">${left>36e5?Math.floor(left/36e5)+'h '+Math.floor(left%36e5/6e4)+'m':mmss(left)}</div><button class="ghost sm" data-wait="gave">I didn't wait</button>`;
+  return `<p class="small" style="margin-top:8px">Time's up for <b>${esc(w.reward)}</b>. Did you wait?</p><div class="row"><button class="pri sm" data-wait="held">Yes</button><button class="ghost sm" data-wait="gave">No</button></div>`}
+ return `<form id="waitForm"><input id="wRew" autocomplete="off" placeholder="e.g. a snack, a video" style="margin-top:8px">${chipHtml('wdel',[['30','30 min'],['60','1 hour'],['120','2 hours'],['1440','Tomorrow']],'60',false)}<button class="sm" style="margin-top:8px">Start waiting</button></form>`}
+function lastNight(k){const y=S.refl[addD(k,-1)];if(!y||!(y.diff||y.lack))return '';return `<div class="card tight ln"><span class="eyebrow">From last night</span>${y.diff?`<p>You said you'd do differently: <b>“${esc(y.diff)}”</b></p>`:''}${y.lack?`<p class="small mut">Where you slipped: “${esc(y.lack)}”</p>`:''}</div>`}
+function todaySoFar(k){const t=trainOn(k),us=urgesOn(k),fl=t.filter(x=>x.kind==='ten'||x.kind==='int'),fo=t.filter(x=>x.kind==='focus'),tr=[...new Set([...us.map(u=>u.trigger),...t.map(x=>x.trigger)].filter(Boolean))];
+ const bits=[`${Math.round(100*routineFrac(k))}% of your routine`];if(fo.length)bits.push(`${fo.length} focus session${fo.length>1?'s':''} (${Math.round(fo.reduce((a,x)=>a+(x.secs||0),0)/60)} min, ${fo.reduce((a,x)=>a+(x.distr||0),0)} distractions)`);if(us.length+fl.length)bits.push(`${us.length+fl.length} urge${us.length+fl.length>1?'s':''} logged, ${fl.filter(x=>x.ok).length+us.filter(u=>u.outcome==='resisted').length} waited out`);if(dayRec(k).objDone)bits.push('main objective done');
+ return `<div class="mem"><span class="eyebrow">What you logged ${k===today()?'today':'that day'}</span><p class="small">${bits.join(' · ')}${tr.length?'. Triggers: '+tr.map(esc).join(', '):''}.</p></div>`}
+function stageAnswers(v){if(![7,14,21,30].includes(v))return '';const st=v===30?1:stageOf(v).from,a=[];for(let d=st;d<v;d++){const p=progRec(d);if(p.note)a.push([d,PROG[d-1][0],p.note])}
+ return `<details open class="answers"><summary>Your answers from ${v===30?'the programme':'this stage'} (${a.length})</summary>${a.length?a.map(x=>`<p class="small"><b>Day ${x[0]}, ${esc(x[1])}:</b> ${esc(x[2])}</p>`).join(''):'<p class="small mut">You didn\'t write answers on earlier days. You can go back and add them.</p>'}</details>`}
+function weekWords(days){const rs=days.map(d=>S.refl[d]).filter(Boolean).reverse(),lack=rs.filter(r=>r.lack).slice(0,2),diff=rs.find(r=>r.diff);if(!lack.length&&!diff)return '';return `<div class="mem"><span class="eyebrow">In your words this week</span>${lack.map(r=>`<p class="small">“${esc(r.lack)}” <span class="mut">(${esc(pd(r.id).toLocaleDateString([], {weekday:'short'}))})</span></p>`).join('')}${diff?`<p class="small"><b>Your own fix:</b> “${esc(diff.diff)}”</p>`:''}</div>`}
+function lastImprove(){const ks=Object.keys(S.days).filter(d=>d<today()&&S.days[d].post&&S.days[d].post.improve).sort();const d=ks[ks.length-1];return d?`<div class="mem"><span class="eyebrow">Last session you said</span><p class="small">“${esc(S.days[d].post.improve)}”</p></div>`:''}
+V.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.hasAttribute('data-flback')){FL.step=Math.max(0,FL.step-1);keepY(render)}
+ else if(t.hasAttribute('data-flskip')){FL.step++;keepY(render)}
+ else if(t.dataset.sugsave||t.dataset.sugedit){const s=suggestPlan();if(!s)return;if(t.dataset.sugsave){save('plans',{id:nid(),ts:Date.now(),cat:'life',trig:s.trig,if:s.if,then:s.then});keepY(render);toast('Saved. It will show up next time '+s.trig.toLowerCase()+' comes up.')}else{location.hash='toolkit-plans';setTimeout(()=>{const a=$('#pIf'),b=$('#pThen');if(a){a.value=s.if;b.value=s.then;a.scrollIntoView({block:'center'});a.focus()}},150)}}
+ else if(t.dataset.sugno){try{localStorage.setItem('holdsteady.nosug',JSON.stringify([...noSug(),t.dataset.sugno]))}catch(e){}keepY(render)}
+});
+V.addEventListener('submit',e=>{const f=e.target;if(f.id!=='flowStep')return;FL=FL||{step:0};const s=FL.step;
+ if(s===0){const u=readChips(f,'fu');if(!u){toast('Pick what\'s pulling at you');return}FL.urge=u;FL.trig=readChips(f,'ft');FL.want=$('#fw').value.trim().slice(0,100)}
+ if(s===1)FL.feel=readChips(f,'ff');if(s===2)FL.cons=$('#fc').value.trim().slice(0,300);
+ if(s===3){FL.act=$('#fa').value.trim().slice(0,100);const r=dayRec(today());r.ten={start:Date.now(),urge:FL.urge,trigger:FL.trig||'',want:FL.want||FL.urge,feel:FL.feel||[],cons:FL.cons||'',act:FL.act};save('days',r);FL=null;tenDone=false;keepY(render);return}
+ FL.step++;keepY(render)});
 
 /* ---------- breathing ---------- */
 let brT=null;
@@ -1000,7 +1067,7 @@ function vReflect2(){
  const past=Object.values(S.refl).sort((a,b)=>a.id<b.id?1:-1),rec=past.filter(p=>p.v>=2).slice(0,14);
  const t7=lastDays(7),p7=lastDays(7,addD(today(),-7)),a=compAvg(t7),b=compAvg(p7),hasPrev=p7.some(hasAct);
  const diffs=Object.keys(W).map(c=>[c,a[c]-b[c]]).sort((m,o)=>o[1]-m[1]);
- return `<p class="intro">About five minutes. Be honest and specific. A slip is information for tomorrow, not a verdict.</p><div class="two"><div class="card"><form id="reflForm2"><div class="row" style="align-items:end"><div><label for="rDate">Date</label><input type="date" id="rDate" value="${esc(k)}" max="${today()}"></div></div>
+ return `<p class="intro">About five minutes. Be honest and specific. A slip is information for tomorrow, not a verdict.</p><div class="two"><div class="card">${todaySoFar(k)}<form id="reflForm2"><div class="row" style="align-items:end"><div><label for="rDate">Date</label><input type="date" id="rDate" value="${esc(k)}" max="${today()}"></div></div>
  <label>1. ${RQ2[0]} <span class="mut small">(${Math.round(100*routineFrac(k))}% of steps ticked)</span></label>${chipHtml('rfol',FOL,x.fol||'',false)}
  <label for="rGood">2. ${RQ2[1]}</label><textarea id="rGood" rows="2">${esc(x.good||(legacy?x.q3||'':''))}</textarea>
  <label for="rLack">3. ${RQ2[2]}</label><textarea id="rLack" rows="2">${esc(x.lack||'')}</textarea>
@@ -1034,7 +1101,7 @@ function vProgress2(){
  <p class="small mut">${st.m} active days this month (score ${ACTIVE}+).${hasP30?` Monthly average ${m0} → <b>${m1}</b>.`:''} A missed day lowers one bar. It doesn't erase anything.</p></div>
  <div class="card"><h3>Weekly review</h3>${w7.some(hasAct)?`${strong.length?`<p class="small"><span class="tag g">Strength</span> ${strong.map(c=>esc(WL[c])+' ('+Math.round(100*a[c])+'%)').join(', ')}</p>`:''}<p class="small"><span class="tag s">Weakest</span> ${weak.map(c=>esc(WL[c])+' ('+Math.round(100*a[c])+'%)').join(', ')}</p>
  ${prevAct?Object.keys(W).map(c=>[c,a[c]-b[c]]).filter(d=>Math.abs(d[1])>=.1).map(d=>`<p class="small">${d[1]>0?'↑':'↓'} ${esc(WL[d[0]])}: ${Math.round(100*b[d[0]])}% → ${Math.round(100*a[d[0]])}%</p>`).join(''):''}
- <p class="small" style="margin-top:10px"><b>Next week:</b> ${esc(ADVICE[weak[0]])}</p>`:'<p class="empty">Your first weekly review appears after a few days of use.</p>'}</div>
+ <p class="small" style="margin-top:10px"><b>Next week:</b> ${esc(ADVICE[weak[0]])}</p>${weekWords(w7)}`:'<p class="empty">Your first weekly review appears after a few days of use.</p>'}</div>
  <div class="card"><h3>How the score is built</h3><p class="small mut">Last 7 days. Each part rewards a different behaviour. Opening the app scores nothing.</p>${bars(Object.keys(W).map(c=>[WL[c]+' ('+W[c]+')',Math.round(100*a[c]),Math.round(100*a[c])+'%']),'g',1)}</div>
  <div class="card"><h3>Routine consistency by week</h3><div class="cols">${wk.map(w=>`<div><span>${w[1]||''}</span><i class="b" style="height:${Math.max(2,w[1])}%"></i><span class="mut">${w[0]?'-'+w[0]+'w':'now'}</span></div>`).join('')}</div></div>
  <div class="card"><h3>Self-control exercises</h3><div class="stat"><div><b>${ex.filter(x=>x.ok).length}</b><span>impulses held off</span></div><div><b>${chDone}</b><span>challenges done</span></div></div>${ex.length?bars(tally(ex.map(x=>KL[x.kind]))):'<p class="empty">Exercises you do in Toolkit show here.</p>'}</div>
@@ -1053,7 +1120,7 @@ function preHtml2(){const k=today(),r=dayRec(k),pre=r.pre;
   ${bad.length?`<p class="small warnline">You noted ${esc(bad.join(', ').toLowerCase())}. A-plus setups only, smaller size, or sit today out.</p>`:''}
   ${m>=890&&!r.mid?`<div class="focus" style="margin-top:12px"><b>30-minute check:</b> still following every rule?<div class="row" style="margin-top:8px"><button class="sm" data-mid="yes">Yes</button><button class="sm" data-mid="no">No, I've slipped</button></div></div>`:''}
   ${r.mid==='no'?'<p class="small warnline">You\'ve slipped. Stop for today and press "I\'m done trading for today".</p>':r.mid==='yes'?'<p class="small okstep"><b>30-minute check: still on your rules.</b></p>':''}<button class="x" id="preRedo">Redo</button></div>`}
- return `<div class="card"><span class="eyebrow">Before</span><h3>Pre-market check-in</h3><p class="mut small">Before New York opens at 2:30 PM, before you look at a chart.</p>
+ return `<div class="card"><span class="eyebrow">Before</span><h3>Pre-market check-in</h3><p class="mut small">Before New York opens at 2:30 PM, before you look at a chart.</p>${lastImprove()}
  <form id="preForm"><label>How am I right now?</label>${chipHtml('pstate',PRESTATE,[],true)}<label>Tick only what's true</label>${PREQ.map((x,i)=>`<label class="rule"><input type="checkbox" data-prule="${i}"><span>${esc(x)}</span></label>`).join('')}
  <label for="preMax">Max trades today</label><input id="preMax" type="number" min="0" inputmode="numeric" value="${esc(S.set.maxTrades)}">
  <label class="rule" style="margin-top:12px"><input type="checkbox" id="preCommit"><span><b>I commit</b> to trades that pass every rule, and to stopping at my max.</span></label><button class="pri" style="width:100%;margin-top:12px">Check in</button></form></div>`}
@@ -1102,12 +1169,12 @@ V.addEventListener('click',e=>{
   keepY(render)}
  else if(t.hasAttribute('data-objdone')){const r=dayRec(k);if(r.obj==null){const y=(S.refl[addD(k,-1)]||{}).obj;if(y)r.obj=y}r.objDone=!r.objDone;save('days',r);keepY(render);if(r.objDone)toast('Main objective done.')}
  else if(t.dataset.focus){const m=t.dataset.focus==='custom'?+($('#fMins')||{}).value:+t.dataset.focus;if(!m||m<1){toast('Enter the minutes first');return}startFocus(m,t.dataset.task||($('#fTask')&&$('#fTask').value.trim())||'')}
- else if(t.hasAttribute('data-qint')){IS=null;goEx('s-int')}
+ else if(t.hasAttribute('data-qint')){location.hash='toolkit-urges'}
  else if(t.dataset.vday!==undefined){viewDay=t.dataset.vday||null;if(viewDay&&viewDay>=today())viewDay=null;keepY(render)}
  else if(t.dataset.pt){const v=progView||progDay();const p={...progRec(v)};p[t.dataset.pt]=!p[t.dataset.pt];if(t.dataset.pt==='ch')p.chDate=p.ch?k:'';save('prog',p);keepY(render);if(p.les&&p.ex&&p.ch)toast('Day '+v+' complete.')}
  else if(t.dataset.pday){progView=+t.dataset.pday;render();window.scrollTo(0,0)}
  else if(t.dataset.gob){const el=document.getElementById('b-'+t.dataset.gob);el&&el.scrollIntoView({block:'center',behavior:'smooth'})}
- else if(t.dataset.ten){const r=dayRec(k),tt=r.ten||{};save('train',{id:nid(),ts:Date.now(),date:k,kind:'ten',ok:t.dataset.ten==='held',urge:tt.urge||'',trigger:tt.trigger||'',want:tt.want||'',act:tt.act||''});delete r.ten;save('days',r);tenDone=false;keepY(render);toast(t.dataset.ten==='held'?'You waited it out. That\'s the rep.':'Logged. Noticing still counts.')}
+ else if(t.dataset.ten){const r=dayRec(k),tt=r.ten||{};save('train',{id:nid(),ts:Date.now(),date:k,kind:'ten',ok:t.dataset.ten==='held',urge:tt.urge||'',trigger:tt.trigger||'',want:tt.want||'',act:tt.act||'',feel:tt.feel||[],cons:tt.cons||''});delete r.ten;save('days',r);tenDone=false;keepY(render);toast(t.dataset.ten==='held'?'You waited it out. That\'s the rep.':'Logged. Noticing still counts.')}
  else if(t.hasAttribute('data-tenlock')){openOv('life')}
  else if(t.hasAttribute('data-intback')){IS.step=Math.max(0,IS.step-1);keepY(render)}
  else if(t.hasAttribute('data-intnew')){IS=null;keepY(render)}
@@ -1374,7 +1441,7 @@ function syncCard(){
 }
 
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const BUILD='202612151900';
+const BUILD='202612152100';
 async function checkUpdate(){if(window.claude||location.protocol!=='https:')return;try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v.build&&v.build!==BUILD){if($('#view').contains(document.activeElement)||(P&&OV.contains(document.activeElement)&&document.activeElement.matches('input,textarea'))){setTimeout(checkUpdate,20000);return}keepP();location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 setTimeout(checkUpdate,1500);setInterval(checkUpdate,15*60000);
