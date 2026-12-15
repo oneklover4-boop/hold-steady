@@ -442,7 +442,7 @@ function vTrading(){
  const locked60=r.tlock&&r.tlock>Date.now();
  const why=locked60?`You locked trading until ${new Date(r.tlock).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}. Take the break.`:r.lock?'You closed trading for today.':(mt&&ts.length>=mt)?`You've taken ${ts.length} of your ${mt} trades.`:(ml&&losses>=ml)?`You've hit ${losses} losing trades, your limit is ${ml}.`:'';
  const all=tradeList(),fol=all.filter(t=>t.followed==='yes').length;
- return intro('The same self-control, applied to trading. A good trading day is one where you followed your rules, whatever the P&amp;L.')+`<div class="row" style="margin-bottom:8px"><button class="turge2" id="tradeUrgeBtn" style="flex:none">Trade urge: FOMO, revenge, moving a stop</button><a class="lockbtn" id="lock60" href="shortcuts://run-shortcut?name=Lock%20trading">Lock trading for 10 min</a></div><p class="small mut" style="margin:0 0 18px">Lost a trade, or feel revenge coming? Press Lock. Opening TradingView then sends you to the urge flow (set it up in Toolkit → Phone setup).</p><div class="grid">
+ return intro('The same self-control, applied to trading. A good trading day is one where you followed your rules, whatever the P&amp;L.')+`<div class="row" style="margin-bottom:8px"><button class="turge2" id="tradeUrgeBtn" style="flex:none">Trade urge: FOMO, revenge, moving a stop</button></div><p class="small mut" style="margin:0 0 18px">Lost a trade, or feel revenge coming? Press Trade urge. For the next 10 minutes, opening TradingView sends you back to it (set up in Toolkit → Phone setup).</p><div class="grid">
  <div>${preHtml()}<div style="height:18px"></div>${why?`<div class="lock"><h3>Trading is closed for today</h3><p>${esc(why)} You set this limit when you were calm. There's nothing to decide now.</p><p style="color:var(--bandmut)">Close the platform. Log anything left, then go and do something else.</p></div>`:`
  <div class="card" id="gate"><h3>Before every trade</h3><p class="mut small">Tick each rule honestly. If one isn't true, that's your answer.</p>
   ${S.set.rules.map((x,i)=>`<label class="rule"><input type="checkbox" data-rule="${i}"><span>${esc(x)}</span></label>`).join('')}
@@ -566,7 +566,7 @@ V.addEventListener('click',e=>{
  else if(t.hasAttribute('data-gtstop')){GT=null;render()}
  else if(t.id==='practice')openOv('life');
  else if(t.id==='imUp'){const d=new Date(),r=dayRec(k);r.wake=d.getHours()*60+d.getMinutes();save('days',r);render();toast('Day started. Your routine is set from now.')}
- else if(t.id==='tradeUrgeBtn'){openOv('trade');autoLock()}
+ else if(t.id==='tradeUrgeBtn')openOv('trade');
  else if(t.id==='nextPrinc'){pi++;$('#princ').textContent=PRINC[pi%PRINC.length]}
  else if(t.dataset.jump){const el=document.getElementById('s-'+t.dataset.jump);el&&el.scrollIntoView({behavior:'smooth'})}
  else if(t.dataset.mid){const r=dayRec(k);r.mid=t.dataset.mid;r.steps={...(r.steps||{}),'mkt:0':true};save('days',r);render()}
@@ -602,7 +602,7 @@ V.addEventListener('submit',e=>{
  if(f.id==='tradeForm'){
   const fol=readChips(f,'followed');if(!fol){toast('Did you follow your rules? Pick yes or no.');return}
   save('trades',{id:nid(),ts:Date.now(),date:today(),market:$('#tMkt').value.trim().slice(0,60),followed:fol,broken:readChips(f,'broken'),urge:readChips(f,'turge'),emotion:readChips(f,'temo'),excuse:readChips(f,'texc'),result:readChips(f,'res'),r:$('#tR').value,note:$('#tNote').value.trim()});
-  render();toast(readChips(f,'res')==='loss'?'Logged. After a loss is when revenge shows up. Consider pressing Lock.':fol==='yes'?'Logged. Rules followed is a win, whatever the P&L.':'Logged. Honest logging is how this gets better.');
+  render();toast(readChips(f,'res')==='loss'?'Logged. After a loss is when revenge shows up. Consider pressing Trade urge.':fol==='yes'?'Logged. Rules followed is a win, whatever the P&L.':'Logged. Honest logging is how this gets better.');
  }
  if(f.id==='reflForm'){const k=$('#rDate').value||today();const o={id:k};RQ.forEach((_,i)=>o['q'+i]=$('#rq'+i).value.trim());o.well=$('#rqw').value.trim();save('refl',o);reflSaved[k]=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});if(k===today()){const r=dayRec(k);r.done={...(r.done||{}),reflect:true};r.steps={...(r.steps||{}),'refl:0':true};save('days',r)}render();toast('Reflection saved')}
  if(f.id==='planForm'){const a=$('#pIf').value.trim(),b=$('#pThen').value.trim();if(!a||!b){toast('Fill in both parts');return}save('plans',{id:nid(),ts:Date.now(),cat:readChips(f,'pcat')||'life',if:a.replace(/^if\s+/i,''),then:b.replace(/^then\s+/i,'')});render();toast('Plan added')}
@@ -658,24 +658,24 @@ setInterval(()=>{const nb=nowBlock();if(!nb)return;const key=today()+':'+nb.id;l
  if(!last)return; toast(nb.t+' · '+nb.title);header();if(cur()==='today'&&!$('#view').contains(document.activeElement))render();
 },30000);
 function vBlock(){
- const url="https://oneklover4-boop.github.io/hold-steady/#trade-urge";
- return `<div class="card"><h2>Lock TradingView when you need it</h2><p class="mut small">When you press <b>Lock trading for 10 min</b> in the Trading tab, opening TradingView sends you to the trade urge flow instead. When you haven't locked, TradingView opens normally. One-time setup, about 5 minutes, on each device.</p>
- <p class="small warnline">iOS can't open a Home Screen web app from a shortcut, so the flow opens in Safari. It's the same locked 10-minute flow.</p>
- <label class="rule" style="margin-top:12px;font-weight:700"><input type="checkbox" id="autoLockCb"${S.set.autoLock?' checked':''}><span>Also lock TradingView when I press <b>Urge now</b> or <b>Trade urge</b>. Turn this on after steps 1 and 2. The Shortcuts app flashes up for a second: tap "◀ Hold steady" at the top left to come straight back to the timer.</span></label>
- <h3 style="margin-top:14px">Step 1. Make the "Lock trading" shortcut</h3>
- <ol class="small"><li>Open <b>Shortcuts</b> → <b>Shortcuts</b> tab → <b>+</b>. Name it exactly <b>Lock trading</b>.</li>
- <li>Add <b>Adjust Date</b>: Add <b>10 minutes</b> to <b>Current Date</b>.</li>
- <li>Add <b>Format Date</b>: Date Format <b>ISO 8601</b>.</li>
- <li>Add <b>Save File</b>: turn off Ask Where to Save, set the folder to <b>Shortcuts</b>, Subpath <b>tradelock.txt</b>, turn on Overwrite If File Exists.</li>
- <li>Optional: add <b>Show Notification</b> "Trading locked for 10 minutes."</li></ol>
- <h3 style="margin-top:14px">Step 2. Change your TradingView automation</h3>
- <ol class="small"><li>Shortcuts → <b>Automation</b> → tap your TradingView automation (or make one: <b>App</b> → TradingView → <b>Is Opened</b> → <b>Run Immediately</b>). Delete the old Open URLs action.</li>
- <li>Add <b>Get File</b>: folder <b>Shortcuts</b>, path <b>tradelock.txt</b>, turn off Error If Not Found.</li>
- <li>Add <b>Get Dates from Input</b> (input: File).</li>
- <li>Add <b>If</b>: Dates <b>is after</b> Current Date.</li>
- <li>Inside the If, add <b>Open URLs</b> with this address:</li></ol>
- <div class="row"><input readonly id="tvUrl" value="${esc(url)}"><button class="sm" id="tvCopy" style="flex:none">Copy</button></div>
- <p class="small mut">Test it: press Lock trading in the Trading tab, then open TradingView. You should land in the urge flow. The lock runs out on its own after 10 minutes.</p>
+ const base="https://oneklover4-boop.github.io/hold-steady/";
+ return `<div class="card"><h2>An Urge now button that also locks TradingView</h2><p class="mut small">iOS won't let a web app switch on a lock by itself, and any shortcut it starts flashes the Shortcuts app first. So the lock lives in a shortcut you put on your Home Screen. Tapping a Home Screen shortcut runs quietly, with no Shortcuts screen. It opens your urge screen straight away and makes TradingView send you back to it for the next 10 minutes.</p>
+ <h3 style="margin-top:14px">Step 1. Make the "Urge now" shortcut</h3>
+ <p class="small">Shortcuts app → Shortcuts tab → <b>+</b>, name it <b>Urge now</b> (you can edit your old Lock trading one instead). Actions, top to bottom:</p>
+ <ol class="small"><li><b>Format Date</b>: Current Date, Date Format <b>Custom</b>, format <b>yyyyMMddHHmmss</b>.</li>
+ <li><b>Text</b>: <code>${esc(base)}#u-t-</code> then insert the <b>Formatted Date</b> variable right after it, with no space.</li>
+ <li><b>Save File</b>: the Text, Ask Where to Save off, folder <b>Shortcuts</b>, Subpath <b>urge.txt</b>, Overwrite on.</li>
+ <li><b>Adjust Date</b>: Add <b>10 minutes</b> to Current Date. Then <b>Format Date</b>: <b>ISO 8601</b>.</li>
+ <li><b>Save File</b>: that Formatted Date, folder Shortcuts, Subpath <b>tradelock.txt</b>, Overwrite on.</li>
+ <li><b>Open URLs</b>: the <b>Text</b> from step 2.</li></ol>
+ <div class="row"><input readonly id="tvUrl" value="${esc(base)}#u-t-"><button class="sm" id="tvCopy" style="flex:none">Copy start of link</button></div>
+ <p class="small">Then tap ⓘ → <b>Add to Home Screen</b>. Put it next to Hold steady. For the fastest route, also set Settings → Accessibility → Touch → <b>Back Tap</b> → Double Tap → Urge now. Then tapping the back of the phone twice starts it.</p>
+ <h3 style="margin-top:14px">Step 2. The TradingView automation</h3>
+ <ol class="small"><li>Shortcuts → <b>Automation</b> → your TradingView automation (App → TradingView → Is Opened → Run Immediately).</li>
+ <li><b>Get File</b>: folder Shortcuts, path <b>tradelock.txt</b>, Error If Not Found off.</li>
+ <li><b>Get Dates from Input</b>, then <b>If</b> Dates <b>is after</b> Current Date.</li>
+ <li>Inside the If: <b>Get File</b> (Shortcuts, <b>urge.txt</b>), then <b>Open URLs</b> with that File.</li></ol>
+ <p class="small mut">The urge screen opens in Safari, because iOS can't open a Home Screen web app from a shortcut. It's the same locked timer, and it picks up at the right time and step whenever TradingView sends you back. Urges you log there are saved in Safari, separately from the app.</p>
  <h3 style="margin-top:14px">Hard limits with Screen Time (optional)</h3>
  <ol class="small"><li>Settings → Screen Time → <b>App Limits</b> → pick TradingView and your broker apps → set a daily limit.</li><li>Settings → Screen Time → <b>Downtime</b> for hours you shouldn't trade.</li><li>Ask someone you trust to set the Screen Time passcode, so you can't switch limits off in the moment.</li></ol></div>`;
 }
@@ -686,22 +686,24 @@ const OV=$('#ovBody'),PK='holdsteady.urge';
 const keepP=()=>{try{P?localStorage.setItem(PK,JSON.stringify(P)):localStorage.removeItem(PK)}catch(e){}};
 const locked=()=>!!P&&!P.free&&!P.done;
 function openOv(mode,step=0,resume){
- P=resume||{mode,step,start:null,ratings:[],dur:600000,redirect:'',ts:Date.now(),free:step>=6,done:false};
+ P=resume||{mode,step,start:step>=6?null:Date.now(),ratings:[],dur:600000,redirect:'',ts:Date.now(),free:step>=6,done:false};
+ clearInterval(openOv.lt);openOv.lt=setInterval(()=>{if(!P)return clearInterval(openOv.lt);if(P.start&&!P.done&&!P.free&&Date.now()-P.start>=P.dur){P.done=true;keepP();if(P.step===4)delayBtns();const em=OV.querySelector('.emerg');em&&em.remove()}lockBar()},1000);
  $('#ov').classList.add('show');document.body.style.overflow='hidden';
  if(locked()){try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}}
  keepP();drawOv();
 }
 function closeOv(){if(locked())return;clearInterval(tick);clearInterval(dwell);P=null;keepP();$('#ov').classList.remove('show');document.body.style.overflow='';try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}render()}
 $('#ovClose').onclick=closeOv;
-function autoLock(){if(!S.set.autoLock)return;const r=dayRec(today());r.tlock=Date.now()+6e5;save('days',r);setTimeout(()=>{location.href='shortcuts://run-shortcut?name=Lock%20trading'},300)}
-$('#urgeBtn').onclick=()=>{openOv('life');autoLock()};
+const urgeUrl=()=>'https://oneklover4-boop.github.io/hold-steady/#u-'+(P.mode==='trade'?'t':'l')+'-'+P.start;
+function autoLock(){if(!S.set.autoLock||!P||!P.start)return;const r=dayRec(today());r.tlock=P.start+P.dur;save('days',r);const u=urgeUrl();setTimeout(()=>{location.href='shortcuts://run-shortcut?name=Lock%20trading&input=text&text='+encodeURIComponent(u)},300)}
+$('#urgeBtn').onclick=()=>openOv('life');
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&P&&!locked())closeOv()});
 window.addEventListener('beforeunload',e=>{if(locked()){e.preventDefault();e.returnValue=''}});
 const NSTEPS=7;
 function lockBar(){
  const c=$('#ovClose'),l=$('#ovLock');
- if(locked()){c.hidden=true;l.hidden=false;const left=P.start?Math.max(0,P.dur-(Date.now()-P.start)):P.dur;l.textContent='Locked · '+Math.ceil(left/60000)+' min'}
+ if(locked()){c.hidden=true;l.hidden=false;const left=P.start?Math.max(0,P.dur-(Date.now()-P.start)):P.dur;l.textContent='Locked · '+Math.floor(left/60000)+':'+String(Math.floor(left%60000/1000)).padStart(2,'0')}
  else{c.hidden=false;l.hidden=true}
 }
 function drawOv(){
@@ -715,7 +717,7 @@ function drawOv(){
  else if(s===2)h=`<h2>Leave.</h2><p>${T?'Put the phone or iPad face down in another room for a moment, or walk away from the desk.':'Walk out of the room, or put real distance between you and the trigger.'}</p>${go("I've moved away")}`;
  else if(s===3)h=`<h2>Name it.</h2><p class="say">“This is an urge. I recognise what's happening.”</p><p class="say">“I'm not going to make an impulsive decision. I don't need to debate this. My decision hasn't changed.”</p>
   ${plans.length?`<p style="margin-top:14px"><b style="color:var(--bandink)">Your plan:</b></p>${plans.map(p=>`<div class="plan"><div><b>If</b> ${esc(p.if)}, <b>then</b> ${esc(p.then)}.</div></div>`).join('')}`:`<p>If your mind starts listing reasons, that settles it: the answer is no for now.</p>`}${go('Start the 10-minute delay')}`;
- else if(s===4){if(!P.start){P.start=Date.now();keepP()}h=`<p style="text-align:center">Don't act on it for 10 minutes. Let it be there. This screen won't close until the time is up.</p><div class="clock" id="clk">10:00</div><div class="tip" id="tipx"></div>
+ else if(s===4){if(!P.start){P.start=Date.now();keepP()}h=`<p style="text-align:center">Don't act on it. Let it be there. This screen won't close until your 10 minutes are up.</p><div class="clock" id="clk">10:00</div><div class="tip" id="tipx"></div>
   <p style="text-align:center;margin-top:14px" id="rp">How strong is the urge right now? <span class="due">0 = nothing, 10 = overwhelming</span></p><div class="rates">${Array.from({length:11},(_,i)=>`<button data-rate="${i}" aria-label="Rate ${i}">${i}</button>`).join('')}</div>
   <div class="surf" id="surf" aria-label="Your ratings"></div><div id="delayBtns"></div>`}
  else if(s===5)h=`<h2>Redirect.</h2><p>Pick something to do now, then go and do it.</p>${chipHtml('red',T?['Close the charts','Go for a walk','Write the setup I wanted to take in my journal','Re-read my trading rules',...S.set.redirects]:S.set.redirects,P.redirect,false)}<button class="go" data-n>Doing it</button>`;
@@ -761,11 +763,15 @@ OV.addEventListener('submit',e=>{
  save('urges',{id:nid(),ts:P.ts,mode:P.mode,outcome:out,trigger:readChips(f,'trig'),feel:readChips(f,'feel'),excuse:readChips(f,'exc'),neg:readChips(f,'neg'),ratings:P.ratings,redirect:P.redirect,note:$('#ovNote').value.trim(),via:P.start?'protocol':'quick'});
  P.step=7;drawOv();
 });
-function hashOpen(){const h=location.hash.slice(1);if(h==='urge'||h==='trade-urge'){history.replaceState(null,'','#today');if(!P)openOv(h==='urge'?'life':'trade');return true}return false}
+function hashOpen(){const h=location.hash.slice(1);const mu=/^u-([lt])-(\d{13,14})$/.exec(h);
+ if(mu){history.replaceState(null,'','#today');const d14=mu[2];const st=d14.length===14?new Date(+d14.slice(0,4),+d14.slice(4,6)-1,+d14.slice(6,8),+d14.slice(8,10),+d14.slice(10,12),+d14.slice(12,14)).getTime():+d14,el=Date.now()-st,mode=mu[1]==='t'?'trade':'life';
+  if(el>=0&&el<600000){if(P&&P.start===st)return true;let sp=null;try{sp=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
+   if(sp&&sp.start===st){P=null;openOv(sp.mode,sp.step,sp)}else{P=null;openOv(mode,el>60000?4:0,{mode,step:el>60000?4:0,start:st,ratings:[],dur:600000,redirect:'',ts:st,free:false,done:false})}}
+  return true}if(h==='urge'||h==='trade-urge'){history.replaceState(null,'','#today');if(!P)openOv(h==='urge'?'life':'trade');return true}return false}
 try{const sp=JSON.parse(localStorage.getItem(PK)||'null');if(sp&&sp.step<7)setTimeout(()=>{if(!P)openOv(sp.mode,sp.step,sp)},0)}catch(e){}
 hashOpen();
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const BUILD='202612150924';
+const BUILD='202612150949';
 async function checkUpdate(){if(window.claude||location.protocol!=='https:')return;try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v.build&&v.build!==BUILD){if(P||$('#view').contains(document.activeElement)){toast('Update ready. It installs next time you open the app.');return}location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 setTimeout(checkUpdate,1500);setInterval(checkUpdate,15*60000);
