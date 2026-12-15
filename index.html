@@ -410,7 +410,7 @@ function vToolkit(){
  <div class="card"><h3>My principles</h3><ol class="pr">${PRINC.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
   <p class="small mut">I don't expect to get rid of every unwanted thought or desire. I'm building control over how I respond to them.</p></div></div>`)+
  sec('phone','Phone setup','Reminders through the day, and blocking trading apps when an urge hits.',`<div class="grid">${vRemind()}${vBlock()}</div>`)+
- sec('more','Sync and settings','',`<div class="grid">${syncCard()}<div class="card"><h3>Start date</h3><label for="startDate">Day 1 is</label><div class="row"><input type="date" id="startDate" value="${esc(S.set.start)}"><button class="sm ghost" id="restart">Start again from today</button></div>
+ sec('more','Sync and settings','',`<div class="grid">${syncCard()}<div class="card"><h3>Start date</h3><p class="small mut">App version ${esc(BUILD)}</p><label for="startDate">Day 1 is</label><div class="row"><input type="date" id="startDate" value="${esc(S.set.start)}"><button class="sm ghost" id="restart">Start again from today</button></div>
   <details><summary>When to get extra support</summary><p class="small">If thoughts become repetitive, distressing, or feel like they must be neutralised, or if checking, resisting or this routine itself starts to feel compulsive, talk to a GP or a therapist. CBT and ERP (exposure and response prevention) are well-supported treatments for that. Don't try to push thoughts away by force. Let them be there, and choose what you do.</p><p class="small">If you're ever in crisis, contact local emergency services or a crisis line.</p></details></div>
   ${db?'':`<div class="card"><h3>Your data</h3><p class="small">Saved on this device only. Safari and the Home Screen app keep <b>separate</b> copies on iPhone, so stick to one. Download a backup now and then, or use it to move your data.</p><p class="small mut" id="storeState">${storeOk?'Saving is working on this device.':'Warning: this browser is blocking saving. Your entries will be lost when you close it.'}</p><div class="row"><button class="sm" id="exp">Download backup</button><button class="sm ghost" id="cpy">Copy backup</button></div><label for="imp">Restore from a backup file</label><input type="file" id="imp" accept="application/json,.json"></div>`}</div>`);
 }
@@ -830,8 +830,8 @@ function syncCard(){
 }
 
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const BUILD='202612151031';
-async function checkUpdate(){if(window.claude||location.protocol!=='https:')return;try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v.build&&v.build!==BUILD){if(P||$('#view').contains(document.activeElement)){toast('Update ready. It installs next time you open the app.');return}location.reload()}}catch(e){}}
+const BUILD='202612151037';
+async function checkUpdate(){if(window.claude||location.protocol!=='https:')return;try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v.build&&v.build!==BUILD){if($('#view').contains(document.activeElement)||(P&&OV.contains(document.activeElement)&&document.activeElement.matches('input,textarea'))){setTimeout(checkUpdate,20000);return}keepP();location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 setTimeout(checkUpdate,1500);setInterval(checkUpdate,15*60000);
 render();
