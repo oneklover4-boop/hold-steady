@@ -432,7 +432,7 @@ function vTrading(){
  const locked60=r.tlock&&r.tlock>Date.now();
  const why=locked60?`You locked trading until ${new Date(r.tlock).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}. Take the break.`:r.lock?'You closed trading for today.':(mt&&ts.length>=mt)?`You've taken ${ts.length} of your ${mt} trades.`:(ml&&losses>=ml)?`You've hit ${losses} losing trades, your limit is ${ml}.`:'';
  const all=tradeList(),fol=all.filter(t=>t.followed==='yes').length;
- return intro('The same self-control, applied to trading. A good trading day is one where you followed your rules, whatever the P&amp;L.')+`<div class="row" style="margin-bottom:8px"><button class="turge2" id="tradeUrgeBtn" style="flex:none">Trade urge: FOMO, revenge, moving a stop</button><a class="lockbtn" id="lock60" href="shortcuts://run-shortcut?name=Lock%20trading">Lock trading for 60 min</a></div><p class="small mut" style="margin:0 0 18px">Lost a trade, or feel revenge coming? Press Lock. Opening TradingView then sends you to the urge flow (set it up in Toolkit → Phone setup).</p><div class="grid">
+ return intro('The same self-control, applied to trading. A good trading day is one where you followed your rules, whatever the P&amp;L.')+`<div class="row" style="margin-bottom:8px"><button class="turge2" id="tradeUrgeBtn" style="flex:none">Trade urge: FOMO, revenge, moving a stop</button><a class="lockbtn" id="lock60" href="shortcuts://run-shortcut?name=Lock%20trading">Lock trading for 10 min</a></div><p class="small mut" style="margin:0 0 18px">Lost a trade, or feel revenge coming? Press Lock. Opening TradingView then sends you to the urge flow (set it up in Toolkit → Phone setup).</p><div class="grid">
  <div>${preHtml()}<div style="height:18px"></div>${why?`<div class="lock"><h3>Trading is closed for today</h3><p>${esc(why)} You set this limit when you were calm. There's nothing to decide now.</p><p style="color:var(--bandmut)">Close the platform. Log anything left, then go and do something else.</p></div>`:`
  <div class="card" id="gate"><h3>Before every trade</h3><p class="mut small">Tick each rule honestly. If one isn't true, that's your answer.</p>
   ${S.set.rules.map((x,i)=>`<label class="rule"><input type="checkbox" data-rule="${i}"><span>${esc(x)}</span></label>`).join('')}
@@ -574,9 +574,9 @@ V.addEventListener('click',e=>{
  else if(t.id==='takeTrade'){pendingFollowed='yes';render();pendingFollowed='';$('#tMkt').focus();toast('Log it below once you\'re in.')}
  else if(t.id==='gateUrge')openOv('trade',0);
 });
-V.addEventListener('click',e=>{const a=e.target.closest('#lock60');if(!a)return;const r=dayRec(today());r.tlock=Date.now()+36e5;save('days',r);setTimeout(render,400);toast('Trading locked for 60 minutes')});
+V.addEventListener('click',e=>{const a=e.target.closest('#lock60');if(!a)return;const r=dayRec(today());r.tlock=Date.now()+6e5;save('days',r);setTimeout(render,400);toast('Trading locked for 10 minutes')});
 V.addEventListener('change',e=>{
- if(e.target.id==='autoLockCb'){S.set.autoLock=e.target.checked;saveSet();toast(e.target.checked?'Urge buttons will now lock TradingView for 60 minutes':'Turned off');return}
+ if(e.target.id==='autoLockCb'){S.set.autoLock=e.target.checked;saveSet();toast(e.target.checked?'Urge buttons will now lock TradingView for 10 minutes':'Turned off');return}
  if(e.target.dataset.step){const k=today(),r=dayRec(k);r.steps={...(r.steps||{})};r.steps[e.target.dataset.step]=e.target.checked;save('days',r);const y=scrollY;render();scrollTo(0,y);return}
  if(e.target.dataset.pri!=null){const k=today(),r=dayRec(k);r.pri=[...(r.pri||['','',''])];r.pri[+e.target.dataset.pri]=e.target.value.slice(0,120);save('days',r);return}
  if(e.target.id==='startDate'&&e.target.value){S.set.start=e.target.value;saveSet();render()}
@@ -647,15 +647,15 @@ setInterval(()=>{const nb=nowBlock();if(!nb)return;const key=today()+':'+nb.id;l
 },30000);
 function vBlock(){
  const url="https://oneklover4-boop.github.io/hold-steady/#trade-urge";
- return `<div class="card"><h2>Lock TradingView when you need it</h2><p class="mut small">When you press <b>Lock trading for 60 min</b> in the Trading tab, opening TradingView sends you to the trade urge flow instead. When you haven't locked, TradingView opens normally. One-time setup, about 5 minutes, on each device.</p>
+ return `<div class="card"><h2>Lock TradingView when you need it</h2><p class="mut small">When you press <b>Lock trading for 10 min</b> in the Trading tab, opening TradingView sends you to the trade urge flow instead. When you haven't locked, TradingView opens normally. One-time setup, about 5 minutes, on each device.</p>
  <p class="small warnline">iOS can't open a Home Screen web app from a shortcut, so the flow opens in Safari. It's the same locked 10-minute flow.</p>
  <label class="rule" style="margin-top:12px;font-weight:700"><input type="checkbox" id="autoLockCb"${S.set.autoLock?' checked':''}><span>Also lock TradingView when I press <b>Urge now</b> or <b>Trade urge</b>. Turn this on after steps 1 and 2. The Shortcuts app flashes up for a second: tap "◀ Hold steady" at the top left to come straight back to the timer.</span></label>
  <h3 style="margin-top:14px">Step 1. Make the "Lock trading" shortcut</h3>
  <ol class="small"><li>Open <b>Shortcuts</b> → <b>Shortcuts</b> tab → <b>+</b>. Name it exactly <b>Lock trading</b>.</li>
- <li>Add <b>Adjust Date</b>: Add <b>60 minutes</b> to <b>Current Date</b>.</li>
+ <li>Add <b>Adjust Date</b>: Add <b>10 minutes</b> to <b>Current Date</b>.</li>
  <li>Add <b>Format Date</b>: Date Format <b>ISO 8601</b>.</li>
  <li>Add <b>Save File</b>: turn off Ask Where to Save, set the folder to <b>Shortcuts</b>, Subpath <b>tradelock.txt</b>, turn on Overwrite If File Exists.</li>
- <li>Optional: add <b>Show Notification</b> "Trading locked for 60 minutes."</li></ol>
+ <li>Optional: add <b>Show Notification</b> "Trading locked for 10 minutes."</li></ol>
  <h3 style="margin-top:14px">Step 2. Change your TradingView automation</h3>
  <ol class="small"><li>Shortcuts → <b>Automation</b> → tap your TradingView automation (or make one: <b>App</b> → TradingView → <b>Is Opened</b> → <b>Run Immediately</b>). Delete the old Open URLs action.</li>
  <li>Add <b>Get File</b>: folder <b>Shortcuts</b>, path <b>tradelock.txt</b>, turn off Error If Not Found.</li>
@@ -663,7 +663,7 @@ function vBlock(){
  <li>Add <b>If</b>: Dates <b>is after</b> Current Date.</li>
  <li>Inside the If, add <b>Open URLs</b> with this address:</li></ol>
  <div class="row"><input readonly id="tvUrl" value="${esc(url)}"><button class="sm" id="tvCopy" style="flex:none">Copy</button></div>
- <p class="small mut">Test it: press Lock trading in the Trading tab, then open TradingView. You should land in the urge flow. The lock runs out on its own after 60 minutes.</p>
+ <p class="small mut">Test it: press Lock trading in the Trading tab, then open TradingView. You should land in the urge flow. The lock runs out on its own after 10 minutes.</p>
  <h3 style="margin-top:14px">Hard limits with Screen Time (optional)</h3>
  <ol class="small"><li>Settings → Screen Time → <b>App Limits</b> → pick TradingView and your broker apps → set a daily limit.</li><li>Settings → Screen Time → <b>Downtime</b> for hours you shouldn't trade.</li><li>Ask someone you trust to set the Screen Time passcode, so you can't switch limits off in the moment.</li></ol></div>`;
 }
@@ -681,7 +681,7 @@ function openOv(mode,step=0,resume){
 }
 function closeOv(){if(locked())return;clearInterval(tick);clearInterval(dwell);P=null;keepP();$('#ov').classList.remove('show');document.body.style.overflow='';try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}render()}
 $('#ovClose').onclick=closeOv;
-function autoLock(){if(!S.set.autoLock)return;const r=dayRec(today());r.tlock=Date.now()+36e5;save('days',r);setTimeout(()=>{location.href='shortcuts://run-shortcut?name=Lock%20trading'},300)}
+function autoLock(){if(!S.set.autoLock)return;const r=dayRec(today());r.tlock=Date.now()+6e5;save('days',r);setTimeout(()=>{location.href='shortcuts://run-shortcut?name=Lock%20trading'},300)}
 $('#urgeBtn').onclick=()=>{openOv('life');autoLock()};
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&P&&!locked())closeOv()});
