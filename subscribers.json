@@ -1,1 +1,3 @@
-[]
+[
+  {"name":"device 1","tz":"Europe/London","sub":{"endpoint":"https://web.push.apple.com/QDHO-bkgbruTjLeqjF3uW6QevwGdqd09vobsy00K7gghXGB_NMzqaeXtNk7eHftrsu-U8f29RiwtRMGywSbLBXxcIAdLcCnjjhEzvuuUa19Ckc1NZ8K8-K2J57fFg6uYXnrUDwHrmycV62a1EJ-2mnoHACueGxTQFSG2CAMl3rA","keys":{"p256dh":"BPI53jMVuuppcGVELWrr31xI2JkartfkRcZFk02k4jfFHL2frlDHRkhVp50N6sbySkRYhBv0UezcI1NhIBFfiO4","auth":"euBdUg63LpaCYXf-q45MvA"}}}
+]
