@@ -782,6 +782,7 @@ async function skey(pass,salt){const k=await crypto.subtle.importKey('raw',new T
 async function sEnc(obj){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await skey(syncCfg.pass,salt),new TextEncoder().encode(JSON.stringify(obj)));return {app:'hold-steady',v:1,salt:b64(salt),iv:b64(iv),ct:b64(ct)}}
 async function sDec(f){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(f.iv)},await skey(syncCfg.pass,ub64(f.salt)),ub64(f.ct));return JSON.parse(new TextDecoder().decode(pt))}
 async function gh(path,opt={}){const r=await fetch('https://api.github.com'+path,{...opt,cache:'no-store',headers:{'Authorization':'Bearer '+syncCfg.token,'Accept':'application/vnd.github+json',...(opt.body?{'Content-Type':'application/json'}:{})}});if(r.status===401)throw new Error('GitHub key not accepted. Check it has the gist permission.');if(!r.ok)throw new Error('GitHub error '+r.status);return r.json()}
+let ghQ=Promise.resolve();const ghW=(path,opt)=>{const p=ghQ.then(()=>gh(path,opt));ghQ=p.catch(()=>{});return p};let pendLock=null;
 async function gistId(){if(syncCfg.gist)return syncCfg.gist;const L=await gh('/gists?per_page=100');const g=L.find(x=>x.description==='Hold steady sync');const id=g?g.id:(await gh('/gists',{method:'POST',body:JSON.stringify({description:'Hold steady sync',public:false,files:{'hold-steady.json':{content:'{"app":"hold-steady","empty":true}'}}})})).id;syncCfg.gist=id;try{localStorage.setItem(SYK,JSON.stringify(syncCfg))}catch(e){}return id}
 function mergeIn(R){
  S.del=S.del||{};for(const k in (R.del||{}))S.del[k]=Math.max(S.del[k]||0,R.del[k]);
@@ -799,8 +800,8 @@ async function syncNow(manual){
   if(!j.empty){let R;try{R=await sDec(j)}catch(e){throw new Error('Wrong sync password. Use the same one as your other device.')}mergeIn(R)}
   lsSave();
   const after=JSON.stringify(S);
-  const files={'hold-steady.json':{content:JSON.stringify(await sEnc(S))}};if(!g.files||!g.files.lock)files.lock={content:JSON.stringify({until:'2000-01-01T00:00:00.000Z',url:'https://oneklover4-boop.github.io/hold-steady/'})};
-  await gh('/gists/'+id,{method:'PATCH',body:JSON.stringify({files})});
+  const files={'hold-steady.json':{content:JSON.stringify(await sEnc(S))}};if(!g.files||!g.files.lock)files.lock={content:JSON.stringify({state:'LOCKED-OFF',until:'2000-01-01T00:00:00.000Z'})};const pl=pendLock;if(pl)files.lock={content:JSON.stringify(pl)};
+  await ghW('/gists/'+id,{method:'PATCH',body:JSON.stringify({files})});if(pl&&pendLock===pl)pendLock=null;
   lastSync=Date.now();syncMsg('Synced across your devices');joinActive();
   if(after!==before&&!P&&!$('#view').contains(document.activeElement))render();else header();
   if(manual)toast('Synced');
@@ -814,9 +815,9 @@ if(syncCfg&&canSync())setTimeout(syncNow,800);
 function joinActive(){const a=S.active;if(!a||a.closed||P)return;if(dismissed().includes(a.start))return;const el=Date.now()-a.start;if(el<0||el>=a.dur)return;let sp=null;try{sp=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
  if(sp&&sp.start===a.start&&sp.step<7){if(!sp.done)openOv(sp.mode,sp.step,{...sp,dur:a.dur});return}
  if(sp&&sp.start===a.start)return;openOv(a.mode,el>60000?4:0,{mode:a.mode,step:el>60000?4:0,start:a.start,ratings:[],dur:a.dur,redirect:'',ts:a.start,free:false,done:false})}
-async function writeLock(o){if(!syncCfg||!canSync())return;try{const id=await gistId();await gh('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{lock:{content:JSON.stringify(o)}}})})}catch(e){}}
+async function writeLock(o){if(!syncCfg||!canSync())return;pendLock=o;for(let k=0;k<6&&pendLock===o;k++){try{const id=await gistId();await ghW('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{lock:{content:JSON.stringify(o)}}})});if(pendLock===o)pendLock=null;return}catch(e){await new Promise(r=>setTimeout(r,1200*(k+1)))}}}
 function lockPush(until,reason){if(!P||!P.start)return;const on=until>Date.now();writeLock({state:on?'LOCKED-ON':'LOCKED-OFF',until:new Date(until).toISOString(),start:P.start,mode:P.mode,reason:reason||''});if(S.active&&S.active.start===P.start){S.active={...S.active,cleared:!on};lsSave()}}
-function clearExpiredLock(){const a=S.active;if(!a||a.cleared||!syncCfg)return;if(Date.now()-a.start<a.dur&&!a.closed)return;S.active={...a,cleared:true};lsSave();writeLock({state:'LOCKED-OFF',until:new Date(a.start+a.dur).toISOString(),start:a.start,mode:a.mode})}
+function clearExpiredLock(){const a=S.active;if(!a||a.cleared||!syncCfg)return;if(Date.now()-a.start<a.dur&&!a.closed)return;S.active={...a,cleared:true};lsSave();(async()=>{try{if(pendLock)return;const g=await gh('/gists/'+(await gistId()));const L=JSON.parse(g.files.lock.content);if(L.state!=='LOCKED-ON'||+L.start!==a.start)return;writeLock({...L,state:'LOCKED-OFF',until:new Date(a.start+a.dur).toISOString(),reason:L.reason||'expired'})}catch(e){}})()}
 function applyLock(L,quiet){const until=Date.parse(L.until),st=+L.start;if(L.state==='LOCKED-OFF'&&L.reason==='emergency'&&P&&P.start===st&&!P.done&&!P.free){P.free=true;P.remoteEnd=true;keepP();closeOv();toast('Unlocked with emergency on your other device');return true}
  if(L.state==='LOCKED-ON'&&until>Date.now()&&st){if(P&&P.start===st)return true;if(dismissed().includes(st))return true;if(S.active&&S.active.start===st&&(S.active.closed||S.active.cleared))return true;let sp=null;try{sp=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}if(sp&&sp.start===st&&sp.step<7){P=null;openOv(sp.mode,sp.step,{...sp,dur:until-st});return true}if(sp&&sp.start===st)return true;P=null;const el=Date.now()-st,step=el>60000?4:0,mode=L.mode==='trade'?'trade':'life';openOv(mode,step,{mode,step,start:st,ratings:[],dur:until-st,redirect:'',ts:st,free:false,done:false});return true}return false}
 let pollBusy=false;setInterval(async()=>{if(pollBusy||!syncCfg||!syncCfg.gist||!canSync()||document.visibilityState!=='visible')return;pollBusy=true;try{const g=await gh('/gists/'+syncCfg.gist);const L=JSON.parse(g.files.lock.content);applyLock(L,true)}catch(e){}finally{pollBusy=false}},4000);
@@ -836,7 +837,7 @@ function syncCard(){
 }
 
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const BUILD='202612151130';
+const BUILD='202612151135';
 async function checkUpdate(){if(window.claude||location.protocol!=='https:')return;try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v.build&&v.build!==BUILD){if($('#view').contains(document.activeElement)||(P&&OV.contains(document.activeElement)&&document.activeElement.matches('input,textarea'))){setTimeout(checkUpdate,20000);return}keepP();location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 setTimeout(checkUpdate,1500);setInterval(checkUpdate,15*60000);
