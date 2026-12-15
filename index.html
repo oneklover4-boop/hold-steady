@@ -555,7 +555,7 @@ V.addEventListener('click',e=>{
  else if(t.dataset.gt){const b=ROUTINE.find(x=>x.id===t.dataset.gt);GT={id:b.id,seq:b.timer,idx:0,end:Date.now()+b.timer[0][1]*6e4};render();gtTick()}
  else if(t.hasAttribute('data-gtstop')){GT=null;render()}
  else if(t.id==='practice')openOv('life');
- else if(t.id==='tradeUrgeBtn')openOv('trade');
+ else if(t.id==='tradeUrgeBtn'){openOv('trade');autoLock()}
  else if(t.id==='nextPrinc'){pi++;$('#princ').textContent=PRINC[pi%PRINC.length]}
  else if(t.dataset.jump){const el=document.getElementById('s-'+t.dataset.jump);el&&el.scrollIntoView({behavior:'smooth'})}
  else if(t.dataset.mid){const r=dayRec(k);r.mid=t.dataset.mid;r.steps={...(r.steps||{}),'mkt:0':true};save('days',r);render()}
@@ -576,6 +576,7 @@ V.addEventListener('click',e=>{
 });
 V.addEventListener('click',e=>{const a=e.target.closest('#lock60');if(!a)return;const r=dayRec(today());r.tlock=Date.now()+36e5;save('days',r);setTimeout(render,400);toast('Trading locked for 60 minutes')});
 V.addEventListener('change',e=>{
+ if(e.target.id==='autoLockCb'){S.set.autoLock=e.target.checked;saveSet();toast(e.target.checked?'Urge buttons will now lock TradingView for 60 minutes':'Turned off');return}
  if(e.target.dataset.step){const k=today(),r=dayRec(k);r.steps={...(r.steps||{})};r.steps[e.target.dataset.step]=e.target.checked;save('days',r);const y=scrollY;render();scrollTo(0,y);return}
  if(e.target.dataset.pri!=null){const k=today(),r=dayRec(k);r.pri=[...(r.pri||['','',''])];r.pri[+e.target.dataset.pri]=e.target.value.slice(0,120);save('days',r);return}
  if(e.target.id==='startDate'&&e.target.value){S.set.start=e.target.value;saveSet();render()}
@@ -648,6 +649,7 @@ function vBlock(){
  const url="https://oneklover4-boop.github.io/hold-steady/#trade-urge";
  return `<div class="card"><h2>Lock TradingView when you need it</h2><p class="mut small">When you press <b>Lock trading for 60 min</b> in the Trading tab, opening TradingView sends you to the trade urge flow instead. When you haven't locked, TradingView opens normally. One-time setup, about 5 minutes, on each device.</p>
  <p class="small warnline">iOS can't open a Home Screen web app from a shortcut, so the flow opens in Safari. It's the same locked 10-minute flow.</p>
+ <label class="rule" style="margin-top:12px;font-weight:700"><input type="checkbox" id="autoLockCb"${S.set.autoLock?' checked':''}><span>Also lock TradingView when I press <b>Urge now</b> or <b>Trade urge</b>. Turn this on after steps 1 and 2. The Shortcuts app flashes up for a second: tap "◀ Hold steady" at the top left to come straight back to the timer.</span></label>
  <h3 style="margin-top:14px">Step 1. Make the "Lock trading" shortcut</h3>
  <ol class="small"><li>Open <b>Shortcuts</b> → <b>Shortcuts</b> tab → <b>+</b>. Name it exactly <b>Lock trading</b>.</li>
  <li>Add <b>Adjust Date</b>: Add <b>60 minutes</b> to <b>Current Date</b>.</li>
@@ -679,7 +681,8 @@ function openOv(mode,step=0,resume){
 }
 function closeOv(){if(locked())return;clearInterval(tick);clearInterval(dwell);P=null;keepP();$('#ov').classList.remove('show');document.body.style.overflow='';try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}render()}
 $('#ovClose').onclick=closeOv;
-$('#urgeBtn').onclick=()=>openOv('life');
+function autoLock(){if(!S.set.autoLock)return;const r=dayRec(today());r.tlock=Date.now()+36e5;save('days',r);setTimeout(()=>{location.href='shortcuts://run-shortcut?name=Lock%20trading'},300)}
+$('#urgeBtn').onclick=()=>{openOv('life');autoLock()};
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&P&&!locked())closeOv()});
 window.addEventListener('beforeunload',e=>{if(locked()){e.preventDefault();e.returnValue=''}});
