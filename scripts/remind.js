@@ -43,7 +43,8 @@ async function loadList() {
     const day = new Intl.DateTimeFormat('en-CA', { timeZone: s.tz || 'UTC' }).format(new Date());
     const dev = s.sub.endpoint.slice(-12);
     // Due from 6 minutes before the time until 30 minutes after, once per day.
-    const list = L ? [...(L.fixed || []), ...(L.date === day ? (L.dated || []) : [])].map(x => [x.m, x.t, x.b, x.u, x.m + ':' + x.t]) : R.map(r => [...r, r[0]]);
+    const wd = new Date(day + 'T12:00:00Z').getUTCDay();
+    const list = L ? [...(L.fixed || []), ...(L.date === day ? (L.dated || []) : [])].filter(x => !Array.isArray(x.d) || x.d.includes(wd)).map(x => [x.m, x.t, x.b, x.u, x.m + ':' + x.t]) : R.map(r => [...r, r[0]]);
     const due = force ? [[now, 'Reminders are working', 'You will get a nudge for each task you marked "Remind me".', './#today', 'test']]
       : list.filter(r => !(s.off || []).includes(r[0]) && now >= r[0] - 2 && now < r[0] + 30 && !sent[day + '|' + dev + '|' + r[4]]);
     for (const [t, title, body, url, key] of due) {
