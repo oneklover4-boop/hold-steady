@@ -567,6 +567,7 @@ V.addEventListener('click',e=>{
  else if(t.hasAttribute('data-gtstop')){GT=null;render()}
  else if(t.id==='practice')openOv('life');
  else if(t.id==='syncGo')syncNow(true);
+ else if(t.id==='linkCopy'){const l='https://oneklover4-boop.github.io/hold-steady/#link-'+btoa(JSON.stringify({token:syncCfg.token,pass:syncCfg.pass,gist:syncCfg.gist})).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');navigator.clipboard.writeText(l).then(()=>toast('Copied. Paste it into Safari.'),()=>toast('Copy failed'))}
  else if(t.id==='syncOff'){if(t.dataset.sure){syncCfg=null;try{localStorage.removeItem(SYK)}catch(e){}render();toast('Sync turned off on this device. Your data stays here.')}else{t.dataset.sure=1;t.textContent='Tap again to turn off'}}
  else if(t.id==='imUp'){const d=new Date(),r=dayRec(k);r.wake=d.getHours()*60+d.getMinutes();save('days',r);render();toast('Day started. Your routine is set from now.')}
  else if(t.id==='tradeUrgeBtn')openOv('trade');
@@ -761,7 +762,7 @@ OV.addEventListener('submit',e=>{
  save('urges',{id:nid(),ts:P.ts,mode:P.mode,outcome:out,trigger:readChips(f,'trig'),feel:readChips(f,'feel'),excuse:readChips(f,'exc'),neg:readChips(f,'neg'),ratings:P.ratings,redirect:P.redirect,note:$('#ovNote').value.trim(),via:P.start?'protocol':'quick'});
  P.step=7;drawOv();
 });
-function hashOpen(){const h=location.hash.slice(1);const mg=/^g-([0-9a-f]{20,40})$/.exec(h);if(mg){history.replaceState(null,'','#today');gateOpen(mg[1]);return true}const mu=/^u-([lt])-(\d{13,14})$/.exec(h);
+function hashOpen(){const h=location.hash.slice(1);const ml=/^link-([A-Za-z0-9_-]+)$/.exec(h);if(ml){history.replaceState(null,'','#today');try{const o=JSON.parse(atob(ml[1].replace(/-/g,'+').replace(/_/g,'/')));if(o.token&&o.pass){syncCfg={token:o.token,pass:o.pass,gist:o.gist};localStorage.setItem(SYK,JSON.stringify(syncCfg));toast('This browser is now linked to your account');syncNow(true)}}catch(e){toast('That link didn\'t work')}render();return true}const mg=/^g-([0-9a-f]{20,40})$/.exec(h);if(mg){history.replaceState(null,'','#today');gateOpen(mg[1]);return true}const mu=/^u-([lt])-(\d{13,14})$/.exec(h);
  if(mu){history.replaceState(null,'','#today');const d14=mu[2];const st=d14.length===14?new Date(+d14.slice(0,4),+d14.slice(4,6)-1,+d14.slice(6,8),+d14.slice(8,10),+d14.slice(10,12),+d14.slice(12,14)).getTime():+d14,el=Date.now()-st,mode=mu[1]==='t'?'trade':'life';
   if(el>=0&&el<600000){if(P&&P.start===st)return true;let sp=null;try{sp=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
    if(sp&&sp.start===st){P=null;openOv(sp.mode,sp.step,sp)}else{P=null;openOv(mode,el>60000?4:0,{mode,step:el>60000?4:0,start:st,ratings:[],dur:600000,redirect:'',ts:st,free:false,done:false})}}
@@ -814,12 +815,14 @@ function joinActive(){const a=S.active;if(!a||a.closed||P)return;const el=Date.n
 async function writeLock(o){if(!syncCfg||!canSync())return;try{const id=await gistId();await gh('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{lock:{content:JSON.stringify(o)}}})})}catch(e){}}
 function lockPush(until){if(!P||!P.start)return;const on=until>Date.now();writeLock({state:on?'LOCKED-ON':'LOCKED-OFF',until:new Date(until).toISOString(),start:P.start,mode:P.mode});if(S.active&&S.active.start===P.start){S.active={...S.active,cleared:!on};lsSave()}}
 function clearExpiredLock(){const a=S.active;if(!a||a.cleared||!syncCfg)return;if(Date.now()-a.start<a.dur&&!a.closed)return;S.active={...a,cleared:true};lsSave();writeLock({state:'LOCKED-OFF',until:new Date(a.start+a.dur).toISOString(),start:a.start,mode:a.mode})}
-async function gateOpen(gid){try{const g=await fetch('https://api.github.com/gists/'+gid+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());const L=JSON.parse(g.files.lock.content);const until=Date.parse(L.until),st=+L.start;
- if(L.state==='LOCKED-ON'&&until>Date.now()&&st){if(P&&P.start===st)return;P=null;const el=Date.now()-st,step=el>60000?4:0;openOv(L.mode==='trade'?'trade':'life',step,{mode:L.mode==='trade'?'trade':'life',step,start:st,ratings:[],dur:until-st,redirect:'',ts:st,free:false,done:false});return}
+function applyLock(L,quiet){const until=Date.parse(L.until),st=+L.start;if(L.state==='LOCKED-ON'&&until>Date.now()&&st){if(P&&P.start===st)return true;if(S.active&&S.active.start===st&&(S.active.closed||S.active.cleared))return true;let sp=null;try{sp=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}if(sp&&sp.start===st&&sp.step<7){P=null;openOv(sp.mode,sp.step,{...sp,dur:until-st});return true}if(sp&&sp.start===st)return true;P=null;const el=Date.now()-st,step=el>60000?4:0,mode=L.mode==='trade'?'trade':'life';openOv(mode,step,{mode,step,start:st,ratings:[],dur:until-st,redirect:'',ts:st,free:false,done:false});return true}return false}
+let pollBusy=false;setInterval(async()=>{if(pollBusy||!syncCfg||!syncCfg.gist||!canSync()||document.visibilityState!=='visible')return;pollBusy=true;try{const g=await gh('/gists/'+syncCfg.gist);const L=JSON.parse(g.files.lock.content);applyLock(L,true)}catch(e){}finally{pollBusy=false}},4000);
+async function gateOpen(gid){try{const g=await fetch('https://api.github.com/gists/'+gid+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());const L=JSON.parse(g.files.lock.content);if(applyLock(L))return;
  toast('Your 10 minutes are over. TradingView is open to you again.');if(syncCfg&&L.state==='LOCKED-ON')writeLock({...L,state:'LOCKED-OFF'})}catch(e){toast('Could not check the lock. You can still press Urge now.')}}
 function syncCard(){
  if(!canSync())return '';
- if(syncCfg)return `<div class="card" id="syncCard"><h3>Sync my devices: on</h3><p class="small">This device syncs with your others through your own GitHub account, encrypted with your sync password. ${lastSync?'Last synced '+esc(new Date(lastSync).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))+'.':''}</p>${syncErr?`<p class="small warnline">${esc(syncErr)}</p>`:''}<div class="row"><button class="sm" id="syncGo">Sync now</button><button class="sm ghost" id="syncOff">Turn off on this device</button></div></div>`;
+ if(syncCfg)return `<div class="card" id="syncCard"><h3>Sync my devices: on</h3><p class="small">This device syncs with your others through your own GitHub account, encrypted with your sync password. ${lastSync?'Last synced '+esc(new Date(lastSync).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))+'.':''}</p>${syncErr?`<p class="small warnline">${esc(syncErr)}</p>`:''}<div class="row"><button class="sm" id="syncGo">Sync now</button><button class="sm ghost" id="syncOff">Turn off on this device</button></div>
+ ${standalone()?`<h3 style="margin-top:14px">Link Safari to your account</h3><p class="small">TradingView sends you to Safari, which keeps separate data. Tap Copy, open Safari, paste into the address bar and go. Safari then shares your account and logs. Do it once per device. The link holds your key, so don't share it.</p><button class="sm" id="linkCopy">Copy Safari link</button>`:''}</div>`;
  return `<div class="card" id="syncCard"><h3>Sync my iPhone and iPad</h3><p class="small">Keeps your routine, checklist, reflections, urges and trades the same on every device. Your data is encrypted with a password only you know and stored in a private gist in your GitHub account. Nothing you already have is lost: both devices are merged.</p>
  <ol class="small"><li>Get a GitHub key: <a href="https://github.com/settings/tokens/new?scopes=gist&description=Hold%20steady%20sync" target="_blank" rel="noopener">open this page</a>, set Expiration to <b>No expiration</b>, leave only <b>gist</b> ticked, tap <b>Generate token</b> and copy it.</li>
  <li>Paste it below and choose a sync password. Do the same on your other device, using the <b>same key and password</b>.</li></ol>
@@ -830,7 +833,7 @@ function syncCard(){
 }
 
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const BUILD='202612151037';
+const BUILD='202612151052';
 async function checkUpdate(){if(window.claude||location.protocol!=='https:')return;try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v.build&&v.build!==BUILD){if($('#view').contains(document.activeElement)||(P&&OV.contains(document.activeElement)&&document.activeElement.matches('input,textarea'))){setTimeout(checkUpdate,20000);return}keepP();location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 setTimeout(checkUpdate,1500);setInterval(checkUpdate,15*60000);
