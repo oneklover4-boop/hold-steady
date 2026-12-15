@@ -1,8 +1,12 @@
 name: Routine reminders
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '3,13,23,33,43,53 * * * *'
   workflow_dispatch:
+    inputs:
+      test:
+        description: 'Send a test notification instead of the scheduled ones'
+        default: 'false'
 permissions:
   contents: write
 concurrency:
@@ -25,7 +29,7 @@ jobs:
         env:
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
           GH_TOKEN: ${{ github.token }}
-          FORCE: ${{ github.event_name == 'workflow_dispatch' }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.test == 'true' }}
       - name: Save what was sent
         if: always()
         run: |
