@@ -139,6 +139,9 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
 .ov .steps i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.18)}
 .ov .steps i.on{background:var(--acc)}
 .ov .close{background:rgba(255,255,255,.12);color:var(--bandink)}
+.lockt{font-size:14px;font-weight:700;color:var(--bandmut);background:rgba(255,255,255,.08);border-radius:10px;padding:8px 12px;white-space:nowrap}
+.emerg{border-color:rgba(255,255,255,.15);margin-top:30px}.emerg summary{color:var(--bandmut);font-size:14px;font-weight:600}
+.go:disabled{opacity:.55}
 .ov .body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:26px 0}
 .ov h2{font-size:clamp(40px,10vw,68px);letter-spacing:-.02em;margin-bottom:12px}
 .ov p{font-size:19px;color:var(--bandmut)}
@@ -162,7 +165,8 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
 .plan:first-child{border:0}
 .plan div{flex:1}
 .ov .plan{border-color:rgba(255,255,255,.15)}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+.savedmsg{background:var(--goodbg);color:var(--good);font-weight:700;border-radius:12px;padding:12px 14px;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 @media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}.urge{min-height:100px;padding:20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -192,7 +196,7 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
 <main><div class="wrap" id="view"></div></main>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Urge protocol"><div class="in">
- <div class="bar0"><div class="steps" id="ovSteps"></div><button class="close sm" id="ovClose">Close</button></div>
+ <div class="bar0"><div class="steps" id="ovSteps"></div><button class="close sm" id="ovClose">Close</button><span class="lockt" id="ovLock" hidden>Locked</span></div>
  <div class="body" id="ovBody"></div>
 </div></div>
 <div class="toast" id="toast"></div>
@@ -300,7 +304,7 @@ async function initDb(){
 }
 
 /* ---------- derived ---------- */
-const today=()=>dk();
+const today=()=>dk(new Date(Date.now()-4*36e5)); // the day runs until 4 AM, so late-night reflections count for the evening before
 const dayNum=()=>Math.floor((pd(today())-pd(S.set.start))/864e5)+1;
 const phaseOf=n=>PHASES.find(p=>n>=p.from&&n<=p.to)||PHASES[3];
 const dayRec=k=>S.days[k]||{id:k,done:{},counts:{},skips:0,lock:false};
@@ -338,7 +342,7 @@ function gtHtml(b){if(!b.timer)return '';if(GT&&GT.id===b.id)return `<div class=
 function vToday(){
  const n=dayNum(),p=phaseOf(Math.min(Math.max(n,1),30)),k=today(),r=dayRec(k),nb=nowBlock();
  const active=S.set.habits.map(habitById).filter(Boolean),inactive=HABITS.filter(h=>!S.set.habits.includes(h.id));
- const us=urgeList().filter(u=>dk(new Date(u.ts))===k),res=us.filter(u=>u.outcome==='resisted').length;
+ const us=urgeList().filter(u=>dk(new Date(u.ts-4*36e5))===k),res=us.filter(u=>u.outcome==='resisted').length;
  const done=active.filter(h=>checkDone(k,h.id)).length;
  const tot=ROUTINE.reduce((a,b)=>a+b.steps.length,0),sd=ROUTINE.reduce((a,b)=>a+b.steps.filter((_,i)=>r.steps?.[b.id+':'+i]).length,0);
  return `<div class="two">
@@ -426,16 +430,16 @@ function vLog(){
 }
 
 const RQ=['When did I experience an urge?','What triggered it?','Did I start negotiating with myself?','How did I respond?','What could I improve tomorrow?'];
-let reflDate=null;
+let reflDate=null;const reflSaved={};
 function vReflect(){
  const k=reflDate||today(),r=S.refl[k]||{};
- const past=Object.values(S.refl).filter(x=>x.id!==k).sort((a,b)=>a.id<b.id?1:-1);
+ const past=Object.values(S.refl).sort((a,b)=>a.id<b.id?1:-1);const sv=reflSaved[k];
  return `<div class="grid"><div class="card"><h3>Evening reflection</h3><p class="mut small">Analyse, don't punish. A mistake is information about tomorrow.</p>
  <form id="reflForm"><label for="rDate">Date</label><input type="date" id="rDate" value="${esc(k)}" max="${today()}">
  ${RQ.map((q,i)=>`<label for="rq${i}">${i+1}. ${esc(q)}</label><textarea id="rq${i}">${esc(r['q'+i]||'')}</textarea>`).join('')}
  <label for="rqw">One thing that went well</label><textarea id="rqw">${esc(r.well||'')}</textarea>
- <button class="pri" style="width:100%;margin-top:12px">Save reflection</button></form></div>
- <div class="card"><h3>Past reflections</h3>${past.length?past.map(x=>`<details><summary>${esc(pd(x.id).toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'}))}</summary>${RQ.map((q,i)=>x['q'+i]?`<p class="small"><b>${esc(q)}</b><br>${esc(x['q'+i])}</p>`:'').join('')}${x.well?`<p class="small"><b>Went well:</b> ${esc(x.well)}</p>`:''}</details>`).join(''):'<p class="empty">Your saved reflections will show here.</p>'}</div></div>`;
+ <button class="pri" style="width:100%;margin-top:12px">${S.refl[k]?'Update reflection':'Save reflection'}</button>${sv?`<p class="savedmsg" role="status">✓ Saved at ${esc(sv)}. It's in your past reflections.</p>`:S.refl[k]?'<p class="small mut" style="margin-top:8px">Already saved for this date. Saving again updates it.</p>':''}</form></div>
+ <div class="card"><h3>Past reflections</h3>${past.length?past.map(x=>`<details${x.id===k?' open':''}><summary>${esc(pd(x.id).toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'}))}</summary>${RQ.map((q,i)=>x['q'+i]?`<p class="small"><b>${esc(q)}</b><br>${esc(x['q'+i])}</p>`:'').join('')}${x.well?`<p class="small"><b>Went well:</b> ${esc(x.well)}</p>`:''}</details>`).join(''):'<p class="empty">Your saved reflections will show here.</p>'}</div></div>`;
 }
 
 const PLAN_EX=[['life','I notice I\'m arguing with myself about an urge','that settles it: the answer is no for now, and I stand up'],['life','I pick up my phone in bed','I put it on the desk across the room'],['life','I feel bored and alone in the evening','I go for a 10-minute walk'],['trade','I feel FOMO watching a move without me','I take my hands off the mouse and wait for my next setup'],['trade','I take a loss','I stand up and step away for 15 minutes before looking at a chart'],['trade','I want to move my stop','I leave it where it is. The stop was set when I was calm']];
@@ -487,7 +491,7 @@ const cur=()=>{const h=location.hash.slice(1);return VIEWS[h]?h:'today'};
 function render(){header();const v=cur();$('#view').innerHTML=VIEWS[v]();document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));pending=false}
 function refresh(){const a=document.activeElement;if(a&&$('#view').contains(a)&&a.matches('input:not([type=checkbox]),textarea,select')){pending=true;header();return}render()}
 $('#view').addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!$('#view').contains(document.activeElement))render()},50));
-window.addEventListener('hashchange',()=>{render();window.scrollTo({top:$('nav').offsetTop})});
+window.addEventListener('hashchange',()=>{if(hashOpen())return;render();window.scrollTo({top:$('nav').offsetTop})});
 
 /* ---------- view events ---------- */
 const V=$('#view');
@@ -529,7 +533,7 @@ V.addEventListener('submit',e=>{
   save('trades',{id:nid(),ts:Date.now(),date:today(),market:$('#tMkt').value.trim().slice(0,60),followed:fol,broken:readChips(f,'broken'),urge:readChips(f,'turge'),emotion:readChips(f,'temo'),excuse:readChips(f,'texc'),result:readChips(f,'res'),r:$('#tR').value,note:$('#tNote').value.trim()});
   render();toast(fol==='yes'?'Logged. Rules followed is a win, whatever the P&L.':'Logged. Honest logging is how this gets better.');
  }
- if(f.id==='reflForm'){const k=$('#rDate').value||today();const o={id:k};RQ.forEach((_,i)=>o['q'+i]=$('#rq'+i).value.trim());o.well=$('#rqw').value.trim();save('refl',o);if(k===today()){const r=dayRec(k);r.done={...(r.done||{}),reflect:true};r.steps={...(r.steps||{}),'refl:0':true};save('days',r)}render();toast('Reflection saved')}
+ if(f.id==='reflForm'){const k=$('#rDate').value||today();const o={id:k};RQ.forEach((_,i)=>o['q'+i]=$('#rq'+i).value.trim());o.well=$('#rqw').value.trim();save('refl',o);reflSaved[k]=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});if(k===today()){const r=dayRec(k);r.done={...(r.done||{}),reflect:true};r.steps={...(r.steps||{}),'refl:0':true};save('days',r)}render();toast('Reflection saved')}
  if(f.id==='planForm'){const a=$('#pIf').value.trim(),b=$('#pThen').value.trim();if(!a||!b){toast('Fill in both parts');return}save('plans',{id:nid(),ts:Date.now(),cat:readChips(f,'pcat')||'life',if:a.replace(/^if\s+/i,''),then:b.replace(/^then\s+/i,'')});render();toast('Plan added')}
  if(f.id==='redForm'){const v=$('#redIn').value.trim();if(v){S.set.redirects=[...S.set.redirects,v.slice(0,60)];saveSet();render()}}
 });
@@ -545,31 +549,45 @@ function runGate(btn){
 }
 
 /* ---------- urge protocol overlay ---------- */
-let P=null,tick=null;
-const OV=$('#ovBody');
-function openOv(mode,step=0){P={mode,step,start:null,ratings:[],dur:600000,extra:0,redirect:'',ts:Date.now()};$('#ov').classList.add('show');document.body.style.overflow='hidden';drawOv()}
-function closeOv(){clearInterval(tick);P=null;$('#ov').classList.remove('show');document.body.style.overflow='';render()}
+let P=null,tick=null,dwell=null;
+const OV=$('#ovBody'),PK='holdsteady.urge';
+const keepP=()=>{try{P?localStorage.setItem(PK,JSON.stringify(P)):localStorage.removeItem(PK)}catch(e){}};
+const locked=()=>!!P&&!P.free&&!P.done;
+function openOv(mode,step=0,resume){
+ P=resume||{mode,step,start:null,ratings:[],dur:600000,redirect:'',ts:Date.now(),free:step>=6,done:false};
+ $('#ov').classList.add('show');document.body.style.overflow='hidden';
+ if(locked()){try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}}
+ keepP();drawOv();
+}
+function closeOv(){if(locked())return;clearInterval(tick);clearInterval(dwell);P=null;keepP();$('#ov').classList.remove('show');document.body.style.overflow='';try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}render()}
 $('#ovClose').onclick=closeOv;
 $('#urgeBtn').onclick=()=>openOv('life');
 $('#tradeUrgeBtn').onclick=()=>openOv('trade');
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&P)closeOv()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&P&&!locked())closeOv()});
+window.addEventListener('beforeunload',e=>{if(locked()){e.preventDefault();e.returnValue=''}});
 const NSTEPS=7;
+function lockBar(){
+ const c=$('#ovClose'),l=$('#ovLock');
+ if(locked()){c.hidden=true;l.hidden=false;const left=P.start?Math.max(0,P.dur-(Date.now()-P.start)):P.dur;l.textContent='Locked · '+Math.ceil(left/60000)+' min'}
+ else{c.hidden=false;l.hidden=true}
+}
 function drawOv(){
- clearInterval(tick);
+ clearInterval(tick);clearInterval(dwell);keepP();lockBar();
  $('#ovSteps').innerHTML=Array.from({length:NSTEPS},(_,i)=>`<i class="${i<=P.step?'on':''}"></i>`).join('');
  const T=P.mode==='trade',s=P.step;const plans=Object.values(S.plans).filter(p=>(p.cat||'life')===(T?'trade':'life')).slice(0,3);
  let h='';
- if(s===0)h=`<h2>Stop.</h2><p>${T?'Hands off the mouse and keyboard. Don\'t click anything.':'Put it down. Freeze your hands right now.'}</p><p>Don't think yet. Just stop.</p><button class="go" data-n>I've stopped</button>`;
- else if(s===1)h=`<h2>Stand up.</h2><p>Get your body out of the position you were in. This breaks the chain.</p><button class="go" data-n>I'm standing</button>`;
- else if(s===2)h=`<h2>Leave.</h2><p>${T?'Step away from the screen. Turn it off or walk to another room.':'Walk out of the room, or put real distance between you and the trigger.'}</p><button class="go" data-n>I've moved away</button>`;
+ const go=t=>`<button class="go" data-n data-dwell="${t}" disabled>Wait…</button>`;
+ if(s===0)h=`<h2>Stop.</h2><p>${T?'Hands off the screen. Don\'t place, move or close anything.':'Put it down. Freeze your hands right now.'}</p><p>Don't think yet. Just stop. This screen stays for the next 10 minutes, whatever your mind says.</p>${go("I've stopped")}`;
+ else if(s===1)h=`<h2>Stand up.</h2><p>Get your body out of the position you were in. This breaks the chain.</p>${go("I'm standing")}`;
+ else if(s===2)h=`<h2>Leave.</h2><p>${T?'Put the phone or iPad face down in another room for a moment, or walk away from the desk.':'Walk out of the room, or put real distance between you and the trigger.'}</p>${go("I've moved away")}`;
  else if(s===3)h=`<h2>Name it.</h2><p class="say">“This is an urge. I recognise what's happening.”</p><p class="say">“I'm not going to make an impulsive decision. I don't need to debate this. My decision hasn't changed.”</p>
-  ${plans.length?`<p style="margin-top:14px"><b style="color:var(--bandink)">Your plan:</b></p>${plans.map(p=>`<div class="plan"><div><b>If</b> ${esc(p.if)}, <b>then</b> ${esc(p.then)}.</div></div>`).join('')}`:`<p>If your mind starts listing reasons, that settles it: the answer is no for now.</p>`}<button class="go" data-n>Start the 10-minute delay</button>`;
- else if(s===4){if(!P.start)P.start=Date.now();h=`<p style="text-align:center">Don't act on it for 10 minutes. Let it be there.</p><div class="clock" id="clk">10:00</div><div class="tip" id="tipx"></div>
+  ${plans.length?`<p style="margin-top:14px"><b style="color:var(--bandink)">Your plan:</b></p>${plans.map(p=>`<div class="plan"><div><b>If</b> ${esc(p.if)}, <b>then</b> ${esc(p.then)}.</div></div>`).join('')}`:`<p>If your mind starts listing reasons, that settles it: the answer is no for now.</p>`}${go('Start the 10-minute delay')}`;
+ else if(s===4){if(!P.start){P.start=Date.now();keepP()}h=`<p style="text-align:center">Don't act on it for 10 minutes. Let it be there. This screen won't close until the time is up.</p><div class="clock" id="clk">10:00</div><div class="tip" id="tipx"></div>
   <p style="text-align:center;margin-top:14px" id="rp">How strong is the urge right now? <span class="due">0 = nothing, 10 = overwhelming</span></p><div class="rates">${Array.from({length:11},(_,i)=>`<button data-rate="${i}" aria-label="Rate ${i}">${i}</button>`).join('')}</div>
-  <div class="surf" id="surf" aria-label="Your ratings"></div><button class="alt" data-n id="delayDone">I'm ready to redirect</button>`}
+  <div class="surf" id="surf" aria-label="Your ratings"></div><div id="delayBtns"></div>`}
  else if(s===5)h=`<h2>Redirect.</h2><p>Pick something to do now, then go and do it.</p>${chipHtml('red',T?['Close the charts','Go for a walk','Write the setup I wanted to take in my journal','Re-read my trading rules',...S.set.redirects]:S.set.redirects,P.redirect,false)}<button class="go" data-n>Doing it</button>`;
  else if(s===6)h=`<h2 style="font-size:clamp(32px,7vw,48px)">Quick log</h2><p>Takes 20 seconds. This is what builds your patterns.</p><form id="ovForm">
-  <label>What happened?</label>${chipHtml('out',OUT,P.step6?.outcome||'',false)}
+  <label>What happened?</label>${chipHtml('out',OUT,'',false)}
   <label>Trigger</label>${chipHtml('trig',T?TURGES:TRIG,'',false)}
   <label>How I felt</label>${chipHtml('feel',FEEL,[],true)}
   <label>Excuse my mind used</label>${chipHtml('exc',EXC,'',false)}
@@ -577,25 +595,29 @@ function drawOv(){
   <label for="ovNote">Note (optional)</label><textarea id="ovNote" placeholder="Where I was, what I'll do differently"></textarea>
   <button class="go">Save and carry on</button><button type="button" class="alt" id="ovSkip">Skip logging</button></form>`;
  else h=`<h2>Carry on.</h2><p>Back to your day. No need to keep analysing it. If the urge comes back, run this again. ${P.outcome==='gave'?'You acted on it this time, and you logged it. That honesty is the work. One slip doesn\'t erase your progress.':'You chose your behaviour despite the urge. That\'s the skill.'}</p><p class="say">${esc(PRINC[Math.floor(Math.random()*8)])}</p><button class="go" id="ovEnd">Done</button>`;
+ if(locked()&&s<5)h+=`<details class="emerg"><summary>Real emergency?</summary><p class="small">Only for a genuine emergency, not the urge. Type <b>emergency</b> to unlock.</p><input id="emIn" autocomplete="off" aria-label="Type emergency to unlock"></details>`;
  OV.innerHTML=h;
  if(s===4)startTick();
- const f=OV.querySelector('.go,[data-n]');if(f&&s<4)f.focus();
+ const d=OV.querySelector('[data-dwell]');
+ if(d){const end=Date.now()+(s===3?8000:5000),lab=d.dataset.dwell;const up=()=>{const r=Math.ceil((end-Date.now())/1000);if(r<=0){clearInterval(dwell);d.disabled=false;d.textContent=lab}else d.textContent=lab+' ('+r+')'};up();dwell=setInterval(up,250)}
 }
+function delayBtns(){const box=$('#delayBtns');if(!box)return;box.innerHTML=P.done?`<button class="go" data-n>10 minutes done. Redirect</button><button class="alt" id="again">Still strong. Another 10 minutes</button>`:''}
 function startTick(){
- let lastTip=-1;const surf=()=>{$('#surf').innerHTML=P.ratings.map(r=>`<i style="height:${Math.max(3,r.v*10)}%" title="${r.m} min: ${r.v}"></i>`).join('')};surf();
+ let lastTip=-1;$('#surf').innerHTML=P.ratings.map(r=>`<i style="height:${Math.max(3,r.v*10)}%" title="${r.m} min: ${r.v}"></i>`).join('');delayBtns();
  const up=()=>{if(!P||P.step!==4||!$('#clk'))return clearInterval(tick);const el=Date.now()-P.start,rem=Math.max(0,P.dur-el);
-  $('#clk').textContent=Math.floor(rem/60000)+':'+String(Math.floor(rem%60000/1000)).padStart(2,'0');
+  $('#clk').textContent=Math.floor(rem/60000)+':'+String(Math.floor(rem%60000/1000)).padStart(2,'0');lockBar();
   const ti=Math.floor(el/25000)%TIPS.length;if(ti!==lastTip){lastTip=ti;$('#tipx').textContent=TIPS[ti]}
   const bucket=Math.floor(el/120000),lastB=P.ratings.length?Math.floor(P.ratings[P.ratings.length-1].m/2):-1;
-  $('#rp').innerHTML=bucket>lastB||!P.ratings.length?'<span class="due">Rate it now:</span> how strong is the urge? 0 to 10':'Next rating in '+Math.ceil((120000-el%120000)/1000)+'s. Notice it, don\'t obey it.';
-  if(rem<=0){clearInterval(tick);$('#clk').textContent='0:00';const d=$('#delayDone');d.className='go';d.textContent='10 minutes done. Redirect';if(!$('#again')){const b=document.createElement('button');b.className='alt';b.id='again';b.textContent='Still strong. Another 10 minutes';d.after(b)}}};
+  if(rem>0)$('#rp').innerHTML=bucket>lastB||!P.ratings.length?'<span class="due">Rate it now:</span> how strong is the urge? 0 to 10':'Next rating in '+Math.ceil((120000-el%120000)/1000)+'s. Notice it, don\'t obey it.';
+  if(rem<=0){clearInterval(tick);$('#clk').textContent='0:00';$('#rp').textContent='You made it through. How strong is it now?';if(!P.done){P.done=true;keepP()}lockBar();delayBtns();const em=OV.querySelector('.emerg');em&&em.remove()}};
  up();tick=setInterval(up,500);
 }
+OV.addEventListener('input',e=>{if(e.target.id==='emIn'&&e.target.value.trim().toLowerCase()==='emergency'){P.free=true;keepP();closeOv()}});
 OV.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||!P)return;
- if(b.hasAttribute('data-n')){if(P.step===5)P.redirect=readChips(OV,'red');P.step++;drawOv()}
- else if(b.dataset.rate){const el=(Date.now()-P.start)/60000;P.ratings.push({m:Math.round(el*10)/10,v:+b.dataset.rate});OV.querySelectorAll('[data-rate]').forEach(x=>x.classList.toggle('on',x===b));$('#surf').innerHTML=P.ratings.map(r=>`<i style="height:${Math.max(3,r.v*10)}%"></i>`).join('');$('#rp').textContent='Noted. Keep breathing.'}
- else if(b.id==='again'){P.dur+=600000;b.remove();const d=$('#delayDone');d.className='alt';d.textContent='I\'m ready to redirect';startTick()}
+ if(b.hasAttribute('data-n')){if(b.disabled)return;if(P.step===5)P.redirect=readChips(OV,'red');P.step++;drawOv()}
+ else if(b.dataset.rate){const el=(Date.now()-P.start)/60000;P.ratings.push({m:Math.round(el*10)/10,v:+b.dataset.rate});keepP();OV.querySelectorAll('[data-rate]').forEach(x=>x.classList.toggle('on',x===b));$('#surf').innerHTML=P.ratings.map(r=>`<i style="height:${Math.max(3,r.v*10)}%"></i>`).join('');if(!P.done)$('#rp').textContent='Noted. Keep breathing.'}
+ else if(b.id==='again'){P.dur+=600000;P.done=false;keepP();lockBar();startTick()}
  else if(b.id==='ovSkip'){P.step=7;drawOv()}
  else if(b.id==='ovEnd')closeOv();
 });
@@ -606,7 +628,9 @@ OV.addEventListener('submit',e=>{
  save('urges',{id:nid(),ts:P.ts,mode:P.mode,outcome:out,trigger:readChips(f,'trig'),feel:readChips(f,'feel'),excuse:readChips(f,'exc'),neg:readChips(f,'neg'),ratings:P.ratings,redirect:P.redirect,note:$('#ovNote').value.trim(),via:P.start?'protocol':'quick'});
  P.step=7;drawOv();
 });
-
+function hashOpen(){const h=location.hash.slice(1);if(h==='urge'||h==='trade-urge'){history.replaceState(null,'','#today');if(!P)openOv(h==='urge'?'life':'trade');return true}return false}
+try{const sp=JSON.parse(localStorage.getItem(PK)||'null');if(sp&&sp.step<7)setTimeout(()=>{if(!P)openOv(sp.mode,sp.step,sp)},0)}catch(e){}
+hashOpen();
 render();
 initDb();
 setInterval(()=>{if(!P&&document.activeElement===document.body)header()},60000);
