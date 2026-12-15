@@ -57,6 +57,7 @@ header{background:var(--band);color:var(--bandink);padding-top:env(safe-area-ins
 .sos{display:grid;gap:12px}
 .urge{background:var(--acc);color:var(--accink);font-size:clamp(22px,3.4vw,30px);font-weight:800;border-radius:22px;padding:26px 20px;min-height:130px;box-shadow:0 10px 30px rgba(0,0,0,.25);line-height:1.1}
 .urge small{display:block;font-size:15px;font-weight:600;margin-top:8px;opacity:.85}
+.lockbtn{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:12px;background:var(--band);color:var(--bandink);font-weight:700;text-decoration:none}
 .turge2{background:#f3d9a4;color:#2a1a02}
 .turge{background:rgba(255,255,255,.1);color:var(--bandink);font-size:15px;font-weight:600;border-radius:14px}
 .nowcard{background:rgba(255,255,255,.1);border-radius:16px;padding:14px 16px;cursor:pointer}
@@ -428,9 +429,10 @@ function preHtml(){
 function vTrading(){
  const k=today(),r=dayRec(k),ts=tradesOn(k),losses=ts.filter(t=>t.result==='loss').length;
  const mt=+(r.pre&&r.pre.max!=null?r.pre.max:S.set.maxTrades)||0,ml=+S.set.maxLosses||0;
- const why=r.lock?'You closed trading for today.':(mt&&ts.length>=mt)?`You've taken ${ts.length} of your ${mt} trades.`:(ml&&losses>=ml)?`You've hit ${losses} losing trades, your limit is ${ml}.`:'';
+ const locked60=r.tlock&&r.tlock>Date.now();
+ const why=locked60?`You locked trading until ${new Date(r.tlock).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}. Take the break.`:r.lock?'You closed trading for today.':(mt&&ts.length>=mt)?`You've taken ${ts.length} of your ${mt} trades.`:(ml&&losses>=ml)?`You've hit ${losses} losing trades, your limit is ${ml}.`:'';
  const all=tradeList(),fol=all.filter(t=>t.followed==='yes').length;
- return intro('The same self-control, applied to trading. A good trading day is one where you followed your rules, whatever the P&amp;L.')+`<div class="row" style="margin-bottom:18px"><button class="turge2" id="tradeUrgeBtn" style="flex:none">Trade urge: FOMO, revenge, moving a stop</button></div><div class="grid">
+ return intro('The same self-control, applied to trading. A good trading day is one where you followed your rules, whatever the P&amp;L.')+`<div class="row" style="margin-bottom:8px"><button class="turge2" id="tradeUrgeBtn" style="flex:none">Trade urge: FOMO, revenge, moving a stop</button><a class="lockbtn" id="lock60" href="shortcuts://run-shortcut?name=Lock%20trading">Lock trading for 60 min</a></div><p class="small mut" style="margin:0 0 18px">Lost a trade, or feel revenge coming? Press Lock. Opening TradingView then sends you to the urge flow (set it up in Toolkit → Phone setup).</p><div class="grid">
  <div>${preHtml()}<div style="height:18px"></div>${why?`<div class="lock"><h3>Trading is closed for today</h3><p>${esc(why)} You set this limit when you were calm. There's nothing to decide now.</p><p style="color:var(--bandmut)">Close the platform. Log anything left, then go and do something else.</p></div>`:`
  <div class="card" id="gate"><h3>Before every trade</h3><p class="mut small">Tick each rule honestly. If one isn't true, that's your answer.</p>
   ${S.set.rules.map((x,i)=>`<label class="rule"><input type="checkbox" data-rule="${i}"><span>${esc(x)}</span></label>`).join('')}
@@ -572,6 +574,7 @@ V.addEventListener('click',e=>{
  else if(t.id==='takeTrade'){pendingFollowed='yes';render();pendingFollowed='';$('#tMkt').focus();toast('Log it below once you\'re in.')}
  else if(t.id==='gateUrge')openOv('trade',0);
 });
+V.addEventListener('click',e=>{const a=e.target.closest('#lock60');if(!a)return;const r=dayRec(today());r.tlock=Date.now()+36e5;save('days',r);setTimeout(render,400);toast('Trading locked for 60 minutes')});
 V.addEventListener('change',e=>{
  if(e.target.dataset.step){const k=today(),r=dayRec(k);r.steps={...(r.steps||{})};r.steps[e.target.dataset.step]=e.target.checked;save('days',r);const y=scrollY;render();scrollTo(0,y);return}
  if(e.target.dataset.pri!=null){const k=today(),r=dayRec(k);r.pri=[...(r.pri||['','',''])];r.pri[+e.target.dataset.pri]=e.target.value.slice(0,120);save('days',r);return}
@@ -586,7 +589,7 @@ V.addEventListener('submit',e=>{
  if(f.id==='tradeForm'){
   const fol=readChips(f,'followed');if(!fol){toast('Did you follow your rules? Pick yes or no.');return}
   save('trades',{id:nid(),ts:Date.now(),date:today(),market:$('#tMkt').value.trim().slice(0,60),followed:fol,broken:readChips(f,'broken'),urge:readChips(f,'turge'),emotion:readChips(f,'temo'),excuse:readChips(f,'texc'),result:readChips(f,'res'),r:$('#tR').value,note:$('#tNote').value.trim()});
-  render();toast(fol==='yes'?'Logged. Rules followed is a win, whatever the P&L.':'Logged. Honest logging is how this gets better.');
+  render();toast(readChips(f,'res')==='loss'?'Logged. After a loss is when revenge shows up. Consider pressing Lock.':fol==='yes'?'Logged. Rules followed is a win, whatever the P&L.':'Logged. Honest logging is how this gets better.');
  }
  if(f.id==='reflForm'){const k=$('#rDate').value||today();const o={id:k};RQ.forEach((_,i)=>o['q'+i]=$('#rq'+i).value.trim());o.well=$('#rqw').value.trim();save('refl',o);reflSaved[k]=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});if(k===today()){const r=dayRec(k);r.done={...(r.done||{}),reflect:true};r.steps={...(r.steps||{}),'refl:0':true};save('days',r)}render();toast('Reflection saved')}
  if(f.id==='planForm'){const a=$('#pIf').value.trim(),b=$('#pThen').value.trim();if(!a||!b){toast('Fill in both parts');return}save('plans',{id:nid(),ts:Date.now(),cat:readChips(f,'pcat')||'life',if:a.replace(/^if\s+/i,''),then:b.replace(/^then\s+/i,'')});render();toast('Plan added')}
@@ -642,15 +645,25 @@ setInterval(()=>{const nb=nowBlock();if(!nb)return;const key=today()+':'+nb.id;l
  if(!last)return; toast(nb.t+' · '+nb.title);header();if(cur()==='today'&&!$('#view').contains(document.activeElement))render();
 },30000);
 function vBlock(){
- const url="https://oneklover4-boop.github.io/hold-steady/";
- return `<div class="card"><h2>Block trading apps when an urge hits</h2><p class="mut small">A website can't lock other apps, but your iPhone and iPad can. Set these up once, while you're calm.</p>
- <h3 style="margin-top:14px">1. Opening TradingView opens your urge flow first</h3>
- <ol class="small"><li>Open the <b>Shortcuts</b> app, then the <b>Automation</b> tab, and tap <b>+</b> (or New Automation).</li><li>Choose <b>App</b>, pick <b>TradingView</b> (and your broker app), tick <b>Is Opened</b>, and set it to <b>Run Immediately</b>.</li><li>Add the action <b>Open URLs</b> with this address:</li></ol>
- <div class="row"><input readonly id="tvUrl" value="${esc(url)}#trade-urge"><button class="sm" id="tvCopy" style="flex:none">Copy</button></div>
- <p class="small mut">Now every time you open TradingView, the locked 10-minute trade urge flow opens straight away. Do it on both your iPhone and iPad.</p>
- <h3 style="margin-top:14px">2. Hard limits with Screen Time</h3>
- <ol class="small"><li>Settings → Screen Time → <b>App Limits</b> → Add Limit → pick TradingView and your broker apps → set a daily limit that matches your trading plan.</li><li>Settings → Screen Time → <b>Downtime</b>: schedule the hours you shouldn't trade, and leave trading apps off the Always Allowed list.</li><li>Turn on <b>Lock Screen Time Settings</b> (or Use Screen Time Passcode) and ask someone you trust to set the passcode, so you can't switch the limits off in the moment.</li></ol>
- <p class="small mut">This is the same idea as your plan's "make my environment support my goals": decide while calm, and let the setup hold the line.</p></div>`;
+ const url="https://oneklover4-boop.github.io/hold-steady/#trade-urge";
+ return `<div class="card"><h2>Lock TradingView when you need it</h2><p class="mut small">When you press <b>Lock trading for 60 min</b> in the Trading tab, opening TradingView sends you to the trade urge flow instead. When you haven't locked, TradingView opens normally. One-time setup, about 5 minutes, on each device.</p>
+ <p class="small warnline">iOS can't open a Home Screen web app from a shortcut, so the flow opens in Safari. It's the same locked 10-minute flow.</p>
+ <h3 style="margin-top:14px">Step 1. Make the "Lock trading" shortcut</h3>
+ <ol class="small"><li>Open <b>Shortcuts</b> → <b>Shortcuts</b> tab → <b>+</b>. Name it exactly <b>Lock trading</b>.</li>
+ <li>Add <b>Adjust Date</b>: Add <b>60 minutes</b> to <b>Current Date</b>.</li>
+ <li>Add <b>Format Date</b>: Date Format <b>ISO 8601</b>.</li>
+ <li>Add <b>Save File</b>: turn off Ask Where to Save, set the folder to <b>Shortcuts</b>, Subpath <b>tradelock.txt</b>, turn on Overwrite If File Exists.</li>
+ <li>Optional: add <b>Show Notification</b> "Trading locked for 60 minutes."</li></ol>
+ <h3 style="margin-top:14px">Step 2. Change your TradingView automation</h3>
+ <ol class="small"><li>Shortcuts → <b>Automation</b> → tap your TradingView automation (or make one: <b>App</b> → TradingView → <b>Is Opened</b> → <b>Run Immediately</b>). Delete the old Open URLs action.</li>
+ <li>Add <b>Get File</b>: folder <b>Shortcuts</b>, path <b>tradelock.txt</b>, turn off Error If Not Found.</li>
+ <li>Add <b>Get Dates from Input</b> (input: File).</li>
+ <li>Add <b>If</b>: Dates <b>is after</b> Current Date.</li>
+ <li>Inside the If, add <b>Open URLs</b> with this address:</li></ol>
+ <div class="row"><input readonly id="tvUrl" value="${esc(url)}"><button class="sm" id="tvCopy" style="flex:none">Copy</button></div>
+ <p class="small mut">Test it: press Lock trading in the Trading tab, then open TradingView. You should land in the urge flow. The lock runs out on its own after 60 minutes.</p>
+ <h3 style="margin-top:14px">Hard limits with Screen Time (optional)</h3>
+ <ol class="small"><li>Settings → Screen Time → <b>App Limits</b> → pick TradingView and your broker apps → set a daily limit.</li><li>Settings → Screen Time → <b>Downtime</b> for hours you shouldn't trade.</li><li>Ask someone you trust to set the Screen Time passcode, so you can't switch limits off in the moment.</li></ol></div>`;
 }
 
 /* ---------- urge protocol overlay ---------- */
