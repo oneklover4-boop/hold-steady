@@ -764,6 +764,11 @@ OV.addEventListener('submit',e=>{
 function hashOpen(){const h=location.hash.slice(1);if(h==='urge'||h==='trade-urge'){history.replaceState(null,'','#today');if(!P)openOv(h==='urge'?'life':'trade');return true}return false}
 try{const sp=JSON.parse(localStorage.getItem(PK)||'null');if(sp&&sp.step<7)setTimeout(()=>{if(!P)openOv(sp.mode,sp.step,sp)},0)}catch(e){}
 hashOpen();
+/* ---------- auto-update: reload when a newer version is published ---------- */
+const BUILD='202612150924';
+async function checkUpdate(){if(window.claude||location.protocol!=='https:')return;try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v.build&&v.build!==BUILD){if(P||$('#view').contains(document.activeElement)){toast('Update ready. It installs next time you open the app.');return}location.reload()}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+setTimeout(checkUpdate,1500);setInterval(checkUpdate,15*60000);
 render();
 initDb();
 setInterval(()=>{if(!P&&document.activeElement===document.body)header()},60000);
