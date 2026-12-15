@@ -2,9 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hold steady</title>
 <meta name="claude:search" content="A personal self-control training app built around a full daily routine timeline from 7 AM to 10:30 PM, a 30-day plan, a daily checklist and a guided urge protocol with a 10-minute delay timer and intensity ratings. It also has a small trading discipline section with a pre-trade rules check, daily limits and a trade journal, plus pattern charts. Calm deep-teal design, like a habit tracker or urge-surfing coach.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hold steady">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f4c4a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -30,7 +37,7 @@ button.sm{min-height:36px;padding:6px 12px;font-size:14px}
 button:disabled{opacity:.45;cursor:not-allowed}
 label{font-weight:600;font-size:15px;display:block;margin:12px 0 6px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 18px}
-header{background:var(--band);color:var(--bandink)}
+header{background:var(--band);color:var(--bandink);padding-top:env(safe-area-inset-top)}
 .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;padding:28px 18px 26px;align-items:center}
 .top h1{font-size:clamp(32px,6vw,50px);font-weight:800;letter-spacing:-.02em}
 .phase{color:var(--bandmut);font-size:17px;margin-top:6px}
@@ -52,6 +59,7 @@ header{background:var(--band);color:var(--bandink)}
 .side{display:grid;gap:18px}
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
 .tl{margin-top:14px}
+.okstep{color:var(--good)}
 .blk{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:14px;padding:14px 12px;border-radius:14px;border-left:3px solid var(--line);margin-left:2px}
 .blk+.blk{margin-top:4px}
 .blk .tm{font-weight:800;font-size:15px;color:var(--mut);font-variant-numeric:tabular-nums}
@@ -133,7 +141,7 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
 .pause{font-size:56px;font-weight:800;text-align:center;line-height:1}
 .ov{position:fixed;inset:0;z-index:20;background:var(--band);color:var(--bandink);overflow:auto;display:none}
 .ov.show{display:block}
-.ov .in{max-width:640px;margin:0 auto;padding:22px 18px 40px;min-height:100%;display:flex;flex-direction:column}
+.ov .in{max-width:640px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom));min-height:100%;display:flex;flex-direction:column}
 .ov .bar0{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .ov .steps{display:flex;gap:4px;flex:1}
 .ov .steps i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.18)}
@@ -378,6 +386,7 @@ function vPlan(){
   <p class="small mut">I don't expect to get rid of every unwanted thought or desire. I'm building control over how I respond to them.</p>
   <details><summary>When to get extra support</summary><p class="small">If thoughts become repetitive, distressing, or feel like they must be neutralised, or if checking, resisting or this routine itself starts to feel compulsive, talk to a GP or a therapist. CBT and ERP (exposure and response prevention) are well-supported treatments for that. Don't try to push thoughts away by force. Let them be there, and choose what you do.</p><p class="small">If you're ever in crisis, contact local emergency services or a crisis line.</p></details>
   ${db?'':`<details><summary>Back up or restore your data</summary><p class="small">Everything is saved in this browser only. Download a backup every week or so, and use it to move your data to another device or browser.</p><div class="row"><button class="sm" id="exp">Download backup</button><button class="sm ghost" id="cpy">Copy backup</button></div><label for="imp">Restore from a backup file</label><input type="file" id="imp" accept="application/json,.json"><p class="small mut">Restoring merges the backup with what's already here.</p></details>`}</div>
+ ${vRemind()}${vBlock()}
  </div>`;
 }
 
@@ -509,6 +518,10 @@ V.addEventListener('click',e=>{
  else if(t.dataset.gt){const b=ROUTINE.find(x=>x.id===t.dataset.gt);GT={id:b.id,seq:b.timer,idx:0,end:Date.now()+b.timer[0][1]*6e4};render();gtTick()}
  else if(t.hasAttribute('data-gtstop')){GT=null;render()}
  else if(t.id==='practice')openOv('life');
+ else if(t.id==='pushOn')pushOn();
+ else if(t.id==='pushCopy'){navigator.clipboard.writeText(pushBlob).then(()=>toast('Copied. Paste it to Claude.'),()=>{$('#pushCode').select();toast('Select the code and copy it')})}
+ else if(t.id==='pushTest')pushTest();
+ else if(t.id==='tvCopy'){navigator.clipboard.writeText($('#tvUrl').value).then(()=>toast('Copied'),()=>$('#tvUrl').select())}
  else if(t.id==='quickLog')openOv('life',6);
  else if(t.id==='lockDay'){if(t.dataset.sure){const r=dayRec(k);r.lock=true;save('days',r);render()}else{t.dataset.sure=1;t.textContent='Tap again. No more trades today.'}}
  else if(t.id==='saveRules'){S.set.maxTrades=Math.max(0,parseInt($('#mt').value)||0);S.set.maxLosses=Math.max(0,parseInt($('#ml').value)||0);const rl=$('#rulesTa').value.split('\n').map(x=>x.trim()).filter(Boolean);if(rl.length)S.set.rules=rl;saveSet();render();toast('Saved')}
@@ -546,6 +559,56 @@ function runGate(btn){
  btn.disabled=true;let s=30;out.innerHTML=`<div class="focus" style="margin-top:14px"><div class="pause" id="gp">30</div><p style="text-align:center">Hands off. Breathe. Is this my setup, or is this an urge?</p></div>`;
  clearInterval(gateTimer);const end=Date.now()+30000;
  gateTimer=setInterval(()=>{const el=$('#gp');if(!el){clearInterval(gateTimer);return}s=Math.max(0,Math.ceil((end-Date.now())/1000));el.textContent=s;if(s<=0){clearInterval(gateTimer);out.innerHTML=`<div class="focus" style="margin-top:14px"><h3>Pause done. Still your setup?</h3><div class="row" style="margin-top:10px"><button id="takeTrade" class="pri">Yes, take it and log it</button><button id="skipTrade">Skip it</button></div></div>`}},250);
+}
+
+/* ---------- installable app + reminders (GitHub version only) ---------- */
+const VAPID='BEPHWEG1sXfmI-00TtLgYqO15phiO5wNqXGrDagrWKpa370fuXs1fD3b2OgyWhfk3gg2BHiP8rTqsmgpWLD0LbA';
+const canApp=()=>!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:';
+let swReg=null;
+if(canApp())navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{});
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let pushBlob='';
+function vRemind(){
+ if(!canApp())return '';
+ const perm=('Notification' in window)?Notification.permission:'unsupported';
+ return `<div class="card"><h2>Reminders</h2><p class="mut small">A notification at each block of your routine: 7:00, 7:10, 7:20, 8:00, 10:00, 12:30, 1:00, 5:30, 6:00, 8:00, 9:30 and 10:00. They come from a free scheduled job on GitHub, which can run 5 to 15 minutes late.</p>
+ <ol class="small">
+  <li${standalone()?' class="okstep"':''}>${ios()?'On iPhone or iPad, tap Share, then <b>Add to Home Screen</b>, and open Hold steady from that icon. iOS only allows notifications for Home Screen apps.':'Install the app: use your browser\'s Install or Add to Home Screen option.'}${standalone()?' <b>Done.</b>':''}</li>
+  <li>Tap the button below and allow notifications.</li>
+  <li>Copy the code it shows and paste it to Claude in your chat. Claude adds your device to the reminder list.</li></ol>
+ <button class="pri" id="pushOn" style="width:100%"${ios()&&!standalone()?' disabled':''}>${perm==='granted'?'Show my reminder code again':'Turn on reminders'}</button>
+ ${ios()&&!standalone()?'<p class="small mut" style="margin-top:8px">Open this from your Home Screen icon to turn reminders on.</p>':''}
+ <div id="pushOut">${pushBlob?pushOutHtml():''}</div>
+ <p class="small mut" style="margin-top:10px">While the app is open, you also get a nudge in the app when a new routine block starts.</p></div>`;
+}
+const pushOutHtml=()=>`<label for="pushCode">Your reminder code</label><textarea id="pushCode" readonly rows="4">${esc(pushBlob)}</textarea><div class="row" style="margin-top:8px"><button class="sm" id="pushCopy">Copy code</button><button class="sm ghost" id="pushTest">Test notification on this device</button></div>`;
+async function pushOn(){
+ try{
+  if(!('Notification' in window)||!('PushManager' in window)){toast('This browser can\'t do push notifications here.');return}
+  const p=await Notification.requestPermission();if(p!=='granted'){toast('Notifications were not allowed. You can change this in Settings.');return}
+  const reg=swReg||await navigator.serviceWorker.ready;
+  const k=Uint8Array.from(atob(VAPID.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-VAPID.length%4)%4)),c=>c.charCodeAt(0));
+  const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});
+  pushBlob=JSON.stringify({sub:sub.toJSON(),tz:Intl.DateTimeFormat().resolvedOptions().timeZone});
+  $('#pushOut').innerHTML=pushOutHtml();
+ }catch(e){toast('Could not turn on reminders: '+(e&&e.message||'unknown error'))}
+}
+async function pushTest(){try{const reg=swReg||await navigator.serviceWorker.ready;await reg.showNotification('Hold steady',{body:'Notifications work on this device.',icon:'icons/icon-192.png'})}catch(e){toast('Test failed: '+(e&&e.message||''))}}
+// in-app nudge when a new routine block starts
+setInterval(()=>{const nb=nowBlock();if(!nb)return;const key=today()+':'+nb.id;let last='';try{last=localStorage.getItem('holdsteady.nudge')||''}catch(e){}if(last===key)return;try{localStorage.setItem('holdsteady.nudge',key)}catch(e){}
+ if(!last)return; toast(nb.t+' · '+nb.title);header();if(cur()==='today'&&!$('#view').contains(document.activeElement))render();
+},30000);
+function vBlock(){
+ const url="https://oneklover4-boop.github.io/hold-steady/";
+ return `<div class="card"><h2>Block trading apps when an urge hits</h2><p class="mut small">A website can't lock other apps, but your iPhone and iPad can. Set these up once, while you're calm.</p>
+ <h3 style="margin-top:14px">1. Opening TradingView opens your urge flow first</h3>
+ <ol class="small"><li>Open the <b>Shortcuts</b> app, then the <b>Automation</b> tab, and tap <b>+</b> (or New Automation).</li><li>Choose <b>App</b>, pick <b>TradingView</b> (and your broker app), tick <b>Is Opened</b>, and set it to <b>Run Immediately</b>.</li><li>Add the action <b>Open URLs</b> with this address:</li></ol>
+ <div class="row"><input readonly id="tvUrl" value="${esc(url)}#trade-urge"><button class="sm" id="tvCopy" style="flex:none">Copy</button></div>
+ <p class="small mut">Now every time you open TradingView, the locked 10-minute trade urge flow opens straight away. Do it on both your iPhone and iPad.</p>
+ <h3 style="margin-top:14px">2. Hard limits with Screen Time</h3>
+ <ol class="small"><li>Settings → Screen Time → <b>App Limits</b> → Add Limit → pick TradingView and your broker apps → set a daily limit that matches your trading plan.</li><li>Settings → Screen Time → <b>Downtime</b>: schedule the hours you shouldn't trade, and leave trading apps off the Always Allowed list.</li><li>Turn on <b>Lock Screen Time Settings</b> (or Use Screen Time Passcode) and ask someone you trust to set the passcode, so you can't switch the limits off in the moment.</li></ol>
+ <p class="small mut">This is the same idea as your plan's "make my environment support my goals": decide while calm, and let the setup hold the line.</p></div>`;
 }
 
 /* ---------- urge protocol overlay ---------- */
