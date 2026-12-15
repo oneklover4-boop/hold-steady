@@ -67,6 +67,10 @@ header{background:var(--band);color:var(--bandink);padding-top:env(safe-area-ins
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
 .tl{margin-top:14px}
 .okstep{color:var(--good)}
+.wakebar{display:grid;gap:10px;background:var(--soft);border-radius:16px;padding:16px;margin-top:12px}
+.wakebar.on{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:12px 16px}
+.go2{background:var(--acc);color:var(--accink);font-size:19px;min-height:56px}
+.tl.planned .tm{opacity:.55}
 .blk{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:14px;padding:14px 12px;border-radius:14px;border-left:3px solid var(--line);margin-left:2px}
 .blk+.blk{margin-top:4px}
 .blk .tm{font-weight:800;font-size:15px;color:var(--mut);font-variant-numeric:tabular-nums}
@@ -238,20 +242,20 @@ const HABITS=[
  {id:'traderules',label:'Followed my trading rules today',hint:'Every trade passed the rule check, and I stopped at my limits.'}
 ];
 const ROUTINE=[
- {id:'wake',at:420,t:'7:00',title:'Wake up',check:'wake',steps:['Get out of bed without scrolling','Make my bed','Drink water','Open the curtains','No social media yet']},
- {id:'mind',at:430,t:'7:10',title:'Mental training',sub:'10 minutes.',check:'mental',steps:['2 min: repeat "I control my actions, not my urges."','3 min: picture myself resisting a familiar temptation','5 min: mindful breathing, back to the breath when thoughts appear'],timer:[['Repeat: "I control my actions, not my urges."',2],['Picture yourself resisting a familiar temptation',3],['Breathe. When a thought appears, come back to the breath',5]]},
- {id:'ex',at:440,t:'7:20',title:'Physical exercise',sub:'Jogging, walking, cycling, the gym or bodyweight work.',check:'move',steps:['20–30 minutes of exercise'],timer:[['Exercise',25]]},
- {id:'plan',at:480,t:'8:00',title:'Plan the day',steps:['Write down three priorities','Phone away while I focus on important tasks']},
- {id:'imp',at:500,t:'Morning',title:'Impulse training',sub:'When I want to check my phone for no reason: stop, wait five seconds, notice the desire, make a conscious decision, go back to what I was doing.',check:'impulse',steps:['Interruption 1','Interruption 2','Interruption 3']},
- {id:'mid',at:750,t:'12:30',title:'Midday reset',sub:'10 minutes. Am I stressed? Bored? Tired? Having urges? Starting to negotiate with myself?',steps:['10-minute check-in','Eat lunch','Take a walk if I can']},
- {id:'work',at:780,t:'1:00–5:00',title:'Focused work',sub:'45-minute sessions with 10-minute breaks. No reaching for instant gratification on breaks.',check:'follow',steps:['Session 1','Session 2','Session 3','Session 4','Breaks without instant gratification'],timer:[['Focus. Phone away',45],['Break. Move, drink water, no scrolling',10]]},
- {id:'pre',at:865,len:30,t:'2:25',title:'Pre-market check-in',sub:'Before New York opens at 2:30. Do this before you open a chart.',check:'traderules',steps:['Check my state','Read my trading rules','Set my max trades and commit'],link:'trading',linkText:'Open the check-in'},
- {id:'mkt',at:895,len:15,t:'2:55',title:'30-minute market check',sub:'Am I still following every rule? If not, stop for today.',steps:['Still on my rules, or stopped'],link:'trading',linkText:'Answer in Trading'},
- {id:'pm',at:1050,t:'5:30',title:'Exercise or walking',sub:'Another short movement session, if it suits the day.',check:'move',steps:['Short movement session']},
- {id:'dev',at:1080,t:'6:00',title:'Personal development',sub:'Reading, studying, learning a skill or working on a meaningful goal.',steps:['20 minutes of development'],timer:[['Read, study or practise',20]]},
- {id:'trig',at:1200,t:'8:00',title:'Trigger management',sub:'My weak spots: being alone, boredom, stress, lying in bed, the phone late at night.',check:'triggers',steps:['Name tonight\'s risky situations','Reduce exposure: app limits, phone in another room']},
- {id:'refl',at:1290,t:'9:30',title:'Evening reflection',sub:'If I made a mistake, analyse it. Don\'t punish yourself.',check:'reflect',steps:['Answer my 5 questions'],link:'reflect',linkText:'Open the reflection'},
- {id:'wind',at:1320,t:'10:00',title:'Wind down',sub:'Until 10:30.',check:'sleep',steps:['Put my phone away','No aimless scrolling','Read something relaxing','Prepare for tomorrow','In bed in time for 7–9 hours']}
+ {id:'wake',off:0,title:'Wake up',check:'wake',steps:['Get out of bed without scrolling','Make my bed','Drink water','Open the curtains','No social media yet']},
+ {id:'mind',off:10,title:'Mental training',sub:'10 minutes.',check:'mental',steps:['2 min: repeat "I control my actions, not my urges."','3 min: picture myself resisting a familiar temptation','5 min: mindful breathing, back to the breath when thoughts appear'],timer:[['Repeat: "I control my actions, not my urges."',2],['Picture yourself resisting a familiar temptation',3],['Breathe. When a thought appears, come back to the breath',5]]},
+ {id:'ex',off:20,title:'Physical exercise',sub:'Jogging, walking, cycling, the gym or bodyweight work.',check:'move',steps:['20–30 minutes of exercise'],timer:[['Exercise',25]]},
+ {id:'plan',off:60,title:'Plan the day',steps:['Write down three priorities','Phone away while I focus on important tasks']},
+ {id:'imp',off:80,lbl:'Through the morning',title:'Impulse training',sub:'When I want to check my phone for no reason: stop, wait five seconds, notice the desire, make a conscious decision, go back to what I was doing.',check:'impulse',steps:['Interruption 1','Interruption 2','Interruption 3']},
+ {id:'mid',off:330,title:'Midday reset',sub:'10 minutes. Am I stressed? Bored? Tired? Having urges? Starting to negotiate with myself?',steps:['10-minute check-in','Eat lunch','Take a walk if I can']},
+ {id:'work',off:360,dur:240,title:'Focused work',sub:'45-minute sessions with 10-minute breaks. No reaching for instant gratification on breaks.',check:'follow',steps:['Session 1','Session 2','Session 3','Session 4','Breaks without instant gratification'],timer:[['Focus. Phone away',45],['Break. Move, drink water, no scrolling',10]]},
+ {id:'pre',at:865,len:30,fixed:1,title:'Pre-market check-in',sub:'Before New York opens at 2:30. Do this before you open a chart.',check:'traderules',steps:['Check my state','Read my trading rules','Set my max trades and commit'],link:'trading',linkText:'Open the check-in'},
+ {id:'mkt',at:895,len:15,fixed:1,title:'30-minute market check',sub:'Am I still following every rule? If not, stop for today.',steps:['Still on my rules, or stopped'],link:'trading',linkText:'Answer in Trading'},
+ {id:'pm',off:630,title:'Exercise or walking',sub:'Another short movement session, if it suits the day.',check:'move',steps:['Short movement session']},
+ {id:'dev',off:660,title:'Personal development',sub:'Reading, studying, learning a skill or working on a meaningful goal.',steps:['20 minutes of development'],timer:[['Read, study or practise',20]]},
+ {id:'trig',off:780,title:'Trigger management',sub:'My weak spots: being alone, boredom, stress, lying in bed, the phone late at night.',check:'triggers',steps:['Name tonight\'s risky situations','Reduce exposure: app limits, phone in another room']},
+ {id:'refl',off:870,title:'Evening reflection',sub:'If I made a mistake, analyse it. Don\'t punish yourself.',check:'reflect',steps:['Answer my 5 questions'],link:'reflect',linkText:'Open the reflection'},
+ {id:'wind',off:900,title:'Wind down',sub:'30 minutes, then bed.',check:'sleep',steps:['Put my phone away','No aimless scrolling','Read something relaxing','Prepare for tomorrow','In bed in time for 7–9 hours']}
 ];
 const PROTO=[['Stop','Interrupt the physical behaviour as soon as I recognise what\'s happening. Don\'t wait until I\'ve finished thinking about it.'],['Name it','"This is an urge. I recognise what\'s happening."'],['Refuse the negotiation','"I\'m not going to make an impulsive decision. I don\'t need to debate this."'],['Move','Change my environment. Stand up, leave the room, put the phone down, get away from the trigger.'],['Delay','Don\'t act on it for 10 minutes. Let the feeling exist without obeying it.'],['Redirect','Do a planned alternative: walk, read, shower, exercise or finish a task.'],['Continue','Return to my day without analysing the urge. If it stays, repeat the delay and redirect.']];
 const BARG=['Just this once','It won\'t matter','I\'ll stop tomorrow','I\'ve already resisted for so long','I deserve it','What\'s the harm?'];
@@ -340,7 +344,7 @@ function header(){
  let h='';for(let i=0;i<30;i++){const k=dk(new Date(pd(S.set.start).getTime()+i*864e5+36e5*2));const sc=dayScore(k);const isT=i+1===n;h+=`<i class="${sc>=.99?'f':sc>=.5?'h':sc>0?'p':''}${isT?' t':''}" title="Day ${i+1}"></i>`}
  $('#dots').innerHTML=h;
  const pe=$('#princ');if(pe)pe.textContent=PRINC[pi%PRINC.length];
- const nb=nowBlock(),nc=$('#nowCard');if(nb){nc.innerHTML='<span>Now in your routine</span><b>'+esc(nb.t)+' · '+esc(nb.title)+'</b>';nc.onclick=()=>{location.hash='today';setTimeout(()=>{const el=document.getElementById('b-'+nb.id);el&&el.scrollIntoView({block:'center'})},60)}}else{nc.innerHTML='<span>Outside routine hours</span><b>Rest and protect your sleep</b>';nc.onclick=null}
+ const nb=nowBlock(),nc=$('#nowCard');if(nb){nc.innerHTML='<span>Now in your routine</span><b>'+esc(nb.t)+' · '+esc(nb.title)+'</b>';nc.onclick=()=>{location.hash='today';setTimeout(()=>{const el=document.getElementById('b-'+nb.id);el&&el.scrollIntoView({block:'center'})},60)}}else if(wakeOf(today())==null&&new Date().getHours()>=4&&new Date().getHours()<15){nc.innerHTML='<span>Your day hasn\'t started</span><b>Tap here, then "I\'m up"</b>';nc.onclick=()=>{location.hash='today';window.scrollTo({top:$('nav').offsetTop})}}else{nc.innerHTML='<span>Outside routine hours</span><b>Rest and protect your sleep</b>';nc.onclick=null}
 }
 
 
@@ -351,9 +355,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-chips] .ch
 
 function blockDone(k,b){const r=dayRec(k);return b.steps.every((_,i)=>r.steps?.[b.id+':'+i])}
 function checkDone(k,id){const r=dayRec(k),h=habitById(id);if(!h)return false;if(h.count)return (r.counts?.[id]||0)>=h.count;if(r.done?.[id])return true;return ROUTINE.some(b=>b.check===id&&blockDone(k,b))}
-function nowBlock(){const d=new Date(),m=d.getHours()*60+d.getMinutes();let cur=null;for(const b of ROUTINE)if(m>=b.at&&(!b.len||m<b.at+b.len))cur=b;if(m>=1350||m<420)return null;return cur}
+const DEF_WAKE=420;
+const wakeOf=k=>{const w=dayRec(k).wake;return typeof w==='number'?w:null};
+const fmtM=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60);return ((h+11)%12+1)+':'+String(m%60).padStart(2,'0')+(h<12?' am':' pm')};
+const hhmm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+function sched(k){const w=wakeOf(k),base=w??DEF_WAKE;return ROUTINE.map(b=>{const at=b.fixed?b.at:base+b.off;return {...b,at,t:b.lbl||(fmtM(at)+(b.dur?' – '+fmtM(at+b.dur):''))}}).sort((a,b)=>a.at-b.at)}
+function nowBlock(){const k=today(),w=wakeOf(k),d=new Date();let m=d.getHours()*60+d.getMinutes();if(m<240)m+=1440;const L=sched(k);let cur=null;for(const b of L){if(!b.fixed&&w==null)continue;if(m>=b.at&&(!b.len||m<b.at+b.len))cur=b}const wd=L.find(b=>b.id==='wind');if(w!=null&&wd&&m>=wd.at+30&&!(cur&&cur.fixed))return null;return cur}
 let GT=null;
 function gtHtml(b){if(!b.timer)return '';if(GT&&GT.id===b.id)return `<div class="gt" id="gt"><b id="gtc">--:--</b><span id="gtl"></span><button class="sm ghost" data-gtstop>Stop</button></div>`;return `<button class="sm" data-gt="${b.id}" style="margin-top:8px">Start guided timer (${b.timer.reduce((a,x)=>a+x[1],0)} min)</button>`}
+function wakeBar(k){const w=wakeOf(k);return w==null?`<div class="wakebar"><button class="go2" id="imUp">I'm up. Start my day</button><div class="row" style="align-items:center"><label for="wakeT" class="small" style="margin:0;flex:none">Woke up earlier?</label><input type="time" id="wakeT" style="flex:1 1 120px"></div><p class="small mut" style="margin:0">Your routine runs from whenever you get up. Until you start, the times below assume ${fmtM(DEF_WAKE)}. Market check-ins stay at 2:25 and 2:55 pm.</p></div>`:`<div class="wakebar on"><span>Day started at <b>${fmtM(w)}</b>. Every time below follows from that.</span><label class="small" style="margin:0;display:flex;gap:8px;align-items:center">Change <input type="time" id="wakeT" value="${hhmm(w)}" style="width:auto"></label></div>`}
 function vToday(){
  const n=dayNum(),p=phaseOf(Math.min(Math.max(n,1),30)),k=today(),r=dayRec(k),nb=nowBlock();
  const active=S.set.habits.map(habitById).filter(Boolean),inactive=HABITS.filter(h=>!S.set.habits.includes(h.id));
@@ -362,8 +372,8 @@ function vToday(){
  const tot=ROUTINE.reduce((a,b)=>a+b.steps.length,0),sd=ROUTINE.reduce((a,b)=>a+b.steps.filter((_,i)=>r.steps?.[b.id+':'+i]).length,0);
  return `<div class="two">
  <div class="card"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="flex:none">My daily routine</h2><span class="mut small" style="flex:none">${sd} of ${tot} steps</span></div>
- <p class="mut small">Tick each step as you go. ${nb?'The highlighted block is what you should be doing now.':'Outside routine hours right now. Rest, and protect your sleep.'} Missing a step is fine. Pick up at the next block.</p>
- <div class="tl">${ROUTINE.map(b=>{const now=nb&&nb.id===b.id,bd=blockDone(k,b);return `<div class="blk${now?' now':''}${bd?' done':''}" id="b-${b.id}"><div class="tm">${esc(b.t)}</div><div class="bd"><h3>${esc(b.title)}${now?' <span class="nowtag">Now</span>':''}${bd?' <span class="donetag">Done</span>':''}</h3>${b.sub?`<p class="small mut">${esc(b.sub)}</p>`:''}
+ <p class="mut small">Tick each step as you go. ${nb?'The highlighted block is what you should be doing now.':wakeOf(k)==null?'Tap "I\'m up" when you get up, and the times line up with your morning.':'Outside routine hours right now. Rest, and protect your sleep.'} Missing a step is fine. Pick up at the next block.</p>
+ ${wakeBar(k)}<div class="tl${wakeOf(k)==null?' planned':''}">${sched(k).map(b=>{const now=nb&&nb.id===b.id,bd=blockDone(k,b);return `<div class="blk${now?' now':''}${bd?' done':''}" id="b-${b.id}"><div class="tm">${esc(b.t)}</div><div class="bd"><h3>${esc(b.title)}${now?' <span class="nowtag">Now</span>':''}${bd?' <span class="donetag">Done</span>':''}</h3>${b.sub?`<p class="small mut">${esc(b.sub)}</p>`:''}
   ${b.steps.map((s,i)=>{const on=!!r.steps?.[b.id+':'+i];return `<label class="st${on?' on':''}"><input type="checkbox" data-step="${b.id}:${i}"${on?' checked':''}><span>${esc(s)}</span></label>`}).join('')}
   ${b.id==='plan'?`<div class="pri3">${[0,1,2].map(i=>`<input data-pri="${i}" placeholder="Priority ${i+1}" value="${esc(r.pri?.[i]||'')}" aria-label="Priority ${i+1}" autocomplete="off">`).join('')}</div>`:''}
   ${gtHtml(b)}${b.link?`<a class="lnk" href="#${b.link}">${esc(b.linkText)}</a>`:''}</div></div>`}).join('')}</div></div>
@@ -555,6 +565,7 @@ V.addEventListener('click',e=>{
  else if(t.dataset.gt){const b=ROUTINE.find(x=>x.id===t.dataset.gt);GT={id:b.id,seq:b.timer,idx:0,end:Date.now()+b.timer[0][1]*6e4};render();gtTick()}
  else if(t.hasAttribute('data-gtstop')){GT=null;render()}
  else if(t.id==='practice')openOv('life');
+ else if(t.id==='imUp'){const d=new Date(),r=dayRec(k);r.wake=d.getHours()*60+d.getMinutes();save('days',r);render();toast('Day started. Your routine is set from now.')}
  else if(t.id==='tradeUrgeBtn'){openOv('trade');autoLock()}
  else if(t.id==='nextPrinc'){pi++;$('#princ').textContent=PRINC[pi%PRINC.length]}
  else if(t.dataset.jump){const el=document.getElementById('s-'+t.dataset.jump);el&&el.scrollIntoView({behavior:'smooth'})}
@@ -576,6 +587,7 @@ V.addEventListener('click',e=>{
 });
 V.addEventListener('click',e=>{const a=e.target.closest('#lock60');if(!a)return;const r=dayRec(today());r.tlock=Date.now()+6e5;save('days',r);setTimeout(render,400);toast('Trading locked for 10 minutes')});
 V.addEventListener('change',e=>{
+ if(e.target.id==='wakeT'&&e.target.value){const[h,m]=e.target.value.split(':').map(Number);const r=dayRec(today());r.wake=h*60+m;save('days',r);render();return}
  if(e.target.id==='autoLockCb'){S.set.autoLock=e.target.checked;saveSet();toast(e.target.checked?'Urge buttons will now lock TradingView for 10 minutes':'Turned off');return}
  if(e.target.dataset.step){const k=today(),r=dayRec(k);r.steps={...(r.steps||{})};r.steps[e.target.dataset.step]=e.target.checked;save('days',r);const y=scrollY;render();scrollTo(0,y);return}
  if(e.target.dataset.pri!=null){const k=today(),r=dayRec(k);r.pri=[...(r.pri||['','',''])];r.pri[+e.target.dataset.pri]=e.target.value.slice(0,120);save('days',r);return}
@@ -618,7 +630,7 @@ let pushBlob='';
 function vRemind(){
  if(!canApp())return '';
  const perm=('Notification' in window)?Notification.permission:'unsupported';
- return `<div class="card"><h2>Reminders</h2><p class="mut small">A notification at each block of your routine, including 2:25 and 2:55 PM around the New York open. They come from a free scheduled job on GitHub, so they can arrive a few minutes early or late.</p>
+ return `<div class="card"><h2>Reminders</h2><p class="mut small">Notifications at 2:25 and 2:55 pm around the New York open. The rest of your routine moves with your wake-up time, so those nudges show inside the app while it's open. They come from a free scheduled job on GitHub, so they can arrive a few minutes early or late.</p>
  <ol class="small">
   <li${standalone()?' class="okstep"':''}>${ios()?'On iPhone or iPad, tap Share, then <b>Add to Home Screen</b>, and open Hold steady from that icon. iOS only allows notifications for Home Screen apps.':'Install the app: use your browser\'s Install or Add to Home Screen option.'}${standalone()?' <b>Done.</b>':''}</li>
   <li>Tap the button below and allow notifications.</li>

@@ -2,21 +2,11 @@
 const webpush = require('web-push');
 const subs = require('../subscribers.json');
 const PUBLIC = 'BEPHWEG1sXfmI-00TtLgYqO15phiO5wNqXGrDagrWKpa370fuXs1fD3b2OgyWhfk3gg2BHiP8rTqsmgpWLD0LbA';
+// The daily routine now follows the wake-up time set in the app, so only the
+// fixed market reminders are sent from here. Other nudges show in the app.
 const R = [
-  [420, 'Wake up', 'Feet on the floor before the phone. Bed, water, curtains.'],
-  [430, 'Mental training', '10 minutes: repeat, visualise, breathe.'],
-  [440, 'Exercise', '20 to 30 minutes. A walk counts.'],
-  [480, 'Plan the day', 'Write your 3 priorities. Phone away while you work.'],
-  [600, 'Impulse check', 'Done your 3 harmless interruptions yet? Stop, wait 5 seconds, decide.'],
-  [750, 'Midday reset', 'Stressed? Bored? Tired? Starting to negotiate with yourself?'],
-  [780, 'Focused work', '45 minutes on, 10 off. No instant gratification on breaks.'],
   [865, 'Pre-market check-in', 'New York opens at 2:30. Do your 2-minute check-in before you open a chart.', './#trading'],
-  [895, '30-minute market check', 'Still following every rule? If not, you\'re done for today.', './#trading'],
-  [1050, 'Move', 'A short walk or exercise session.'],
-  [1080, 'Personal development', '20 minutes of reading, study or a skill.'],
-  [1200, 'Trigger check', 'What is risky tonight? Make it harder to reach.'],
-  [1290, 'Evening reflection', '5 questions. Analyse, don\'t punish.'],
-  [1320, 'Wind down', 'Phone away. Read something relaxing. Protect your sleep.']
+  [895, '30-minute market check', 'Still following every rule? If not, you\'re done for today.', './#trading']
 ];
 const key = process.env.VAPID_PRIVATE;
 if (!key) { console.log('No VAPID_PRIVATE secret yet, nothing to send.'); process.exit(0); }
