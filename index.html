@@ -279,7 +279,7 @@ const DEF_SET=()=>({start:dk(),habits:HABITS.filter(h=>h.core).map(h=>h.id),redi
 const LISTS=['days','urges','refl','plans','trades'];
 const TIPS=['Urges rise, peak and fade, like a wave. You only need to ride this one.','Where do you feel it? Chest, hands, stomach? Just notice it.','You don\'t need to make the urge go away. You only need to not obey it.','If your mind starts arguing, that settles it: no for now.','This feeling is temporary. Your decision was made when you were calm.','Breathe out slowly, longer than you breathe in.','An intrusive thought isn\'t an instruction.','Every minute you wait is a rep. This is the training.'];
 
-let S={set:DEF_SET(),days:{},urges:{},refl:{},plans:{},trades:{}};
+let S={set:DEF_SET(),days:{},urges:{},refl:{},plans:{},trades:{},del:{}};
 const LSK='holdsteady.v1';
 try{const o=JSON.parse(localStorage.getItem(LSK)||'null');if(o){for(const k in S)if(o[k])S[k]=o[k];S.set={...DEF_SET(),...S.set}}}catch(e){}
 const fixHabits=()=>{const core=HABITS.filter(h=>h.core).map(h=>h.id);S.set.habits=[...core,...(S.set.habits||[]).filter(id=>!core.includes(id)&&HABITS.some(h=>h.id===id))]};
@@ -292,9 +292,9 @@ let db=null,base=null,pending=false;
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2200)};
 const syncMsg=m=>{$('#sync').textContent=m};
 
-function saveSet(){S.set.saved=true;lsSave();if(db)db.doc(base+'/settings').set(S.set).catch(()=>syncMsg('Could not sync. Saved in this browser.'))}
-function save(kind,obj){if(!S.set.saved)saveSet();S[kind][obj.id]=obj;lsSave();if(db)db.doc(base+'/lists/'+kind+'/'+obj.id).set(obj).catch(()=>syncMsg('Could not sync. Saved in this browser.'))}
-function del(kind,id){delete S[kind][id];lsSave();if(db)db.doc(base+'/lists/'+kind+'/'+id).delete().catch(()=>{})}
+function saveSet(){S.set.saved=true;S.set._u=Date.now();lsSave();typeof syncSoon==='function'&&syncSoon();if(db)db.doc(base+'/settings').set(S.set).catch(()=>syncMsg('Could not sync. Saved in this browser.'))}
+function save(kind,obj){if(!S.set.saved)saveSet();obj._u=Date.now();S[kind][obj.id]=obj;lsSave();typeof syncSoon==='function'&&syncSoon();if(db)db.doc(base+'/lists/'+kind+'/'+obj.id).set(obj).catch(()=>syncMsg('Could not sync. Saved in this browser.'))}
+function del(kind,id){delete S[kind][id];S.del=S.del||{};S.del[kind+':'+id]=Date.now();lsSave();typeof syncSoon==='function'&&syncSoon();if(db)db.doc(base+'/lists/'+kind+'/'+id).delete().catch(()=>{})}
 function pushAll(src){db.doc(base+'/settings').set(src.set).catch(()=>{});for(const k of LISTS)for(const id in src[k]){S[k][id]=src[k][id];db.doc(base+'/lists/'+k+'/'+id).set(src[k][id]).catch(()=>{})}}
 
 async function initDb(){
@@ -302,7 +302,7 @@ async function initDb(){
  const timer=setTimeout(()=>syncMsg('Saved in this browser'),10000);
  try{
   const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
-  if(!d||!u){clearTimeout(timer);syncMsg('Saved on this device');return}
+  if(!d||!u){clearTimeout(timer);syncMsg((syncCfg?'Syncing…':'Saved on this device'));return}
   const id=await u.id();
   if(!id){clearTimeout(timer);syncMsg('Saved on this device');return}
   db=d;base='data/users/'+id;
@@ -392,7 +392,7 @@ const intro=(t)=>`<p class="intro">${t}</p>`;
 const sec=(id,title,desc,body)=>`<section class="sec" id="s-${id}"><h2>${title}</h2>${desc?`<p class="sd">${desc}</p>`:''}${body}</section>`;
 function vToolkit(){
  const n=dayNum();
- const jump=[['now','In the moment'],['ifthen','If-then plans'],['plan','30 days and principles'],['phone','Phone setup'],['more','Settings']];
+ const jump=[['now','In the moment'],['ifthen','If-then plans'],['plan','30 days and principles'],['phone','Phone setup'],['more','Sync and settings']];
  return intro('Everything you use to stay in control: what to do in the moment, rules you set while calm, and how to set up your phone.')+
  `<div class="jump">${jump.map(j=>`<button class="sm ghost" data-jump="${j[0]}">${j[1]}</button>`).join('')}</div>`+
  sec('now','In the moment','When an urge hits, press <b>Urge now</b> at the top. This is what it walks you through.',`<div class="grid">
@@ -409,7 +409,7 @@ function vToolkit(){
  <div class="card"><h3>My principles</h3><ol class="pr">${PRINC.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
   <p class="small mut">I don't expect to get rid of every unwanted thought or desire. I'm building control over how I respond to them.</p></div></div>`)+
  sec('phone','Phone setup','Reminders through the day, and blocking trading apps when an urge hits.',`<div class="grid">${vRemind()}${vBlock()}</div>`)+
- sec('more','Settings','',`<div class="grid"><div class="card"><h3>Start date</h3><label for="startDate">Day 1 is</label><div class="row"><input type="date" id="startDate" value="${esc(S.set.start)}"><button class="sm ghost" id="restart">Start again from today</button></div>
+ sec('more','Sync and settings','',`<div class="grid">${syncCard()}<div class="card"><h3>Start date</h3><label for="startDate">Day 1 is</label><div class="row"><input type="date" id="startDate" value="${esc(S.set.start)}"><button class="sm ghost" id="restart">Start again from today</button></div>
   <details><summary>When to get extra support</summary><p class="small">If thoughts become repetitive, distressing, or feel like they must be neutralised, or if checking, resisting or this routine itself starts to feel compulsive, talk to a GP or a therapist. CBT and ERP (exposure and response prevention) are well-supported treatments for that. Don't try to push thoughts away by force. Let them be there, and choose what you do.</p><p class="small">If you're ever in crisis, contact local emergency services or a crisis line.</p></details></div>
   ${db?'':`<div class="card"><h3>Your data</h3><p class="small">Saved on this device only. Safari and the Home Screen app keep <b>separate</b> copies on iPhone, so stick to one. Download a backup now and then, or use it to move your data.</p><p class="small mut" id="storeState">${storeOk?'Saving is working on this device.':'Warning: this browser is blocking saving. Your entries will be lost when you close it.'}</p><div class="row"><button class="sm" id="exp">Download backup</button><button class="sm ghost" id="cpy">Copy backup</button></div><label for="imp">Restore from a backup file</label><input type="file" id="imp" accept="application/json,.json"></div>`}</div>`);
 }
@@ -565,6 +565,8 @@ V.addEventListener('click',e=>{
  else if(t.dataset.gt){const b=ROUTINE.find(x=>x.id===t.dataset.gt);GT={id:b.id,seq:b.timer,idx:0,end:Date.now()+b.timer[0][1]*6e4};render();gtTick()}
  else if(t.hasAttribute('data-gtstop')){GT=null;render()}
  else if(t.id==='practice')openOv('life');
+ else if(t.id==='syncGo')syncNow(true);
+ else if(t.id==='syncOff'){if(t.dataset.sure){syncCfg=null;try{localStorage.removeItem(SYK)}catch(e){}render();toast('Sync turned off on this device. Your data stays here.')}else{t.dataset.sure=1;t.textContent='Tap again to turn off'}}
  else if(t.id==='imUp'){const d=new Date(),r=dayRec(k);r.wake=d.getHours()*60+d.getMinutes();save('days',r);render();toast('Day started. Your routine is set from now.')}
  else if(t.id==='tradeUrgeBtn')openOv('trade');
  else if(t.id==='nextPrinc'){pi++;$('#princ').textContent=PRINC[pi%PRINC.length]}
@@ -597,6 +599,7 @@ V.addEventListener('change',e=>{
 });
 V.addEventListener('submit',e=>{
  e.preventDefault();const f=e.target;
+ if(f.id==='syncForm'){const tok=$('#syTok').value.trim(),pw=$('#syPass').value;if(tok.length<20){toast('Paste the whole GitHub key');return}if(pw.length<8){toast('Use a password of at least 8 characters');return}syncCfg={token:tok,pass:pw};try{localStorage.setItem(SYK,JSON.stringify(syncCfg))}catch(e){}render();syncNow(true);return}
  if(f.id==='preForm'){const rb=[...f.querySelectorAll('[data-prule]')];if(!rb.every(b=>b.checked)){toast('Read and tick every rule first');return}if(!$('#preCommit').checked){toast('Tick the commitment to check in');return}
   const k=today(),r=dayRec(k);r.pre={at:Date.now(),state:readChips(f,'pstate'),max:Math.max(0,parseInt($('#preMax').value)||0)};r.steps={...(r.steps||{}),'pre:0':true,'pre:1':true,'pre:2':true};save('days',r);render();toast('Checked in. Trade your plan.');return}
  if(f.id==='tradeForm'){
@@ -770,8 +773,57 @@ function hashOpen(){const h=location.hash.slice(1);const mu=/^u-([lt])-(\d{13,14
   return true}if(h==='urge'||h==='trade-urge'){history.replaceState(null,'','#today');if(!P)openOv(h==='urge'?'life':'trade');return true}return false}
 try{const sp=JSON.parse(localStorage.getItem(PK)||'null');if(sp&&sp.step<7)setTimeout(()=>{if(!P)openOv(sp.mode,sp.step,sp)},0)}catch(e){}
 hashOpen();
+/* ---------- device sync: encrypted file in the user's own private GitHub gist ---------- */
+const SYK='holdsteady.sync';
+let syncCfg=null,syncing=false,syncAgain=false,lastSync=0,syncErr='';
+try{syncCfg=JSON.parse(localStorage.getItem(SYK)||'null')}catch(e){}
+const canSync=()=>!window.claude&&!!(window.crypto&&crypto.subtle);
+const b64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function skey(pass,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function sEnc(obj){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await skey(syncCfg.pass,salt),new TextEncoder().encode(JSON.stringify(obj)));return {app:'hold-steady',v:1,salt:b64(salt),iv:b64(iv),ct:b64(ct)}}
+async function sDec(f){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(f.iv)},await skey(syncCfg.pass,ub64(f.salt)),ub64(f.ct));return JSON.parse(new TextDecoder().decode(pt))}
+async function gh(path,opt={}){const r=await fetch('https://api.github.com'+path,{...opt,cache:'no-store',headers:{'Authorization':'Bearer '+syncCfg.token,'Accept':'application/vnd.github+json',...(opt.body?{'Content-Type':'application/json'}:{})}});if(r.status===401)throw new Error('GitHub key not accepted. Check it has the gist permission.');if(!r.ok)throw new Error('GitHub error '+r.status);return r.json()}
+async function gistId(){if(syncCfg.gist)return syncCfg.gist;const L=await gh('/gists?per_page=100');const g=L.find(x=>x.description==='Hold steady sync');const id=g?g.id:(await gh('/gists',{method:'POST',body:JSON.stringify({description:'Hold steady sync',public:false,files:{'hold-steady.json':{content:'{"app":"hold-steady","empty":true}'}}})})).id;syncCfg.gist=id;try{localStorage.setItem(SYK,JSON.stringify(syncCfg))}catch(e){}return id}
+function mergeIn(R){
+ S.del=S.del||{};for(const k in (R.del||{}))S.del[k]=Math.max(S.del[k]||0,R.del[k]);
+ for(const kind of LISTS){const rl=R[kind]||{};S[kind]=S[kind]||{};for(const id in rl){const l=S[kind][id],r=rl[id];if(!l||(r._u||0)>(l._u||0))S[kind][id]=r}
+  for(const id in S[kind]){const t=S.del[kind+':'+id];if(t&&t>=(S[kind][id]._u||0))delete S[kind][id]}}
+ if(R.set&&(R.set._u||0)>(S.set._u||0)){S.set={...DEF_SET(),...R.set};fixHabits()}
+}
+async function syncNow(manual){
+ if(!syncCfg||!canSync())return;if(syncing){syncAgain=true;return}syncing=true;syncErr='';
+ try{
+  const id=await gistId();const g=await gh('/gists/'+id);const f=g.files&&g.files['hold-steady.json'];
+  let txt=f?(f.truncated?await fetch(f.raw_url,{cache:'no-store'}).then(r=>r.text()):f.content):'{"empty":true}';
+  const j=JSON.parse(txt);const before=JSON.stringify(S);
+  if(!j.empty){let R;try{R=await sDec(j)}catch(e){throw new Error('Wrong sync password. Use the same one as your other device.')}mergeIn(R)}
+  lsSave();
+  const after=JSON.stringify(S);
+  await gh('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{'hold-steady.json':{content:JSON.stringify(await sEnc(S))}}})});
+  lastSync=Date.now();syncMsg('Synced across your devices');
+  if(after!==before&&!P&&!$('#view').contains(document.activeElement))render();else header();
+  if(manual)toast('Synced');
+ }catch(e){syncErr=e.message||'Sync failed';syncMsg('Sync problem: '+syncErr);if(manual)toast(syncErr)}
+ finally{syncing=false;if(cur()==='toolkit'&&!$('#view').contains(document.activeElement)){const c=$('#syncCard');c&&(c.outerHTML=syncCard())}if(syncAgain){syncAgain=false;setTimeout(syncNow,500)}}
+}
+let syncT=null;const syncSoon=()=>{if(!syncCfg)return;clearTimeout(syncT);syncT=setTimeout(syncNow,3000)};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow()});
+if(syncCfg&&canSync())setTimeout(syncNow,800);
+function syncCard(){
+ if(!canSync())return '';
+ if(syncCfg)return `<div class="card" id="syncCard"><h3>Sync my devices: on</h3><p class="small">This device syncs with your others through your own GitHub account, encrypted with your sync password. ${lastSync?'Last synced '+esc(new Date(lastSync).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}))+'.':''}</p>${syncErr?`<p class="small warnline">${esc(syncErr)}</p>`:''}<div class="row"><button class="sm" id="syncGo">Sync now</button><button class="sm ghost" id="syncOff">Turn off on this device</button></div></div>`;
+ return `<div class="card" id="syncCard"><h3>Sync my iPhone and iPad</h3><p class="small">Keeps your routine, checklist, reflections, urges and trades the same on every device. Your data is encrypted with a password only you know and stored in a private gist in your GitHub account. Nothing you already have is lost: both devices are merged.</p>
+ <ol class="small"><li>Get a GitHub key: <a href="https://github.com/settings/tokens/new?scopes=gist&description=Hold%20steady%20sync" target="_blank" rel="noopener">open this page</a>, set Expiration to <b>No expiration</b>, leave only <b>gist</b> ticked, tap <b>Generate token</b> and copy it.</li>
+ <li>Paste it below and choose a sync password. Do the same on your other device, using the <b>same key and password</b>.</li></ol>
+ <form id="syncForm"><label for="syTok">GitHub key</label><input id="syTok" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_…">
+ <label for="syPass">Sync password</label><input id="syPass" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+ <button class="pri" style="width:100%;margin-top:12px">Turn on sync</button></form>
+ <p class="small mut" style="margin-top:8px">Do this in Safari too if you use the TradingView urge link, so urges logged there sync as well.</p></div>`;
+}
+
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const BUILD='202612150949';
+const BUILD='202612150951';
 async function checkUpdate(){if(window.claude||location.protocol!=='https:')return;try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v.build&&v.build!==BUILD){if(P||$('#view').contains(document.activeElement)){toast('Update ready. It installs next time you open the app.');return}location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 setTimeout(checkUpdate,1500);setInterval(checkUpdate,15*60000);
