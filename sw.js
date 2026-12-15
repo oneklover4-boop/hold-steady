@@ -7,7 +7,7 @@ self.addEventListener('fetch',e=>{
 });
 self.addEventListener('push',e=>{
   let d={};try{d=e.data.json()}catch(_){d={title:'Hold steady',body:e.data?e.data.text():''}}
-  e.waitUntil(self.registration.showNotification(d.title||'Hold steady',{body:d.body||'',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:d.tag||'routine',data:{url:d.url||'./#today'}}));
+  e.waitUntil(self.registration.showNotification(d.title||'Hold steady',{body:d.body||'',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:d.tag||'routine',image:d.image||undefined,data:{url:d.url||'./#today'}}));
 });
 self.addEventListener('notificationclick',e=>{
   e.notification.close();const url=new URL(e.notification.data&&e.notification.data.url||'./#today',self.registration.scope).href;

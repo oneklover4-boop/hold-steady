@@ -1,5 +1,6 @@
 // Sends the routine reminders. Runs every 15 minutes from .github/workflows/reminders.yml.
 const webpush = require('web-push');
+const JOB = require('./job.js');
 const subs = require('../subscribers.json');
 const PUBLIC = 'BEPHWEG1sXfmI-00TtLgYqO15phiO5wNqXGrDagrWKpa370fuXs1fD3b2OgyWhfk3gg2BHiP8rTqsmgpWLD0LbA';
 // The daily routine now follows the wake-up time set in the app, so only the
@@ -44,12 +45,14 @@ async function loadList() {
     const dev = s.sub.endpoint.slice(-12);
     // Due from 6 minutes before the time until 30 minutes after, once per day.
     const wd = new Date(day + 'T12:00:00Z').getUTCDay();
-    const list = L ? [...(L.fixed || []), ...(L.date === day ? (L.dated || []) : [])].filter(x => !Array.isArray(x.d) || x.d.includes(wd)).map(x => [x.m, x.t, x.b, x.u, x.m + ':' + x.t]) : R.map(r => [...r, r[0]]);
+    const job = force ? [] : Object.keys(JOB).map(Number).filter(h => !(s.off || []).includes('job')).map(h => [h * 60, JOB[h][0], JOB[h][1], './#job', 'job' + h]);
+    const list0 = L ? [...(L.fixed || []), ...(L.date === day ? (L.dated || []) : [])].filter(x => !Array.isArray(x.d) || x.d.includes(wd)).map(x => [x.m, x.t, x.b, x.u, x.m + ':' + x.t]) : R.map(r => [...r, r[0]]);
+    const list = [...list0, ...job];
     const due = force ? [[now, 'Reminders are working', 'You will get a nudge for each task you marked "Remind me".', './#today', 'test']]
       : list.filter(r => !(s.off || []).includes(r[0]) && now >= r[0] - 2 && now < r[0] + 30 && !sent[day + '|' + dev + '|' + r[4]]);
     for (const [t, title, body, url, key] of due) {
       try {
-        await webpush.sendNotification(s.sub, JSON.stringify({ title, body, tag: 'r' + t, url: url || './#today' }), { TTL: 1800 });
+        await webpush.sendNotification(s.sub, JSON.stringify({ title, body, tag: 'r' + t, url: url || './#today', image: String(key).startsWith('job') ? 'img/blown.jpg' : undefined }), { TTL: 1800 });
         console.log('sent', title);
         if (!force) { sent[day + '|' + dev + '|' + key] = 1; changed = true; }
       } catch (e) { console.log('failed', title, e.statusCode || e.message); }

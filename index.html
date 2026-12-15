@@ -308,6 +308,7 @@ footer{padding:10px 0 calc(30px + env(safe-area-inset-bottom))}footer .sync{colo
 @media(prefers-reduced-motion:reduce){.bcirc,.pbar i{transition:none}}
 .mem{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px}.mem p{margin:4px 0 0}
 .sug .say2{margin:10px 0}.tkmore{margin-top:26px;color:var(--mut)}.ln{margin-top:14px}.answers{margin-top:12px}
+.jobv{max-width:560px;margin:0 auto}.jobv h2{font-size:clamp(26px,5vw,34px);margin:6px 0 8px}.blownimg{display:block;width:100%;max-width:520px;border-radius:14px;border:1px solid var(--line);margin:14px 0 8px}
 </style>
 </head>
 <body>
@@ -327,6 +328,7 @@ footer{padding:10px 0 calc(30px + env(safe-area-inset-bottom))}footer .sync{colo
 </div></div>
 <div class="toast" id="toast"></div>
 
+<script src="scripts/job.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -648,7 +650,7 @@ function vPatterns(){
  </div>`;
 }
 
-const VIEWS={today:vToday2,reflect:vReflect2,progress:vProgress2,toolkit:vToolkit2,trading:vTrading2};
+const VIEWS={today:vToday2,reflect:vReflect2,progress:vProgress2,toolkit:vToolkit2,trading:vTrading2,job:vJob};
 const ALIAS={plan:'toolkit',plans:'toolkit',patterns:'progress',log:'progress',routine:'today',training:'toolkit'};
 const cur=()=>route()[0];
 function render(){header();const v=cur();$('#view').innerHTML=VIEWS[v]();document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));pending=false}
@@ -1051,6 +1053,8 @@ V.addEventListener('submit',e=>{const f=e.target;if(f.id!=='flowStep')return;FL=
  if(s===3){FL.act=$('#fa').value.trim().slice(0,100);const r=dayRec(today());r.ten={start:Date.now(),urge:FL.urge,trigger:FL.trig||'',want:FL.want||FL.urge,feel:FL.feel||[],cons:FL.cons||'',act:FL.act};save('days',r);FL=null;tenDone=false;keepY(render);return}
  FL.step++;keepY(render)});
 
+function vJob(){const h=new Date().getHours(),J=typeof JOB!=='undefined'?JOB:{},ks=Object.keys(J).map(Number).filter(x=>x<=h),m=J[ks.length?ks[ks.length-1]:8]||['Trading is your job','Follow your rules and you get paid.'];
+ return `<div class="jobv"><span class="eyebrow">Trading is your job</span><h2>${esc(m[0])}</h2><p class="coach">${esc(m[1])}</p><img src="img/blown.jpg" alt="Your breached account email from 20 November" class="blownimg"><p class="small mut">One revenge-trading session did this. Following your rules is the pay cheque.</p><div class="row" style="margin-top:12px"><a class="btnlink" href="#trading">Open Trading</a><a class="btnlink ghost" href="#today">Today</a></div></div>`}
 /* ---------- breathing ---------- */
 let brT=null;
 function brRun(){clearInterval(brT);const ph=[['Breathe in',4],['Hold',4],['Breathe out',6]];brT=setInterval(()=>{if(!BR)return clearInterval(brT);const el=(Date.now()-BR.start)/1e3,left=BR.len-el;const c=$('#bCirc'),tx=$('#bTxt'),l=$('#bLeft');if(left<=0){save('train',{id:nid(),ts:Date.now(),date:today(),kind:'breathe',ok:true});BR=null;clearInterval(brT);toast('Reset done');keepY(render);return}
@@ -1136,7 +1140,7 @@ function vTrading2(){
  <div class="stat" style="margin-bottom:18px"><div><b>${all.length?pct(fol,all.length)+'%':'–'}</b><span>trades within my rules (${all.length})</span></div><div><b>${posts.length?pct(pf,posts.length)+'%':'–'}</b><span>sessions on strategy (${posts.length})</span></div><div><b>${ts.length}${mt?'/'+mt:''}</b><span>trades today</span></div></div>
  <div class="grid">${preHtml2()}
  <div class="card"><span class="eyebrow">During</span><h3>Rules in play</h3><ul class="dlist">${DURING.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
- <button class="turge2" id="tradeUrgeBtn" style="width:100%;margin-top:10px">Trade urge: revenge, FOMO, moving a stop</button>
+ <details><summary>Remember this</summary><img src="img/blown.jpg" alt="Your breached account email" class="blownimg"></details><button class="turge2" id="tradeUrgeBtn" style="width:100%;margin-top:10px">Trade urge: revenge, FOMO, moving a stop</button>
  ${why?`<div class="lock" style="margin-top:14px"><h3>Trading is closed</h3><p class="small">${esc(why)} You set this limit when you were calm. There's nothing to decide now.</p></div>`:`<details open><summary>Before every trade</summary><p class="mut small">Tick each rule honestly. If one isn't true, that's your answer.</p>${S.set.rules.map((x,i)=>`<label class="rule"><input type="checkbox" data-rule="${i}"><span>${esc(x)}</span></label>`).join('')}<button class="pri" id="gateGo" style="width:100%;margin-top:10px">Start 30-second pause</button><div id="gateOut"></div></details>`}
  ${r.lock?'':`<button class="ghost" id="lockDay" style="width:100%;margin-top:12px">I'm done trading for today</button>`}
  <details><summary>Limits and rules</summary><p class="mut small">Change these only outside trading hours.</p><div class="row"><div><label for="mt">Max trades a day</label><input id="mt" type="number" min="0" inputmode="numeric" value="${esc(S.set.maxTrades)}"></div><div><label for="ml">Max losing trades a day</label><input id="ml" type="number" min="0" inputmode="numeric" value="${esc(S.set.maxLosses)}"></div></div>
@@ -1441,7 +1445,7 @@ function syncCard(){
 }
 
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const BUILD='202612152100';
+const BUILD='202612152130';
 async function checkUpdate(){if(window.claude||location.protocol!=='https:')return;try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v.build&&v.build!==BUILD){if($('#view').contains(document.activeElement)||(P&&OV.contains(document.activeElement)&&document.activeElement.matches('input,textarea'))){setTimeout(checkUpdate,20000);return}keepP();location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 setTimeout(checkUpdate,1500);setInterval(checkUpdate,15*60000);
