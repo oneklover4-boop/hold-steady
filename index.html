@@ -691,7 +691,9 @@ function openOv(mode,step=0,resume){
  if(locked()){try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}}
  keepP();drawOv();
 }
-function closeOv(){if(locked())return;if(P&&P.start&&P.free===true&&!P.done)lockPush(Date.now()-1000);if(P&&S.active&&S.active.start===P.start&&!S.active.closed){S.active={...S.active,closed:true,_u:Date.now()};lsSave();typeof syncSoon==='function'&&syncSoon()}clearInterval(tick);clearInterval(dwell);P=null;keepP();$('#ov').classList.remove('show');document.body.style.overflow='';try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}render()}
+const dismissed=()=>{try{return JSON.parse(localStorage.getItem('holdsteady.dismissed')||'[]')}catch(e){return []}};
+const dismiss=st=>{try{const d=dismissed().filter(x=>Date.now()-x<864e5);d.push(st);localStorage.setItem('holdsteady.dismissed',JSON.stringify(d))}catch(e){}};
+function closeOv(){if(locked())return;if(P&&P.start)dismiss(P.start);if(P&&P.start&&P.free===true&&!P.done&&!P.remoteEnd)lockPush(Date.now()-1000,'emergency');if(P&&S.active&&S.active.start===P.start&&!S.active.closed){S.active={...S.active,closed:true,_u:Date.now()};lsSave();typeof syncSoon==='function'&&syncSoon()}clearInterval(tick);clearInterval(dwell);P=null;keepP();$('#ov').classList.remove('show');document.body.style.overflow='';try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}render()}
 $('#ovClose').onclick=closeOv;
 const urgeUrl=()=>'https://oneklover4-boop.github.io/hold-steady/#u-'+(P.mode==='trade'?'t':'l')+'-'+P.start;
 function autoLock(){if(!S.set.autoLock||!P||!P.start)return;const r=dayRec(today());r.tlock=P.start+P.dur;save('days',r);const u=urgeUrl();setTimeout(()=>{location.href='shortcuts://run-shortcut?name=Lock%20trading&input=text&text='+encodeURIComponent(u)},300)}
@@ -809,13 +811,14 @@ let syncT=null;const syncSoon=()=>{if(!syncCfg)return;clearTimeout(syncT);syncT=
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){syncNow();setTimeout(clearExpiredLock,1500)}});
 setTimeout(()=>{try{clearExpiredLock()}catch(e){}},2500);
 if(syncCfg&&canSync())setTimeout(syncNow,800);
-function joinActive(){const a=S.active;if(!a||a.closed||P)return;const el=Date.now()-a.start;if(el<0||el>=a.dur)return;let sp=null;try{sp=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
+function joinActive(){const a=S.active;if(!a||a.closed||P)return;if(dismissed().includes(a.start))return;const el=Date.now()-a.start;if(el<0||el>=a.dur)return;let sp=null;try{sp=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
  if(sp&&sp.start===a.start&&sp.step<7){if(!sp.done)openOv(sp.mode,sp.step,{...sp,dur:a.dur});return}
  if(sp&&sp.start===a.start)return;openOv(a.mode,el>60000?4:0,{mode:a.mode,step:el>60000?4:0,start:a.start,ratings:[],dur:a.dur,redirect:'',ts:a.start,free:false,done:false})}
 async function writeLock(o){if(!syncCfg||!canSync())return;try{const id=await gistId();await gh('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{lock:{content:JSON.stringify(o)}}})})}catch(e){}}
-function lockPush(until){if(!P||!P.start)return;const on=until>Date.now();writeLock({state:on?'LOCKED-ON':'LOCKED-OFF',until:new Date(until).toISOString(),start:P.start,mode:P.mode});if(S.active&&S.active.start===P.start){S.active={...S.active,cleared:!on};lsSave()}}
+function lockPush(until,reason){if(!P||!P.start)return;const on=until>Date.now();writeLock({state:on?'LOCKED-ON':'LOCKED-OFF',until:new Date(until).toISOString(),start:P.start,mode:P.mode,reason:reason||''});if(S.active&&S.active.start===P.start){S.active={...S.active,cleared:!on};lsSave()}}
 function clearExpiredLock(){const a=S.active;if(!a||a.cleared||!syncCfg)return;if(Date.now()-a.start<a.dur&&!a.closed)return;S.active={...a,cleared:true};lsSave();writeLock({state:'LOCKED-OFF',until:new Date(a.start+a.dur).toISOString(),start:a.start,mode:a.mode})}
-function applyLock(L,quiet){const until=Date.parse(L.until),st=+L.start;if(L.state==='LOCKED-ON'&&until>Date.now()&&st){if(P&&P.start===st)return true;if(S.active&&S.active.start===st&&(S.active.closed||S.active.cleared))return true;let sp=null;try{sp=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}if(sp&&sp.start===st&&sp.step<7){P=null;openOv(sp.mode,sp.step,{...sp,dur:until-st});return true}if(sp&&sp.start===st)return true;P=null;const el=Date.now()-st,step=el>60000?4:0,mode=L.mode==='trade'?'trade':'life';openOv(mode,step,{mode,step,start:st,ratings:[],dur:until-st,redirect:'',ts:st,free:false,done:false});return true}return false}
+function applyLock(L,quiet){const until=Date.parse(L.until),st=+L.start;if(L.state==='LOCKED-OFF'&&L.reason==='emergency'&&P&&P.start===st&&!P.done&&!P.free){P.free=true;P.remoteEnd=true;keepP();closeOv();toast('Unlocked with emergency on your other device');return true}
+ if(L.state==='LOCKED-ON'&&until>Date.now()&&st){if(P&&P.start===st)return true;if(dismissed().includes(st))return true;if(S.active&&S.active.start===st&&(S.active.closed||S.active.cleared))return true;let sp=null;try{sp=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}if(sp&&sp.start===st&&sp.step<7){P=null;openOv(sp.mode,sp.step,{...sp,dur:until-st});return true}if(sp&&sp.start===st)return true;P=null;const el=Date.now()-st,step=el>60000?4:0,mode=L.mode==='trade'?'trade':'life';openOv(mode,step,{mode,step,start:st,ratings:[],dur:until-st,redirect:'',ts:st,free:false,done:false});return true}return false}
 let pollBusy=false;setInterval(async()=>{if(pollBusy||!syncCfg||!syncCfg.gist||!canSync()||document.visibilityState!=='visible')return;pollBusy=true;try{const g=await gh('/gists/'+syncCfg.gist);const L=JSON.parse(g.files.lock.content);applyLock(L,true)}catch(e){}finally{pollBusy=false}},4000);
 async function gateOpen(gid){try{const g=await fetch('https://api.github.com/gists/'+gid+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());const L=JSON.parse(g.files.lock.content);if(applyLock(L))return;
  toast('Your 10 minutes are over. TradingView is open to you again.');if(syncCfg&&L.state==='LOCKED-ON')writeLock({...L,state:'LOCKED-OFF'})}catch(e){toast('Could not check the lock. You can still press Urge now.')}}
@@ -833,7 +836,7 @@ function syncCard(){
 }
 
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const BUILD='202612151052';
+const BUILD='202612151130';
 async function checkUpdate(){if(window.claude||location.protocol!=='https:')return;try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v.build&&v.build!==BUILD){if($('#view').contains(document.activeElement)||(P&&OV.contains(document.activeElement)&&document.activeElement.matches('input,textarea'))){setTimeout(checkUpdate,20000);return}keepP();location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 setTimeout(checkUpdate,1500);setInterval(checkUpdate,15*60000);
