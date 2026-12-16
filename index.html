@@ -328,6 +328,9 @@ footer{padding:10px 0 calc(30px + env(safe-area-inset-bottom))}footer .sync{colo
 .ocoach{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px}.ocoach .cface{flex:none;width:64px;height:64px;border-radius:50%;border:2px solid var(--good);background:#16302b;overflow:hidden}
 .ocoach .cbub{border-radius:4px 16px 16px 16px;max-width:none;flex:1;font-size:16px;box-shadow:none;background:rgba(255,255,255,.07);color:inherit}
 body{padding-bottom:170px}
+.lossbox{margin:0 0 18px}.lossbtn{width:100%;min-height:64px;font-size:20px;font-weight:800;border-radius:18px;background:#5a1f1a;color:#ffd9d2;border:1px solid #8a3a30}.lossbtn.armed{background:#c0392b;color:#fff}
+.lossban{display:block;margin:0 0 18px;padding:14px 16px;border-radius:16px;background:#2a1513;border:1px solid #8a3a30;color:#ffd9d2;text-decoration:none}.lossban b{display:block;font-size:18px}.lossban span{font-size:14px}
+.donev{max-width:560px;margin:0 auto;text-align:center}.donev .dkai{width:96px;height:96px;margin:0 auto 10px;border-radius:50%;overflow:hidden;border:2px solid var(--good);background:#16302b}.donev .dkai svg{width:100%;height:100%}.donev .card{text-align:left}
 </style>
 </head>
 <body>
@@ -669,7 +672,15 @@ function vPatterns(){
  </div>`;
 }
 
-const VIEWS={today:vToday2,reflect:vReflect2,progress:vProgress2,toolkit:vToolkit2,trading:vTrading2,job:vJob};
+function earnHtml(){const n=cleanStreak();return earned()?`<p class="small"><b>${n} clean trading days.</b> Earned: a loss now locks you for 2 hours, not the whole day. Break a rule and it's back to the full day.</p>`:`<p class="small"><b>Day ${n} of ${EARN}</b> clean trading days (every trade within your rules). Reach ${EARN} and the lock after a loss drops to 2 hours. Breaking a rule starts the count again.</p><div class="bar"><div class="tr"><i style="width:${Math.round(100*n/EARN)}%"></i></div></div>`}
+const whenTxt=t=>{const d=new Date(t),n=new Date(),tm=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});const dd=Math.round((new Date(d).setHours(0,0,0,0)-new Date(n).setHours(0,0,0,0))/864e5);return (dd===0?'today':dd===1?'tomorrow':d.toLocaleDateString([], {weekday:'long'}))+' at '+tm};
+function vDone(){const on=lossOn(),u=lossUntil();
+ if(!on)return `<div class="donev"><div class="dkai">${typeof KAI!=='undefined'?KAI:''}</div><h2>You're clear.</h2><p class="coach">New day, same rules. Do your pre-market check-in before you open a chart.</p><div class="row" style="margin-top:12px"><a class="btnlink" href="#trading">Open Trading</a></div></div>`;
+ return `<div class="donev"><div class="dkai">${typeof KAI!=='undefined'?KAI:''}</div><span class="eyebrow">Locked after a loss</span><h2>Done for today.</h2><p class="coach">Protecting the account is the job. The market will be there tomorrow, and so will you.</p>
+ <div class="clock sm2" id="lossClock" data-end="${u}">${esc(whenTxt(u))}</div><p class="small mut">TradingView opens again ${esc(whenTxt(u))}. This lock has no emergency unlock. That's the point.</p>${earnHtml()}
+ <div class="card tight" style="margin-top:14px"><h3>Right now</h3><ul class="dlist"><li>Close the charts and put the device down.</li><li>Get out of the room. Walk for ten minutes.</li><li>Log the trade honestly, then leave it.</li><li>One loss is a normal day. Revenge is what turns it into a bad one.</li></ul></div>
+ <div class="row" style="margin-top:12px"><a class="btnlink" href="#today">Back to Today</a><a class="btnlink ghost" href="#reflect">Write it down</a></div></div>`}
+const VIEWS={today:vToday2,reflect:vReflect2,progress:vProgress2,toolkit:vToolkit2,trading:vTrading2,job:vJob,done:vDone};
 const ALIAS={plan:'toolkit',plans:'toolkit',patterns:'progress',log:'progress',routine:'today',training:'toolkit'};
 const cur=()=>route()[0];
 function render(){header();const v=cur();$('#view').innerHTML=VIEWS[v]();document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));pending=false}
@@ -735,7 +746,8 @@ V.addEventListener('submit',e=>{
  if(f.id==='tradeForm'){
   const fol=readChips(f,'followed');if(!fol){toast('Did you follow your rules? Pick yes or no.');return}
   save('trades',{id:nid(),ts:Date.now(),date:today(),market:$('#tMkt').value.trim().slice(0,60),followed:fol,broken:readChips(f,'broken'),urge:readChips(f,'turge'),emotion:readChips(f,'temo'),excuse:readChips(f,'texc'),result:readChips(f,'res'),r:$('#tR').value,note:$('#tNote').value.trim()});
-  render();toast(readChips(f,'res')==='loss'?'Logged. After a loss is when revenge shows up. Consider pressing Trade urge.':fol==='yes'?'Logged. Rules followed is a win, whatever the P&L.':'Logged. Honest logging is how this gets better.');
+  if(readChips(f,'res')==='loss'){lossLock();toast('Logged. TradingView is locked until tomorrow\'s session.');return}
+  render();toast(fol==='yes'?'Logged. Rules followed is a win, whatever the P&L.':'Logged. Honest logging is how this gets better.');
  }
  if(f.id==='reflForm'){const k=$('#rDate').value||today();const o={id:k};RQ.forEach((_,i)=>o['q'+i]=$('#rq'+i).value.trim());o.well=$('#rqw').value.trim();save('refl',o);reflSaved[k]=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});if(k===today()){const r=dayRec(k);r.done={...(r.done||{}),reflect:true};r.steps={...(r.steps||{}),'refl:0':true};save('days',r)}render();toast('Reflection saved')}
  if(f.id==='planForm'){const a=$('#pIf').value.trim(),b=$('#pThen').value.trim();if(!a||!b){toast('Fill in both parts');return}save('plans',{id:nid(),ts:Date.now(),cat:readChips(f,'pcat')||'life',if:a.replace(/^if\s+/i,''),then:b.replace(/^then\s+/i,'')});render();toast('Plan added')}
@@ -1108,17 +1120,18 @@ function coachMine(){const t=today(),L=[],q=x=>'“'+String(x).trim().replace(/[
  try{const sI=streakInfo(),c=sI&&(sI.cur||sI[0]);if(c>=2)L.push(['me',c+' days in a row. Do you really want to throw that away for ten minutes of feeling good?'])}catch(e){}
  return L}
 function coachLines(){const d=new Date(),hm=d.getHours()*60+d.getMinutes(),k=today(),y=S.refl[addD(k,-1)],L=[];
- if(hm>=840&&hm<870)L.push(['now','Pre-market first. Rules before charts. No check-in, no trading today.']);
+ if(lossOn())L.push(['now','Done for today. Protecting the account is the job. Tomorrow you come back sharp.']);else if(hm>=840&&hm<870)L.push(['now','Pre-market first. Rules before charts. No check-in, no trading today.']);
  else if(hm>=870&&hm<960)L.push(['now','Session is live. Your only job is to follow the plan. A trade you skip costs nothing. A revenge trade cost you an account.']);
  else if(hm>=960&&hm<1020)L.push(['now','Session done. Close the charts and log it. Following your rules is the win, not the P&L.']);
  else if(hm>=1260)L.push(['now','Five minutes on Reflect before bed. Honest, not perfect.']);
- L.push(...coachMine());
+ L.push(...coachMine());{const n=cleanStreak();if(n>0&&n<EARN)L.push(['me','Day '+n+' of '+EARN+' clean trading days. '+(EARN-n)+' more and a loss only costs you 2 hours, not the day. Are you really going to throw that away?']);else if(n>=EARN)L.push(['me',n+' clean trading days. You earned the shorter lock. Keep earning it.'])}
  ['Do you really want to look back in five years and say you almost made it?','What are you willing to give up today so tomorrow looks different?','Who are you when nobody is watching the chart? That\'s the real you. Make him a killer.','Are you building a life, or just reacting to one?','Everybody wants the results. How many want the boring, daily, rule-following work? Be one of them.','Do you want comfort now or freedom later? You can\'t have both.','How many people do you know who gave up right before it worked? Don\'t join them.','Is this urge worth more than the life you\'re building? No? Then you know what to do.','What would the best version of you do in the next ten minutes? Go do exactly that.','You think the people you look up to felt like it every day? They didn\'t. They showed up anyway.','Why not you? Seriously. Give me one reason it can\'t be you.','Are you going to let one feeling cost you a year of work?','It\'s a marathon, not a sprint. Nobody gets rich on one trade. You get rich on a thousand disciplined ones.','Look at the people on the morning train, staring at their phones, hating Mondays. Is that the plan? Didn\'t think so.','If they can do it, there\'s no reason you can\'t. Same 24 hours. What are you doing with yours?','Boring is where the money is. Can you handle boring? Then you can handle rich.','Every urge you sit through is a deposit. How rich do you want to be?','Your future self is watching right now. What do you want him to see?','Discipline isn\'t a mood. It\'s a decision you already made. So why are we debating?','One rule broken is how it starts. Are you a rule-breaker or a professional?','Stay calm, follow the plan, go home. Repeat for years. Can you do that? Then you win.'].forEach(x=>L.push(['',x]));return L}
 let coachI=0,coachT=null;
 function coachDraw(open,line){let c=$('#coach');if(!coachOn()){c&&c.remove();return}
  if(!c){c=document.createElement('div');c.id='coach';c.className='kcoach';document.body.appendChild(c)}
  c.classList.toggle('talk',!!open);c.innerHTML=`<button class="face${S.set.coachImg?'':' full'}" id="coachFace" aria-label="${esc(coachNm())}: tap for a word" aria-expanded="${!!open}">${S.set.coachImg?coachFace():KAIFULL}</button>${open?`<div class="cbub" role="status"><b>${esc(coachNm())}</b>${esc(line)}<div class="crow"><button data-cnext>Another</button><button data-choff>Hide coach</button></div></div>`:''}`}
 function coachSay(line,ms){clearTimeout(coachT);coachDraw(true,line||coachLines()[0][1]);if(ms)coachT=setTimeout(()=>coachDraw(false),ms)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lossbtn]');if(!b)return;if(b.dataset.armed){lossLock();return}b.dataset.armed='1';b.textContent='Yes, lock TradingView until '+whenTxt(lockEnd());b.classList.add('armed');setTimeout(()=>{if(b.isConnected&&b.dataset.armed){delete b.dataset.armed;b.textContent='I took a loss';b.classList.remove('armed')}},6000)});
 document.addEventListener('click',e=>{const t=e.target.closest('#coachFace,[data-cnext],[data-choff],[data-coachon]');if(!t)return;
  if(t.hasAttribute('data-coachon')){try{localStorage.removeItem(CK)}catch(e){}coachSay('Back in your corner.',5000);keepY(render);return}
  if(t.hasAttribute('data-choff')){try{localStorage.setItem(CK,'off')}catch(e){}coachDraw(false);toast('Coach hidden. Turn him back on in Setup.');keepY(render);return}
@@ -1217,6 +1230,7 @@ function vTrading2(){
  const all=tradeList(),fol=all.filter(t=>t.followed==='yes').length,posts=Object.values(S.days).filter(d=>d.post&&d.post.v===2),pf=posts.filter(d=>d.post.fol==='yes').length;
  return `<p class="intro">Trading discipline is judged by rules followed, never by profit.</p>
  <div class="stat" style="margin-bottom:18px"><div><b>${all.length?pct(fol,all.length)+'%':'–'}</b><span>trades within my rules (${all.length})</span></div><div><b>${posts.length?pct(pf,posts.length)+'%':'–'}</b><span>sessions on strategy (${posts.length})</span></div><div><b>${ts.length}${mt?'/'+mt:''}</b><span>trades today</span></div></div>
+ ${lossOn()?`<a class="lossban" href="#done"><b>Locked after a loss</b><span>TradingView opens again ${esc(whenTxt(lossUntil()))}. Protecting the account is the job.</span></a>`:`<div class="lossbox"><button class="lossbtn" data-lossbtn>I took a loss</button><p class="small mut">One tap locks TradingView on both devices ${earned()?'for 2 hours (you earned the shorter lock)':'until tomorrow\'s session'}. No emergency unlock. Logging a losing trade below does the same.</p>${earnHtml()}</div>`}
  <div class="grid">${preHtml2()}
  <div class="card"><span class="eyebrow">During</span><h3>Rules in play</h3><ul class="dlist">${DURING.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
  <details><summary>Remember this</summary><img src="img/blown.jpg" alt="Your breached account email" class="blownimg"></details><button class="turge2" id="tradeUrgeBtn" style="width:100%;margin-top:10px">Trade urge: revenge, FOMO, moving a stop</button>
@@ -1505,10 +1519,18 @@ if(syncCfg&&canSync())setTimeout(syncNow,800);
 function joinActive(){const a=S.active;if(!a||a.closed||P)return;if(dismissed().includes(a.start))return;const el=Date.now()-a.start;if(el<0||el>=a.dur)return;let sp=null;try{sp=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
  if(sp&&sp.start===a.start&&sp.step<7){if(!sp.done)openOv(sp.mode,sp.step,{...sp,dur:a.dur});return}
  if(sp&&sp.start===a.start)return;openOv(a.mode,el>60000?4:0,{mode:a.mode,step:el>60000?4:0,start:a.start,ratings:[],dur:a.dur,redirect:'',ts:a.start,free:false,done:false})}
-async function writeLock(o){if(!syncCfg||!canSync())return;pendLock=o;for(let k=0;k<6&&pendLock===o;k++){try{const id=await gistId();await ghW('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{lock:{content:JSON.stringify(o)}}})});if(pendLock===o)pendLock=null;return}catch(e){await new Promise(r=>setTimeout(r,1200*(k+1)))}}}
+const lossUntil=()=>+(S.set.lossUntil||0),lossOn=()=>lossUntil()>Date.now();
+const EARN=30;
+function cleanStreak(){const by={};tradeList().forEach(t=>{(by[t.date]=by[t.date]||[]).push(t)});Object.keys(S.days).forEach(d=>{if(S.days[d].post)by[d]=by[d]||[]});
+ const ds=Object.keys(by).sort().reverse();let n=0;for(const d of ds){const ts=by[d],p=S.days[d]&&S.days[d].post;if(ts.some(t=>t.followed==='no')||(p&&p.fol==='no'))break;if(ts.length||p)n++}return n}
+const earned=()=>cleanStreak()>=EARN;
+function lockEnd(){return earned()?Date.now()+2*36e5:nextSession()}
+function nextSession(){const d=new Date();d.setDate(d.getDate()+1);d.setHours(14,0,0,0);return d.getTime()}
+function lossLock(){const u=Math.max(lockEnd(),lossUntil());S.set.lossUntil=u;S.set.lossAt=Date.now();saveSet();writeLock({state:'LOCKED-ON',until:new Date(u).toISOString(),start:Date.now(),mode:'trade',kind:'loss',reason:''});if(P&&!locked())closeOv();location.hash='done'}
+async function writeLock(o){if(lossOn()&&o.kind!=='loss')o={...o,state:'LOCKED-ON',until:new Date(Math.max(lossUntil(),Date.parse(o.until)||0)).toISOString(),kind:'loss',reason:''};if(!syncCfg||!canSync())return;pendLock=o;for(let k=0;k<6&&pendLock===o;k++){try{const id=await gistId();await ghW('/gists/'+id,{method:'PATCH',body:JSON.stringify({files:{lock:{content:JSON.stringify(o)}}})});if(pendLock===o)pendLock=null;return}catch(e){await new Promise(r=>setTimeout(r,1200*(k+1)))}}}
 function lockPush(until,reason){if(!P||!P.start)return;const on=until>Date.now();writeLock({state:on?'LOCKED-ON':'LOCKED-OFF',until:new Date(until).toISOString(),start:P.start,mode:P.mode,reason:reason||''});if(S.active&&S.active.start===P.start){S.active={...S.active,cleared:!on};lsSave()}}
 function clearExpiredLock(){const a=S.active;if(!a||a.cleared||!syncCfg)return;if(Date.now()-a.start<a.dur&&!a.closed)return;S.active={...a,cleared:true};lsSave();(async()=>{try{if(pendLock)return;const g=await gh('/gists/'+(await gistId()));const L=JSON.parse(g.files.lock.content);if(L.state!=='LOCKED-ON'||+L.start!==a.start)return;writeLock({...L,state:'LOCKED-OFF',until:new Date(a.start+a.dur).toISOString(),reason:L.reason||'expired'})}catch(e){}})()}
-function applyLock(L,quiet){const until=Date.parse(L.until),st=+L.start;if(L.state==='LOCKED-OFF'&&L.reason==='emergency'&&P&&P.start===st&&!P.done&&!P.free){P.free=true;P.remoteEnd=true;keepP();closeOv();toast('Unlocked with emergency on your other device');return true}
+function applyLock(L,quiet){const until=Date.parse(L.until),st=+L.start;if(L.kind==='loss'&&L.state==='LOCKED-ON'&&until>Date.now()){if(until>lossUntil()){S.set.lossUntil=until;lsSave()}if(!quiet&&!P)location.hash='done';return true}if(L.state==='LOCKED-OFF'&&L.reason==='emergency'&&P&&P.start===st&&!P.done&&!P.free){P.free=true;P.remoteEnd=true;keepP();closeOv();toast('Unlocked with emergency on your other device');return true}
  if(L.state==='LOCKED-ON'&&until>Date.now()&&st){if(P&&P.start===st)return true;if(dismissed().includes(st))return true;if(S.active&&S.active.start===st&&(S.active.closed||S.active.cleared))return true;let sp=null;try{sp=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}if(sp&&sp.start===st&&sp.step<7){P=null;openOv(sp.mode,sp.step,{...sp,dur:until-st});return true}if(sp&&sp.start===st)return true;P=null;const el=Date.now()-st,step=el>60000?4:0,mode=L.mode==='trade'?'trade':'life';openOv(mode,step,{mode,step,start:st,ratings:[],dur:until-st,redirect:'',ts:st,free:false,done:false});return true}return false}
 let pollBusy=false;setInterval(async()=>{if(pollBusy||!syncCfg||!syncCfg.gist||!canSync()||document.visibilityState!=='visible')return;pollBusy=true;try{const g=await gh('/gists/'+syncCfg.gist);const L=JSON.parse(g.files.lock.content);applyLock(L,true)}catch(e){}finally{pollBusy=false}},4000);
 async function gateOpen(gid){try{const g=await fetch('https://api.github.com/gists/'+gid+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());const L=JSON.parse(g.files.lock.content);if(applyLock(L))return;
@@ -1527,7 +1549,7 @@ function syncCard(){
 }
 
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const BUILD='202612161300';
+const BUILD='202612161715';
 async function checkUpdate(){if(window.claude||location.protocol!=='https:')return;try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v.build&&v.build!==BUILD){if($('#view').contains(document.activeElement)||(P&&OV.contains(document.activeElement)&&document.activeElement.matches('input,textarea'))){setTimeout(checkUpdate,20000);return}keepP();location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 setTimeout(checkUpdate,1500);setInterval(checkUpdate,15*60000);
