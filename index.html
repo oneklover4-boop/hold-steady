@@ -1042,16 +1042,25 @@ function stageAnswers(v){if(![7,14,21,30].includes(v))return '';const st=v===30?
 function weekWords(days){const rs=days.map(d=>S.refl[d]).filter(Boolean).reverse(),lack=rs.filter(r=>r.lack).slice(0,2),diff=rs.find(r=>r.diff);if(!lack.length&&!diff)return '';return `<div class="mem"><span class="eyebrow">In your words this week</span>${lack.map(r=>`<p class="small">“${esc(r.lack)}” <span class="mut">(${esc(pd(r.id).toLocaleDateString([], {weekday:'short'}))})</span></p>`).join('')}${diff?`<p class="small"><b>Your own fix:</b> “${esc(diff.diff)}”</p>`:''}</div>`}
 function lastImprove(){const ks=Object.keys(S.days).filter(d=>d<today()&&S.days[d].post&&S.days[d].post.improve).sort();const d=ks[ks.length-1];return d?`<div class="mem"><span class="eyebrow">Last session you said</span><p class="small">“${esc(S.days[d].post.improve)}”</p></div>`:''}
 V.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
- if(t.hasAttribute('data-flback')){FL.step=Math.max(0,FL.step-1);keepY(render)}
- else if(t.hasAttribute('data-flskip')){FL.step++;keepY(render)}
+ if(t.hasAttribute('data-flback')){flCapture();FL.step=Math.max(0,FL.step-1);flKeep();keepY(render)}
+ else if(t.hasAttribute('data-flskip')){flCapture();FL.step++;flKeep();keepY(render)}
  else if(t.dataset.sugsave||t.dataset.sugedit){const s=suggestPlan();if(!s)return;if(t.dataset.sugsave){save('plans',{id:nid(),ts:Date.now(),cat:'life',trig:s.trig,if:s.if,then:s.then});keepY(render);toast('Saved. It will show up next time '+s.trig.toLowerCase()+' comes up.')}else{location.hash='toolkit-plans';setTimeout(()=>{const a=$('#pIf'),b=$('#pThen');if(a){a.value=s.if;b.value=s.then;a.scrollIntoView({block:'center'});a.focus()}},150)}}
  else if(t.dataset.sugno){try{localStorage.setItem('holdsteady.nosug',JSON.stringify([...noSug(),t.dataset.sugno]))}catch(e){}keepY(render)}
 });
 V.addEventListener('submit',e=>{const f=e.target;if(f.id!=='flowStep')return;FL=FL||{step:0};const s=FL.step;
  if(s===0){const u=readChips(f,'fu');if(!u){toast('Pick what\'s pulling at you');return}FL.urge=u;FL.trig=readChips(f,'ft');FL.want=$('#fw').value.trim().slice(0,100)}
  if(s===1)FL.feel=readChips(f,'ff');if(s===2)FL.cons=$('#fc').value.trim().slice(0,300);
- if(s===3){FL.act=$('#fa').value.trim().slice(0,100);const r=dayRec(today());r.ten={start:Date.now(),urge:FL.urge,trigger:FL.trig||'',want:FL.want||FL.urge,feel:FL.feel||[],cons:FL.cons||'',act:FL.act};save('days',r);FL=null;tenDone=false;keepY(render);return}
- FL.step++;keepY(render)});
+ if(s===3){FL.act=$('#fa').value.trim().slice(0,100);const r=dayRec(today());r.ten={start:Date.now(),urge:FL.urge,trigger:FL.trig||'',want:FL.want||FL.urge,feel:FL.feel||[],cons:FL.cons||'',act:FL.act};save('days',r);FL=null;flKeep();tenDone=false;keepY(render);return}
+ FL.step++;flKeep();keepY(render)});
+/* keep the urge flow's progress through a refresh */
+const FLK='holdsteady.flow';
+function flCapture(){const f=$('#flowStep');if(!f)return;FL=FL||{step:0};const s=FL.step,v=id=>{const x=$('#'+id);return x?x.value:''};
+ if(s===0){FL.urge=readChips(f,'fu');FL.trig=readChips(f,'ft');FL.want=v('fw').slice(0,100)}
+ else if(s===1)FL.feel=readChips(f,'ff');else if(s===2)FL.cons=v('fc').slice(0,300);else FL.act=v('fa').slice(0,100)}
+function flKeep(){try{FL?localStorage.setItem(FLK,JSON.stringify({...FL,day:today(),_t:Date.now()})):localStorage.removeItem(FLK)}catch(e){}}
+try{const x=JSON.parse(localStorage.getItem(FLK)||'null');if(x&&!FL&&x.day===today()&&Date.now()-x._t<6*36e5)FL=x;else localStorage.removeItem(FLK)}catch(e){}
+V.addEventListener('input',e=>{if(e.target.closest('#flowStep')){flCapture();flKeep()}});
+V.addEventListener('click',e=>{if(e.target.closest('#flowStep .chip'))setTimeout(()=>{flCapture();flKeep()},0)});
 
 function vJob(){const h=new Date().getHours(),J=typeof JOB!=='undefined'?JOB:{},ks=Object.keys(J).map(Number).filter(x=>x<=h),m=J[ks.length?ks[ks.length-1]:8]||['Trading is your job','Follow your rules and you get paid.'];
  return `<div class="jobv"><span class="eyebrow">Trading is your job</span><h2>${esc(m[0])}</h2><p class="coach">${esc(m[1])}</p><img src="img/blown.jpg" alt="Your breached account email from 20 November" class="blownimg"><p class="small mut">One revenge-trading session did this. Following your rules is the pay cheque.</p><div class="row" style="margin-top:12px"><a class="btnlink" href="#trading">Open Trading</a><a class="btnlink ghost" href="#today">Today</a></div></div>`}
@@ -1319,7 +1328,7 @@ function drawOv(){
  clearInterval(tick);clearInterval(dwell);keepP();lockBar();
  $('#ovSteps').innerHTML=Array.from({length:NSTEPS},(_,i)=>`<i class="${i<=P.step?'on':''}"></i>`).join('');
  const T=P.mode==='trade',s=P.step;const plans=Object.values(S.plans).filter(p=>(p.cat||'life')===(T?'trade':'life')).slice(0,3);
- let h='';
+ let h='';const LG=P.log||{};
  const go=t=>`<button class="go" data-n data-dwell="${t}" disabled>Wait…</button>`;
  if(s===0)h=`<h2>Stop.</h2><p>${T?'Hands off the screen. Don\'t place, move or close anything.':'Put it down. Freeze your hands right now.'}</p><p>Don't think yet. Just stop. This screen stays for the next 10 minutes, whatever your mind says.</p>${go("I've stopped")}`;
  else if(s===1)h=`<h2>Stand up.</h2><p>Get your body out of the position you were in. This breaks the chain.</p>${go("I'm standing")}`;
@@ -1331,12 +1340,12 @@ function drawOv(){
   <div class="surf" id="surf" aria-label="Your ratings"></div><div id="delayBtns"></div>`}
  else if(s===5)h=`<h2>Redirect.</h2><p>Pick something to do now, then go and do it.</p>${chipHtml('red',T?['Close the charts','Go for a walk','Write the setup I wanted to take in my journal','Re-read my trading rules',...S.set.redirects]:S.set.redirects,P.redirect,false)}<button class="go" data-n>Doing it</button>`;
  else if(s===6)h=`<h2 style="font-size:clamp(32px,7vw,48px)">Quick log</h2><p>Takes 20 seconds. This is what builds your patterns.</p><form id="ovForm">
-  <label>What happened?</label>${chipHtml('out',OUT,'',false)}
-  <label>Trigger</label>${chipHtml('trig',T?TURGES:TRIG,'',false)}
-  <label>How I felt</label>${chipHtml('feel',FEEL,[],true)}
-  <label>Excuse my mind used</label>${chipHtml('exc',EXC,'',false)}
-  <label>How long did I negotiate?</label>${chipHtml('neg',NEG,'',false)}
-  <label for="ovNote">Note (optional)</label><textarea id="ovNote" placeholder="Where I was, what I'll do differently"></textarea>
+  <label>What happened?</label>${chipHtml('out',OUT,LG.out||'',false)}
+  <label>Trigger</label>${chipHtml('trig',T?TURGES:TRIG,LG.trig||'',false)}
+  <label>How I felt</label>${chipHtml('feel',FEEL,LG.feel||[],true)}
+  <label>Excuse my mind used</label>${chipHtml('exc',EXC,LG.exc||'',false)}
+  <label>How long did I negotiate?</label>${chipHtml('neg',NEG,LG.neg||'',false)}
+  <label for="ovNote">Note (optional)</label><textarea id="ovNote" placeholder="Where I was, what I'll do differently">${esc(LG.note||'')}</textarea>
   <button class="go">Save and carry on</button><button type="button" class="alt" id="ovSkip">Skip logging</button></form>`;
  else h=`<h2>Carry on.</h2><p>Back to your day. No need to keep analysing it. If the urge comes back, run this again. ${P.outcome==='gave'?'You acted on it this time, and you logged it. That honesty is the work. One slip doesn\'t erase your progress.':'You chose your behaviour despite the urge. That\'s the skill.'}</p><p class="say">${esc(PRINC[Math.floor(Math.random()*8)])}</p><button class="go" id="ovEnd">Done</button>`;
  if(locked()&&s<5)h+=`<details class="emerg"><summary>Real emergency?</summary><p class="small">Only for a genuine emergency, not the urge. Type <b>emergency</b> to unlock.</p><input id="emIn" autocomplete="off" aria-label="Type emergency to unlock"></details>`;
@@ -1356,10 +1365,12 @@ function startTick(){
   if(rem<=0){clearInterval(tick);$('#clk').textContent='0:00';$('#rp').textContent='You made it through. How strong is it now?';if(!P.done){P.done=true;keepP();lockPush(Date.now()-1)}lockBar();delayBtns();const em=OV.querySelector('.emerg');em&&em.remove()}};
  up();tick=setInterval(up,500);
 }
-OV.addEventListener('input',e=>{if(e.target.id==='emIn'&&e.target.value.trim().toLowerCase()==='emergency'){P.free=true;keepP();closeOv()}});
+function ovDraft(){if(!P)return;if(P.step===5)P.redirect=readChips(OV,'red');else if(P.step===6){const f=$('#ovForm');if(!f)return;P.log={out:readChips(f,'out'),trig:readChips(f,'trig'),feel:readChips(f,'feel'),exc:readChips(f,'exc'),neg:readChips(f,'neg'),note:($('#ovNote')||{}).value||''}}else return;keepP()}
+OV.addEventListener('input',e=>{if(e.target.id==='ovNote')ovDraft();if(e.target.id==='emIn'&&e.target.value.trim().toLowerCase()==='emergency'){P.free=true;keepP();closeOv()}});
 OV.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||!P)return;
  if(b.hasAttribute('data-n')){if(b.disabled)return;if(P.step===5)P.redirect=readChips(OV,'red');P.step++;drawOv()}
+ else if(b.classList.contains('chip'))setTimeout(ovDraft,0)
  else if(b.dataset.rate){const el=(Date.now()-P.start)/60000;P.ratings.push({m:Math.round(el*10)/10,v:+b.dataset.rate});keepP();OV.querySelectorAll('[data-rate]').forEach(x=>x.classList.toggle('on',x===b));$('#surf').innerHTML=P.ratings.map(r=>`<i style="height:${Math.max(3,r.v*10)}%"></i>`).join('');if(!P.done)$('#rp').textContent='Noted. Keep breathing.'}
  else if(b.id==='again'){P.dur+=600000;lockPush(P.start+P.dur);if(S.active&&S.active.start===P.start){S.active={...S.active,dur:P.dur,_u:Date.now()};lsSave();syncSoon()}P.done=false;keepP();lockBar();startTick()}
  else if(b.id==='ovSkip'){P.step=7;drawOv()}
@@ -1445,7 +1456,7 @@ function syncCard(){
 }
 
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const BUILD='202612152130';
+const BUILD='202612161000';
 async function checkUpdate(){if(window.claude||location.protocol!=='https:')return;try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v.build&&v.build!==BUILD){if($('#view').contains(document.activeElement)||(P&&OV.contains(document.activeElement)&&document.activeElement.matches('input,textarea'))){setTimeout(checkUpdate,20000);return}keepP();location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 setTimeout(checkUpdate,1500);setInterval(checkUpdate,15*60000);
