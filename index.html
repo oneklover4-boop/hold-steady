@@ -311,7 +311,7 @@ footer{padding:10px 0 calc(30px + env(safe-area-inset-bottom))}footer .sync{colo
 .jobv{max-width:560px;margin:0 auto}.jobv h2{font-size:clamp(26px,5vw,34px);margin:6px 0 8px}.blownimg{display:block;width:100%;max-width:520px;border-radius:14px;border:1px solid var(--line);margin:14px 0 8px}
 .coach{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:8;display:flex;align-items:flex-end;gap:8px;flex-direction:row-reverse;pointer-events:none}
 .coach>*{pointer-events:auto}.coach .face{width:54px;height:54px;border-radius:50%;padding:0;border:2px solid var(--good);background:#16302b;box-shadow:0 6px 18px rgba(0,0,0,.35);min-height:0}
-.coach .face.full{width:74px;height:156px;border-radius:0;border:0;background:none;box-shadow:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
+.coach .face.full{width:84px;height:166px;padding:5px;border-radius:42px;border:1px solid rgba(127,160,150,.25);background:radial-gradient(ellipse at 50% 35%,#1f2a27,#0a0d0c 75%);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 10px 26px rgba(0,0,0,.55);filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
 .kfull .ksway{transform-origin:60px 250px;animation:ksway 6s ease-in-out infinite}.kfull .kbreathe{transform-origin:60px 165px;animation:kbr 4s ease-in-out infinite}
 .kfull .khead{transform-origin:60px 70px;animation:khd 7s ease-in-out infinite}.keyes{transform-origin:60px 40px;animation:kbl 5s infinite}
 @keyframes ksway{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1deg)}}@keyframes kbr{0%,100%{transform:scale(1,1)}50%{transform:scale(1.02,1.03)}}
@@ -1511,7 +1511,7 @@ function syncCard(){
 }
 
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const BUILD='202612161115';
+const BUILD='202612161130';
 async function checkUpdate(){if(window.claude||location.protocol!=='https:')return;try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v.build&&v.build!==BUILD){if($('#view').contains(document.activeElement)||(P&&OV.contains(document.activeElement)&&document.activeElement.matches('input,textarea'))){setTimeout(checkUpdate,20000);return}keepP();location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 setTimeout(checkUpdate,1500);setInterval(checkUpdate,15*60000);
