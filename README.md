@@ -1,11 +1,11 @@
-# Hold steady
+# hold-steady-v2
 
-A personal self-control and trading discipline tracker: a 30-day plan, daily checklist, an "Urge now" protocol (stop, stand, leave, 10-minute delay with urge ratings, redirect, log), a pre-trade rules check with daily limits, a trade journal, evening reflection, if-then plans and pattern charts.
+An independent edition of Hold Steady, designed to practise daily routines, patience and mindful responses to urges.
 
-It's one static `index.html` served by GitHub Pages. All data stays in your browser's local storage and is never sent anywhere. Use **My plan → Back up or restore your data** to download a backup or move to another device.
+## Website
 
-## Install and reminders
+https://oneklover4-boop.github.io/hold-steady/
 
-On iPhone or iPad: open the site in Safari, tap Share → Add to Home Screen, then open it from the icon. Turn on reminders under **Toolkit → Phone setup**.
+This is a static website. The main page is `index.html`. To publish on GitHub Pages, select **Deploy from a branch**, `main`, and `/(root)` in the repository's Pages settings.
 
-Reminders are sent by `.github/workflows/reminders.yml` every 15 minutes, using `scripts/remind.js`. It needs a repository secret `VAPID_PRIVATE`, and device codes listed in `subscribers.json`.
+Progress and journal entries are stored locally in your browser, separately from the original edition. Back up your data from Settings if you want to transfer it to another device.

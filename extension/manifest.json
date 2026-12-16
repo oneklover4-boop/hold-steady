@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Hold Steady V2 Pause",
+  "version": "1.0.0",
+  "description": "Redirects new TradingView navigations to Hold Steady V2 during an intentional ten-minute pause.",
+  "permissions": ["storage", "alarms", "declarativeNetRequestWithHostAccess"],
+  "host_permissions": ["*://tradingview.com/*", "*://*.tradingview.com/*"],
+  "background": {"service_worker": "background.js"},
+  "content_scripts": [
+    {"matches": ["https://oneklover4-boop.github.io/hold-steady/*"], "js": ["bridge.js"], "run_at": "document_start"}
+  ]
+}
