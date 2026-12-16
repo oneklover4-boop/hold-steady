@@ -379,6 +379,18 @@ a,.lnk{color:var(--gold2)}
  main{padding-top:34px}footer{padding-left:0}
  .kcoach{right:22px}
 }
+.trainc{margin-top:18px}.tcount{font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;color:var(--mut)}.tcount b{color:var(--gold2);font-size:36px}
+.lesson{margin-top:14px;padding:16px 18px;border-radius:14px;background:linear-gradient(90deg,rgba(201,169,110,.10),rgba(201,169,110,.02));border:1px solid rgba(201,169,110,.25)}.lesson h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:24px;font-weight:600;margin:4px 0 6px}
+.trows{margin-top:8px}.trow{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}.trow:first-child{border-top:0}.trow .tick{width:40px;height:40px}.trow>div{flex:1}.trow b{display:block;font-size:16px;margin:2px 0}.trow.on b{color:var(--mut);text-decoration:line-through}
+.tw{border:0;padding:0;margin:4px 0 0}.tw summary{font-size:13px;color:var(--gold);min-height:28px;font-weight:600}
+.libgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.libcard{display:flex;gap:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--ink);min-height:120px;transition:border-color .15s,transform .15s}.libcard:hover{border-color:rgba(201,169,110,.5);transform:translateY(-1px)}
+.libart{flex:none;width:120px;background:#0b0f17}.libart svg{width:100%;height:100%;display:block}.libart.sm{width:110px;height:74px;border-radius:12px;overflow:hidden}
+.libtx{padding:14px 16px}.libtx h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;font-weight:600;margin-bottom:4px}.libtx span{color:var(--gold2)}
+.libhead{display:flex;gap:16px;align-items:center;margin:8px 0 16px}
+.techs{display:grid;gap:12px}.tech{padding:16px 18px}.tech summary{display:flex;flex-direction:column;gap:4px;list-style:none}.tech summary::-webkit-details-marker{display:none}.tech summary b{font-size:18px}.tech h4{margin:14px 0 4px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.evb{display:inline-block;align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.04em;border-radius:99px;padding:2px 9px;border:1px solid}.evb.E{color:#8fd3ab;border-color:#2e5a43;background:#11241b}.evb.P{color:#e2c891;border-color:#5a4a2c;background:#221c10}.evb.S{color:#a9b3c4;border-color:#344055;background:#141b28}
+@media(max-width:600px){.urge{padding:10px 14px;font-size:15px}.bname{font-size:15px;letter-spacing:.16em}.brand .logo{width:28px}.brand #dayTitle{margin-left:38px}}
 </style>
 </head>
 <body>
@@ -400,6 +412,7 @@ a,.lnk{color:var(--gold2)}
 <div class="toast" id="toast"></div>
 
 <script src="scripts/job.js"></script>
+<script src="scripts/content.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -881,7 +894,7 @@ const progChOn=k=>Object.values(S.prog||{}).some(p=>p.ch&&p.chDate===k);
 function scoreParts(k){const r=dayRec(k),t=trainOn(k);
  const planned=(r.objDone?.5:0)+(t.some(x=>x.kind==='focus'&&x.done)?.5:0);
  const impulse=(t.some(x=>x.ok&&['ten','int','delay'].includes(x.kind))||urgesOn(k).some(u=>u.outcome==='resisted'))?1:0;
- const challenge=[progChOn(k),r.ch&&(r.ch.delay||r.ch.disc)].filter(Boolean).length/2;
+ const cc=r.ch||{},challenge=Math.min(1,([progChOn(k)].filter(Boolean).length+['delay','disc','imp','emo','pat','com'].filter(x=>cc[x]).length)/4);
  let c=0;for(let i=1;i<=7;i++)if(routineFrac(addD(k,-i))>=.5)c++;
  return {routine:routineFrac(k),planned,impulse,challenge,reflection:reflOk(k)?1:0,consistency:c/7}}
 const scoreOf=k=>{const p=scoreParts(k);return Math.round(Object.keys(W).reduce((a,x)=>a+W[x]*p[x],0))};
@@ -938,6 +951,16 @@ function coach(k,r,frac,due,nb){const h=new Date().getHours(),us=urgesOn(k);
  if(h>=20&&!reflOk(k))return 'Evening: five minutes on your reflection closes the day.';
  if(nb&&frac>=due)return 'On track. Keep it boring and keep going.';
  return 'Do the next thing on the list. Decide nothing else until it\'s done.'}
+const exOf=(k,c,o)=>{const L=(typeof EX!=='undefined'&&EX[c])||[];return L.length?L[(dIdx(k,o))%L.length]:null};
+function trainHtml(k,ch){const r=dayRec(k),c=r.ch||{},n=dayNum(),pn=progDay(),pg=PROG[pn-1],inP=n>=1&&n<=30;
+ const row=(id,lab,ex,on,extra)=>ex?`<div class="trow${on?' on':''}"><button class="tick${on?' on':''}" data-dch="${id}" aria-pressed="${!!on}" aria-label="${esc(lab)} done">${on?'✓':''}</button><div><span class="ptl">${esc(lab)}</span><b>${esc(ex.t)}</b><p class="small">${esc(ex.d)}</p><details class="tw"><summary>Why this works</summary><p class="small mut">${esc(ex.w)}</p>${ex.l?`<a class="small" href="#toolkit-lib-${esc(ex.l.split('-')[0])}">Learn the technique →</a>`:''}</details>${extra||''}</div></div>`:'';
+ const R=[row('imp','Impulse control',exOf(k,'imp',1),c.imp),row('emo','Emotional regulation',exOf(k,'emo',2),c.emo),row('pat','Patience',exOf(k,'pat',3),c.pat),
+  row('disc','Discomfort',{t:discOf(k),d:'Do it on purpose, today. Doing what you\'d normally avoid makes avoidance less automatic.',w:'Voluntary discomfort is gradual exposure: each rep makes the next one less aversive. It isn\'t about suffering, it\'s about choice.',l:'cons-nomotiv'},c.disc)];
+ if(inP)R.push(row('prog','Apply today\'s lesson',{t:pg[3],d:'Day '+n+' of the programme: '+pg[0]+'.',w:pg[4]},ch.on));
+ const done=['imp','emo','pat','disc'].filter(x=>c[x]).length+(inP&&ch.on?1:0),tot=inP?5:4;
+ return `<section class="card trainc"><div class="rhead"><div><span class="eyebrow">Today's training · about 15 minutes</span><h2>Learn, practise, apply</h2></div><span class="tcount"><b>${done}</b>/${tot}</span></div>
+ ${inP?`<div class="lesson"><span class="ptl">Learn · Day ${n}</span><h3>${esc(pg[0])}</h3><p>${esc(pg[1])}</p><p class="small mut"><b>Example:</b> ${esc(pg[5])}</p><a class="small" href="#training">Full lesson and exercise →</a></div>`:''}
+ <div class="trows">${R.join('')}</div></section>`}
 function dashHtml(k){
  const r=dayRec(k),sc=scoreOf(k),n=dayNum(),pn=progDay(),pr=progRec(pn),pg=PROG[pn-1],B=sched(k),m=nowM();
  let st=0,sd=0;B.forEach(b=>b.steps.forEach((_,i)=>{st++;if(r.steps&&r.steps[b.id+':'+i])sd++}));
@@ -953,7 +976,8 @@ function dashHtml(k){
  <p class="coach">${esc(coach(k,r,frac,due,nb))}</p>
  <div class="qa"><button class="pri" data-focus="25" data-task="${esc(nb?nb.title:'')}">Focus 25</button><button data-focus="50" data-task="${esc(nb?nb.title:'')}">Deep work 50</button><button data-qint>Urge help</button>${nb?`<button class="ghost" data-gob="${esc(nb.id)}">Go to task</button>`:`<a class="btnlink ghost" href="#reflect">Reflect</a>`}</div></div>
  ${lastNight(k)}${sugHtml()}<div class="grid2"><div class="card tight"><span class="eyebrow">Main objective</span><div class="objrow"><button class="tick${r.objDone?' on':''}" data-objdone aria-pressed="${!!r.objDone}" aria-label="Objective done">${r.objDone?'✓':''}</button><input id="objIn" value="${esc(obj)}" placeholder="The one thing that makes today a win" autocomplete="off"></div>${r.obj==null&&yObj?'<p class="small mut">From last night\'s reflection</p>':''}</div>
- <div class="card tight${ch.on?' chdone':''}"><span class="eyebrow">Today's challenge</span><div class="objrow"><button class="tick${ch.on?' on':''}" data-dch="${ch.id}" aria-pressed="${ch.on}" aria-label="Challenge done">${ch.on?'✓':''}</button><div><b>${esc(ch.label)}</b><p class="small mut">${esc(ch.sub)}${ch.id==='prog'?' · <a href="#training">lesson</a>':''}</p></div></div></div></div>`;
+ <div class="card tight${r.ch&&r.ch.com?' chdone':''}"><span class="eyebrow">Daily commitment</span><div class="objrow"><button class="tick${r.ch&&r.ch.com?' on':''}" data-dch="com" aria-pressed="${!!(r.ch&&r.ch.com)}" aria-label="Commitment kept">${r.ch&&r.ch.com?'✓':''}</button><input id="comIn" value="${esc(r.com||'')}" placeholder="Today I will… (small enough to definitely keep)" autocomplete="off"></div><p class="small mut">Tick it tonight only if you kept it. Small promises, kept, build self-trust.</p></div></div>
+ ${trainHtml(k,ch)}`;
 }
 function timelineHtml(k,ro){const r=dayRec(k),nb=ro?null:nowBlock(),L=sched(k);let last='';
  return L.map(b=>{const head=b.part!==last?`<h3 class="parth">${esc((PARTS.find(p=>p[0]===b.part)||['',''])[1])}</h3>`:'';last=b.part;const now=nb&&nb.id===b.id,bd=blockDone(k,b);
@@ -1077,13 +1101,20 @@ function suggestPlan(){const ev=trigEvents(14),c={};ev.forEach(e=>c[e.trig]=(c[e
  return {trig:top[0],n:top[1],if:TRIG_IF[top[0]]||('I notice '+top[0].toLowerCase()),then:act.replace(/^i\s+/i,'').replace(/^./,ch=>ch.toLowerCase())}}
 function sugHtml(){const s=suggestPlan();if(!s)return '';return `<div class="card sug"><span class="eyebrow">From your entries</span><p style="margin-top:6px"><b>${esc(s.trig)}</b> has come up ${s.n} times in the last two weeks. Here's a plan built from what you wrote:</p><p class="say2">If ${esc(s.if)}, then I ${esc(s.then)}.</p><div class="row" style="margin-top:10px"><button class="pri sm" data-sugsave="${esc(s.trig)}">Make it my plan</button><button class="ghost sm" data-sugedit="${esc(s.trig)}">Edit first</button><button class="x" data-sugno="${esc(s.trig)}">Not now</button></div></div>`}
 const memHtml=(trig,before)=>{const p=planFor(trig),l=lastTime(trig,before);return (p?`<div class="mem"><span class="eyebrow">Your plan for this</span><p><b>If</b> ${esc(p.if)}, <b>then</b> ${esc(p.then)}.</p></div>`:'')+(l?`<div class="mem"><span class="eyebrow">Last time: ${esc(trig)}, ${esc(fmtT(l.ts))}</span><p>${l.want?'You wanted to '+esc(l.want.replace(/^to\s+/i,''))+'. ':''}${l.act?'You did '+esc(l.act)+' instead. ':''}${l.ok===true?'<b>You waited it out.</b>':l.ok===false?'You gave in that time.':''}</p></div>`:'')};
-const TK=[['focus','Focus'],['urges','Urges'],['prog','Programme']];
+const TK=[['lib','Library'],['focus','Focus'],['urges','Urges'],['prog','Programme']];
 let progView=null,tenDone=false,IS=null,BR=null,FL=null;
 function tkNav(s){return `<div class="seg" role="tablist">${TK.map(t=>`<a href="#toolkit-${t[0]}" role="tab" aria-selected="${t[0]===s}" class="${t[0]===s?'on':''}">${t[1]}</a>`).join('')}</div>`}
-function vToolkit2(){let s=route()[1];if(s==='ex')s='urges';const known=['focus','urges','prog','plans','setup'];if(!known.includes(s))s='focus';
+function vToolkit2(){let s=route()[1];if(s==='ex')s='urges';const known=['lib','focus','urges','prog','plans','setup'];if(!known.includes(s))s='lib';
  const more=`<p class="tkmore small"><a href="#toolkit-plans">Plans and principles</a> · <a href="#toolkit-setup">Settings, reminders and sync</a></p>`;
  if(s==='plans'||s==='setup')return `<p class="small"><a href="#toolkit">← Toolkit</a></p>`+(s==='plans'?tkPlans():tkSetup());
- return tkNav(s)+({focus:tkFocus,urges:tkUrges,prog:tkProg}[s])()+more}
+ return tkNav(s)+({lib:tkLib,focus:tkFocus,urges:tkUrges,prog:tkProg}[s])()+more}
+function tkLib(){const L=typeof LIB!=='undefined'?LIB:[],cat=location.hash.split('-')[2]||'',C=L.find(c=>c.id===cat);
+ if(!C)return `<p class="intro">Practical techniques from cognitive behavioural therapy, habit research and emotion-regulation work. Each one says what it trains, why it works, how to practise and how to progress. Labels show how strong the evidence is.</p>
+ <div class="libgrid">${L.map(c=>`<a class="libcard" href="#toolkit-lib-${c.id}"><div class="libart">${(typeof LIBART!=='undefined'&&LIBART[c.art])||''}</div><div class="libtx"><h3>${esc(c.name)}</h3><p class="small mut">${esc(c.blurb)}</p><span class="small">${c.items.length} techniques →</span></div></a>`).join('')}</div>
+ <p class="small mut" style="margin-top:16px"><span class="evb E">Evidence-supported</span> research base in CBT, DBT, ACT or habit studies · <span class="evb P">Some evidence</span> promising, mixed or limited · <span class="evb S">Practical suggestion</span> sensible, not directly tested. None of these is a quick fix: they work through repetition.</p>`;
+ return `<p class="small"><a href="#toolkit-lib">← All categories</a></p><div class="libhead"><div class="libart sm">${(typeof LIBART!=='undefined'&&LIBART[C.art])||''}</div><div><span class="eyebrow">Toolkit</span><h2>${esc(C.name)}</h2><p class="mut">${esc(C.blurb)}</p></div></div>
+ <div class="techs">${C.items.map((t,i)=>`<details class="card tech"${i===0?' open':''}><summary><span class="evb ${t.ev}">${esc(EVL[t.ev])}</span><b>${esc(t.n)}</b><span class="small mut">Trains: ${esc(t.tr)}</span></summary>
+ <h4>Why it works</h4><p>${esc(t.why)}</p><h4>How to practise</h4><ol class="dlist">${t.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><h4>How to progress</h4><p>${esc(t.pr)}</p></details>`).join('')}</div>`}
 const FQ=['What\'s pulling at you?','What are you feeling?','If you act on it now, what does it cost you?','What will you do for the next 10 minutes instead?'];
 function flowHtml(k){const r=dayRec(k),t=r.ten;
  if(t&&t.start){const left=t.start+6e5-Date.now();
@@ -1336,6 +1367,7 @@ V.addEventListener('click',e=>{
  else if(t.id==='postRedo'){const r=dayRec(k);delete r.post;save('days',r);keepY(render)}
 });
 V.addEventListener('change',e=>{
+ if(e.target.id==='comIn'){const r=dayRec(today());r.com=e.target.value.trim().slice(0,160);save('days',r);toast('Commitment saved')}
  if(e.target.id==='objIn'){const r=dayRec(today());r.obj=e.target.value.trim().slice(0,160);save('days',r);toast('Objective saved')}
  if(e.target.dataset.pn){const p={...progRec(+e.target.dataset.pn)};p.note=e.target.value.slice(0,2000);save('prog',p);toast('Saved')}
  if(e.target.id==='wakeT')pushRem();
@@ -1598,7 +1630,7 @@ function syncCard(){
 }
 
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const BUILD='202612161800';
+const BUILD='202612161900';
 async function checkUpdate(){if(window.claude||location.protocol!=='https:')return;try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v.build&&v.build!==BUILD){if($('#view').contains(document.activeElement)||(P&&OV.contains(document.activeElement)&&document.activeElement.matches('input,textarea'))){setTimeout(checkUpdate,20000);return}keepP();location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 setTimeout(checkUpdate,1500);setInterval(checkUpdate,15*60000);
