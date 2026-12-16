@@ -1,0 +1,40 @@
+name: Routine reminders
+on:
+  schedule:
+    - cron: '3,13,23,33,43,53 * * * *'
+  workflow_dispatch:
+    inputs:
+      test:
+        description: 'Send a test notification instead of the scheduled ones'
+        default: 'false'
+permissions:
+  contents: write
+concurrency:
+  group: reminders
+  cancel-in-progress: false
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save web-push@3.6.7
+      - name: Load what was already sent
+        run: |
+          git fetch --depth 1 origin reminder-state 2>/dev/null && git show FETCH_HEAD:sent.json > /tmp/sent.json || echo '{}' > /tmp/sent.json
+      - run: node scripts/remind.js /tmp/sent.json
+        env:
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          GH_TOKEN: ${{ github.token }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.test == 'true' }}
+      - name: Save what was sent
+        if: always()
+        run: |
+          [ -f /tmp/sent.json.changed ] || exit 0
+          d=$(mktemp -d) && cd "$d" && git init -q && git checkout -q -b reminder-state
+          cp /tmp/sent.json sent.json && git add sent.json
+          git -c user.name=reminders -c user.email=reminders@users.noreply.github.com commit -qm "Reminder state"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" reminder-state
