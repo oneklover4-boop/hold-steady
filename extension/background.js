@@ -23,9 +23,10 @@ async function start(requested){
   await chrome.declarativeNetRequest.updateDynamicRules({removeRuleIds:[RULE_ID],addRules:[makeRule(until)]});
   await chrome.storage.local.set({until});await chrome.alarms.create(ALARM,{when:until});return until;
 }
+async function stop(){await chrome.storage.local.remove('until');return reconcile()}
 chrome.runtime.onMessage.addListener((msg,sender,respond)=>{
-  if(!sender.url?.startsWith(SITE)||!['start','status'].includes(msg?.type))return false;
-  sequential(()=>msg.type==='start'?start(msg.until):reconcile()).then(until=>respond({ok:true,until}),()=>respond({ok:false,until:0}));
+  if(!sender.url?.startsWith(SITE)||!['start','status','stop'].includes(msg?.type))return false;
+  sequential(()=>msg.type==='start'?start(msg.until):msg.type==='stop'?stop():reconcile()).then(until=>respond({ok:true,until}),()=>respond({ok:false,until:0}));
   return true;
 });
 chrome.alarms.onAlarm.addListener(alarm=>{if(alarm.name===ALARM)sequential(reconcile)});

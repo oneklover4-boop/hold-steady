@@ -59,6 +59,44 @@
 @media(max-width:560px){.topbar .crumb{max-width:110px;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.emergency-button{padding:8px 10px;font-size:11px}.routine-summary{padding:16px;gap:12px}.routine-timebox{font-size:10px}.routine-count{font-size:10px;padding:5px 6px}.routine-heading{grid-template-columns:60px minmax(0,1fr) auto 13px;gap:7px}.routine-content{padding:0 14px 16px}.practice-timer{margin-left:0;grid-template-columns:1fr;padding:12px}.timer-controls{justify-content:space-between}.tool-grid{grid-template-columns:1fr}.tool-plan{align-items:flex-start;flex-direction:column;gap:8px}.guided-tool{padding:17px}.emergency-page{padding:20px 15px}.activity-check small{font-size:12px}}
 [hidden]{display:none!important}
 
+/* Urge now protocol (steps from the original Hold Steady site, in the V2 theme) */
+.uov{position:fixed;inset:0;z-index:60;background:radial-gradient(ellipse at 50% 0,#3e3235 0,transparent 55%),linear-gradient(160deg,#16252e,#0c151d);color:var(--text);overflow:auto;display:none}
+.uov.show{display:block}
+.uov .in{max-width:640px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom));min-height:100%;display:flex;flex-direction:column}
+.uov .bar0{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.uov .steps{display:flex;gap:4px;flex:1}
+.uov .steps i{flex:1;height:6px;border-radius:3px;background:#ffffff1f}
+.uov .steps i.on{background:var(--gold)}
+.uov .close{background:transparent;color:var(--gold2);border:1px solid #53616a;padding:8px 14px;border-radius:10px;font:700 12px 'DM Sans',sans-serif}
+.uov .lockt{font:700 13px 'DM Sans',sans-serif;color:#f0c3bc;background:#30272b;border:1px solid #805754;border-radius:10px;padding:8px 12px;white-space:nowrap}
+.uov .body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:26px 0}
+.uov h2{font:700 clamp(40px,10vw,64px)/1.1 Manrope,sans-serif;letter-spacing:-.02em;margin:0 0 12px;color:var(--text)}
+.uov p{font-size:18px;color:var(--muted);margin:8px 0}
+.uov .say{font:700 21px/1.45 Manrope,sans-serif;color:var(--text);border-left:4px solid var(--gold);padding-left:14px;margin:14px 0}
+.uov .go{background:var(--gold);color:#17232a;border:1px solid #7e704f;font:700 19px 'DM Sans',sans-serif;min-height:60px;margin-top:20px;width:100%;border-radius:12px;cursor:pointer}
+.uov .go:disabled{opacity:.55;cursor:default}
+.uov .alt{background:transparent;color:var(--gold2);border:1px solid #53616a;width:100%;margin-top:10px;min-height:48px;border-radius:12px;font:700 15px 'DM Sans',sans-serif;cursor:pointer}
+.uov .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.uov .chip{background:#ffffff14;color:var(--text);border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:40px;font:600 14px 'DM Sans',sans-serif;cursor:pointer}
+.uov .chip.on{background:var(--gold);color:#17232a;border-color:var(--gold)}
+.uov label{display:block;color:var(--text);font-weight:700;font-size:14px;margin:16px 0 4px}
+.uov textarea{width:100%;min-height:80px;background:#ffffff0d;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px;font:15px 'DM Sans',sans-serif}
+.uov input{width:100%;background:#ffffff0d;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px;font:15px 'DM Sans',sans-serif;margin-top:6px}
+.uov .clock{font:700 clamp(64px,18vw,110px)/1 Manrope,sans-serif;color:#f1d4c7;text-align:center;font-variant-numeric:tabular-nums;margin:10px 0}
+.uov .rates{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;margin-top:10px}
+.uov .rates button{padding:0;min-height:44px;background:#ffffff14;color:var(--text);border:1px solid var(--line);border-radius:8px;font:700 14px 'DM Sans',sans-serif;cursor:pointer}
+.uov .rates button.on{background:var(--gold);color:#17232a;border-color:var(--gold)}
+.uov .due{display:block;font-size:13px;color:var(--muted)}
+.uov .surf{display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:14px}
+.uov .surf i{flex:1;background:var(--gold);border-radius:4px 4px 0 0;min-height:3px;max-width:30px}
+.uov .tip{min-height:3.2em;font-size:18px;color:var(--text);text-align:center;margin-top:16px}
+.uov .plan{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0;color:var(--text)}
+.uov .emerg{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:30px}.uov .emerg summary{color:var(--muted);font-size:14px;font-weight:600;cursor:pointer}.uov .emerg p{font-size:14px}
+.uov .ocoach{display:flex;align-items:flex-end;gap:10px;margin-bottom:14px}
+.uov .ocoach .cface{width:46px;height:92px;flex:none}.uov .ocoach .cface svg{width:100%;height:100%}
+.uov .ocoach .cbub{background:#172832;border:1px solid #796b4d;border-radius:16px 16px 16px 4px;padding:10px 13px;font-size:15px;color:var(--text)}
+.uov .ocoach .cbub b{display:block;font-size:12px;color:var(--gold2);margin-bottom:2px}
+@media(max-width:560px){.uov p{font-size:16px}.uov .say{font-size:18px}.uov .rates button{min-height:38px;font-size:12px}}
 </style></head><body><div class="shell"><aside class="sidebar" id="sidebar"><div class="brand"><div class="mark">H</div><div><strong>HOLD STEADY</strong><small>TRAIN YOUR RESPONSE</small></div></div><div class="navlabel">Your practice</div><nav class="nav" id="nav"><button data-page="today" class="active"><span class="ico">◈</span>Today</button><button data-page="routine"><span class="ico">☼</span>Daily routine</button><button data-page="urge"><span class="ico">◎</span>Urge control</button><button data-page="reflect"><span class="ico">⌁</span>Reflect</button><button data-page="progress"><span class="ico">↗</span>Progress</button><button data-page="programme"><span class="ico">◷</span>30-day programme</button><button data-page="toolkit"><span class="ico">✳</span>Practice tools</button><div class="navlabel">Apply</div><button data-page="trading"><span class="ico">⌖</span>Trading discipline</button><button data-page="settings"><span class="ico">⚙</span>My plan & data</button></nav><div class="sidebottom">Small choices. Repeated deliberately.<br>Progress over perfection.</div></aside><main class="main"><header class="topbar"><div style="display:flex;gap:12px;align-items:center"><button class="btn ghost mobilemenu" id="menu">☰</button><span class="crumb" id="crumb">YOUR DAILY PRACTICE / TODAY</span></div><div class="topbar-right"><span class="date" id="date"></span><button id="emergencyButton" type="button" class="emergency-button" onclick="emergencyClick()"><span class="emergency-icon">Ⅱ</span><span class="emergency-label">Emergency urge</span></button></div></header><div class="content" id="app"></div></main></div>
 <script>
 const KEY='holdSteadyIndependent_v1';const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};const defaults=()=>({tasks:{},entries:[],commitments:[],trades:[],ratings:[],start:today(),programmeDone:{},programmeNotes:{},routineDone:{},routineSteps:{},routineNotes:{},toolPlan:{},toolDrafts:{},toolLogs:[],practiceTimer:null,emergencyPause:null,settings:{delay:10,mobileBlock:false}});let data;try{data={...defaults(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){data=defaults()}function save(){localStorage.setItem(KEY,JSON.stringify(data));}function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function dayNum(){return Math.max(1,Math.min(30,Math.floor((new Date(today())-new Date(data.start+'T00:00:00'))/86400000)+1))}function setPage(p){if(p!=='emergency'&&(window.location.hash==='#emergency'||window.location.hash.startsWith('#pause-')))history.replaceState(null,'',window.location.pathname+window.location.search);if(interval){clearInterval(interval);interval=null;}if(p==='urge'){selectedTriggers.clear();selected={before:0,after:0};remaining=(data.settings.delay||10)*60;}window.scrollTo(0,0);document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));document.getElementById('sidebar').classList.remove('open');document.getElementById('crumb').textContent='YOUR PRACTICE / '+p.toUpperCase().replaceAll('-',' ');render(p)}document.getElementById('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(b)setPage(b.dataset.page)});document.getElementById('menu').onclick=()=>document.getElementById('sidebar').classList.toggle('open');document.getElementById('date').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
@@ -290,4 +328,117 @@ function saveCommit(){let v=document.getElementById('commitText').value.trim();i
 let selected={before:0,after:0},remaining=600,interval=null;function pickRating(which,n,b){selected[which]=n;document.querySelectorAll('#urge'+(which==='before'?'Before':'After')+' button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected')}function setDelay(n,b){if(interval){clearInterval(interval);interval=null;}document.getElementById('timerStart').textContent='Start pause';data.settings.delay=n;remaining=n*60;document.getElementById('timer').textContent=fmt(remaining);document.querySelectorAll('#delayChoice button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');save()}function fmt(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}function timerStart(){if(remaining<=0)return;if(interval){clearInterval(interval);interval=null;document.getElementById('timerStart').textContent='Resume pause';return}document.getElementById('timerStart').textContent='Pause timer';interval=setInterval(()=>{remaining--;document.getElementById('timer').textContent=fmt(remaining);if(remaining<=0){clearInterval(interval);interval=null;document.getElementById('timerStart').textContent='Pause complete';document.getElementById('timer').textContent='00:00'}},1000)}function timerReset(){clearInterval(interval);interval=null;remaining=(data.settings.delay||10)*60;document.getElementById('timer').textContent=fmt(remaining);document.getElementById('timerStart').textContent='Start pause'}function chooseOutcome(value,b){document.getElementById('urgeOutcome').value=value;document.querySelectorAll('#outcomeChoices button').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b))})}function saveUrge(){if(!document.getElementById('urgeOutcome').value){alert('Choose the outcome of your urge first.');return;}let what=document.getElementById('urgeWhat').value.trim();if(!what){alert('Add a short description of the urge first.');return}data.entries.push({type:'urge',date:today(),what,trigger:[...selectedTriggers].join(', ')||'Not specified',story:document.getElementById('urgeStory').value,before:selected.before,after:selected.after,outcome:document.getElementById('urgeOutcome').value,learn:document.getElementById('urgeLearn').value});save();selectedTriggers.clear();alert('Reflection saved. Honest observation is progress.');setPage('reflect')}function entriesHTML(){return data.entries.slice(-6).reverse().map(e=>`<div class="entry"><strong>${esc(e.date)} · ${esc(e.outcome||'reflection')}</strong><p>${esc(e.what||e.win||'')}</p><span class="tag">${esc(e.trigger||'daily reflection')}</span>${e.learn?`<p>${esc(e.learn)}</p>`:''}</div>`).join('')||'<div class="empty">Your reflections will appear here.</div>'}function saveReflection(){data.entries.push({type:'daily',date:today(),win:document.getElementById('rWin').value,struggle:document.getElementById('rStruggle').value,trigger:document.getElementById('rTrigger').value,learn:document.getElementById('rNext').value,outcome:'reflection'});data.tasks[today()]??={};data.tasks[today()].reflect=true;save();alert('Reflection saved.');render('reflect')}function programmeCheck(n,v){data.programmeDone[n]=v;save()}function restartProgramme(){if(confirm('Start the 30-day programme again? Your journal and progress records will be kept.')){data.start=today();data.programmeDone={};save();render('programme')}}function saveTradeCheck(){let checks=[...document.querySelectorAll('#tradeChecks input')],ok=checks.every(x=>x.checked);data.trades.push({date:today(),type:'pretrade',follow:ok?'All checklist items met':'Checklist incomplete',emotion:'Pre-trade check',learn:ok?'All personal checks marked complete.':'At least one condition was not met.'});save();alert(ok?'Checklist recorded. Continue following your written plan.':'Checklist recorded. Consider standing aside until your own rules are met.')}function saveTrade(){data.trades.push({date:today(),emotion:document.getElementById('tradeEmotion').value,follow:document.getElementById('tradeFollow').value,learn:document.getElementById('tradeLearn').value});save();alert('Session reflection saved.');render('trading')}function saveStart(){let v=document.getElementById('startDate').value;if(v){data.start=v;save();render('settings')}}function saveDelaySetting(){data.settings.delay=Number(document.getElementById('defaultDelay').value);save();alert('Preference saved.')}function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hold-steady-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}function restoreData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||!Array.isArray(x.entries)||!x.tasks)throw Error();data={...defaults(),...x};save();alert('Backup restored.');render('settings')}catch(err){alert('That file does not look like a valid Hold Steady backup.')}};r.readAsText(f)}function clearData(){if(confirm('Clear all Hold Steady data stored in this browser? This cannot be undone.')){data=defaults();save();setPage('today')}}function saveCommitDone(){let c=data.commitments.find(x=>x.date===today());if(c){c.done=true;save()}}render('today');
 function showWelcome(){if(localStorage.getItem('holdSteadyIndependentWelcomeSeen'))return;document.body.insertAdjacentHTML('beforeend',`<div class="welcome-backdrop" id="welcomeGuide"><section class="welcome-panel"><div class="eyebrow">WELCOME TO HOLD STEADY</div><h2>A simple guide to how this works.</h2><p>Hold Steady has four main parts. You do not need to explore everything today.</p><div class="welcome-steps"><div class="welcome-step"><b>01</b><span><strong>Today</strong><br>Your starting point. It tells you the one training exercise to do next.</span></div><div class="welcome-step"><b>02</b><span><strong>30-day programme</strong><br>Follow one guided exercise each day. Write your answers directly inside that day's page.</span></div><div class="welcome-step"><b>03</b><span><strong>Daily routine</strong><br>Your separate morning, afternoon and evening schedule.</span></div><div class="welcome-step"><b>04</b><span><strong>Urge control & Reflect</strong><br>Use Urge Control when an impulse appears; use Reflect to review your day.</span></div></div><p>Your entries are saved in this browser. You can return to any section using the left-hand menu.</p><button class="btn" onclick="document.getElementById('welcomeGuide').remove();localStorage.setItem('holdSteadyIndependentWelcomeSeen','1')">Got it — take me to Today</button></section></div>`)}
 if(window.location.hash!=='#emergency'&&!window.location.hash.startsWith('#pause-'))showWelcome();initialisePause();setInterval(()=>{updatePracticeClocks();updatePauseUI()},500);
+</script><script>
+/* ---------- Urge now protocol: the steps from the original Hold Steady site, shown in the V2 theme ---------- */
+(function(){
+const PRINC=['Wanting something doesn\'t mean I need to do it.','An intrusive thought isn\'t an instruction.','I don\'t need to eliminate an urge before I can resist it.','Interrupt unwanted behaviour as early as possible.','Don\'t rely on motivation. Rely on rules made when calm.','My environment should support my goals.','One mistake doesn\'t erase my progress.','Measure improvement by actions, not intentions.','If I\'m arguing with myself, the answer is no for now.','In trading, a good day is a day I followed my rules.'];
+const TRIG=['Boredom','Stress','Tired','Alone','Lying in bed','Phone late at night','Social media','After a loss','Market moving fast','Other'];
+const FEEL=['Bored','Stressed','Tired','Lonely','Anxious','Frustrated','Restless','Excited','Calm'];
+const EXC=['Just this once','It won\'t matter','I\'ll stop tomorrow','I\'ve resisted so long','I deserve it','What\'s the harm?','I need to win it back','I\'ll miss the move','No excuse, it was automatic','Other'];
+const NEG=[['none','No debate'],['sec','Seconds'],['min','A few minutes'],['long','10+ minutes']];
+const OUT=[['resisted','Didn\'t act on it'],['partly','Partly / delayed'],['gave','Acted on it']];
+const RED=['Go for a walk','Cold water on my face','Read for 10 minutes','10 push-ups or squats','Shower','Do one small task','Close the charts','Message a friend'];
+const TIPS=['Urges rise, peak and fade, like a wave. You only need to ride this one.','Where do you feel it? Chest, hands, stomach? Just notice it.','You don\'t need to make the urge go away. You only need to not obey it.','If your mind starts arguing, that settles it: no for now.','This feeling is temporary. Your decision was made when you were calm.','Breathe out slowly, longer than you breathe in.','An intrusive thought isn\'t an instruction.','Every minute you wait is a rep. This is the training.'];
+const OVC=['Stop. This is the rep that counts. Anyone can be disciplined when it\'s easy.','Stand up. Move your body and the urge loses its grip.','Get some distance. You\'re not weak, you\'re training.','No debate. The decision was made before this urge showed up.','','Pick one and do it. Action kills the urge.','Twenty seconds. This is how you find the pattern and beat it.'];
+const PK='holdSteadyIndependent_urge',NSTEPS=7,DUR=600000;
+let P=null,tick=null,dwell=null,lt=null;
+document.body.insertAdjacentHTML('beforeend','<div class="uov" id="uov" role="dialog" aria-modal="true" aria-label="Urge protocol"><div class="in"><div class="bar0"><div class="steps" id="uovSteps"></div><button class="close" id="uovClose" type="button">Close</button><span class="lockt" id="uovLock" hidden>Locked</span></div><div class="body" id="uovBody"></div></div></div>');
+const $=s=>document.querySelector(s),OV=$('#uovBody');
+const keepP=()=>{try{P?localStorage.setItem(PK,JSON.stringify(P)):localStorage.removeItem(PK)}catch(e){}};
+const locked=()=>!!P&&!P.free&&!P.done;
+const say=m=>{try{let t=document.getElementById('uovToast');if(!t){document.body.insertAdjacentHTML('beforeend','<div id="uovToast" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;background:#172832;border:1px solid #796b4d;color:var(--text);padding:10px 16px;border-radius:12px;font:600 14px DM Sans,sans-serif"></div>');t=document.getElementById('uovToast')}t.textContent=m;t.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>t.hidden=true,2600)}catch(e){}};
+function chipHtml(name,opts,sel,multi){return `<div class="chips" data-chips="${name}" data-multi="${multi?1:0}">${opts.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o,on=multi?(sel||[]).includes(v):sel===v;return `<button type="button" class="chip${on?' on':''}" data-v="${esc(v)}">${esc(l)}</button>`}).join('')}</div>`}
+function readChips(root,name){const c=root.querySelector(`[data-chips="${name}"]`);if(!c)return null;const v=[...c.querySelectorAll('.chip.on')].map(b=>b.dataset.v);return c.dataset.multi==='1'?v:(v[0]||'')}
+function lockStart(until){if(until>Date.now()){setPauseEnd(until);bridgeStart(until);if(data.settings&&data.settings.mobileBlock===true)runMobilePause()}updatePauseUI()}
+function lockEnd(){if(data.emergencyPause&&data.emergencyPause.until>Date.now()){data.emergencyPause.until=Date.now()-1;save()}window.postMessage({source:'hold-steady-v2-site',type:'stop'},window.location.origin);updatePauseUI()}
+function coachOv(s){let l=s<7?OVC[s]:(P.outcome==='gave'?'Logged. Champions lose rounds too. What matters is you showed up honest. Next one, you win.':'That\'s a win most people never get. Stack another one tomorrow.');
+ return `<div class="ocoach"><div class="cface">${typeof COACH_SVG!=='undefined'?COACH_SVG:''}</div><div class="cbub"><b>Coach Kai</b><span${s===4?' id="uovTip"':''}>${esc(l)}</span></div></div>`}
+function openOv(step=0,resume){
+ P=resume||{mode:'life',step,start:step>=6?null:Date.now(),ratings:[],dur:DUR,redirect:'',ts:Date.now(),free:step>=6,done:false};
+ if(!resume&&P.start&&!P.free)lockStart(P.start+P.dur);
+ clearInterval(lt);lt=setInterval(()=>{if(!P)return clearInterval(lt);if(P.start&&!P.done&&!P.free&&Date.now()-P.start>=P.dur){P.done=true;keepP();if(P.step===4)delayBtns();const em=OV.querySelector('.emerg');em&&em.remove()}lockBar()},1000);
+ $('#uov').classList.add('show');document.body.style.overflow='hidden';
+ if(locked()){try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}}
+ keepP();drawOv();
+}
+function closeOv(){if(locked())return;if(P&&P.start&&P.free===true&&!P.done)lockEnd();clearInterval(tick);clearInterval(dwell);clearInterval(lt);P=null;keepP();$('#uov').classList.remove('show');document.body.style.overflow='';try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}if(window.location.hash==='#emergency'||window.location.hash.startsWith('#pause-'))history.replaceState(null,'',window.location.pathname+window.location.search);_setPage(!window.currentPage||window.currentPage==='emergency'?'today':window.currentPage)}
+$('#uovClose').onclick=closeOv;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&P&&!locked())closeOv()});
+window.addEventListener('beforeunload',e=>{if(locked()){e.preventDefault();e.returnValue=''}});
+function lockBar(){const c=$('#uovClose'),l=$('#uovLock');
+ if(locked()){c.hidden=true;l.hidden=false;const left=P.start?Math.max(0,P.dur-(Date.now()-P.start)):P.dur;l.textContent='Locked · '+Math.floor(left/60000)+':'+String(Math.floor(left%60000/1000)).padStart(2,'0')}
+ else{c.hidden=false;l.hidden=true}}
+function drawOv(){
+ clearInterval(tick);clearInterval(dwell);keepP();lockBar();
+ $('#uovSteps').innerHTML=Array.from({length:NSTEPS},(_,i)=>`<i class="${i<=P.step?'on':''}"></i>`).join('');
+ const s=P.step,LG=P.log||{};let h='';
+ const go=t=>`<button class="go" type="button" data-n data-dwell="${t}" disabled>Wait…</button>`;
+ if(s===0)h=`<h2>Stop.</h2><p>Put it down. Freeze your hands right now.</p><p>Don't think yet. Just stop. This screen stays for the next 10 minutes, whatever your mind says.</p>${go("I've stopped")}`;
+ else if(s===1)h=`<h2>Stand up.</h2><p>Get your body out of the position you were in. This breaks the chain.</p>${go("I'm standing")}`;
+ else if(s===2)h=`<h2>Leave.</h2><p>Walk out of the room, or put real distance between you and the trigger.</p>${go("I've moved away")}`;
+ else if(s===3)h=`<h2>Name it.</h2><p class="say">“This is an urge. I recognise what's happening.”</p><p class="say">“I'm not going to make an impulsive decision. I don't need to debate this. My decision hasn't changed.”</p><p>If your mind starts listing reasons, that settles it: the answer is no for now.</p>${go('Start the 10-minute delay')}`;
+ else if(s===4){if(!P.start){P.start=Date.now();keepP()}h=`<p style="text-align:center">Don't act on it. Let it be there. This screen won't close until your 10 minutes are up.</p><div class="clock" id="uovClk">10:00</div>${coachOv(4)}
+  <p style="text-align:center;margin-top:14px" id="uovRp">How strong is the urge right now? <span class="due">0 = nothing, 10 = overwhelming</span></p><div class="rates">${Array.from({length:11},(_,i)=>`<button type="button" data-rate="${i}" aria-label="Rate ${i}">${i}</button>`).join('')}</div>
+  <div class="surf" id="uovSurf" aria-label="Your ratings"></div><div id="uovDelay"></div>`}
+ else if(s===5)h=`<h2>Redirect.</h2><p>Pick something to do now, then go and do it.</p>${chipHtml('red',RED,P.redirect,false)}<button class="go" type="button" data-n>Doing it</button>`;
+ else if(s===6)h=`<h2 style="font-size:clamp(32px,7vw,48px)">Quick log</h2><p>Takes 20 seconds. This is what builds your patterns.</p><form id="uovForm">
+  <label>What happened?</label>${chipHtml('out',OUT,LG.out||'',false)}
+  <label>Trigger</label>${chipHtml('trig',TRIG,LG.trig||'',false)}
+  <label>How I felt</label>${chipHtml('feel',FEEL,LG.feel||[],true)}
+  <label>Excuse my mind used</label>${chipHtml('exc',EXC,LG.exc||'',false)}
+  <label>How long did I negotiate?</label>${chipHtml('neg',NEG,LG.neg||'',false)}
+  <label for="uovNote">Note (optional)</label><textarea id="uovNote" placeholder="Where I was, what I'll do differently">${esc(LG.note||'')}</textarea>
+  <button class="go">Save and carry on</button><button type="button" class="alt" id="uovSkip">Skip logging</button></form>`;
+ else h=`<h2>Carry on.</h2><p>Back to your day. No need to keep analysing it. If the urge comes back, run this again. ${P.outcome==='gave'?'You acted on it this time, and you logged it. That honesty is the work. One slip doesn\'t erase your progress.':'You chose your behaviour despite the urge. That\'s the skill.'}</p><p class="say">${esc(PRINC[Math.floor(Math.random()*8)])}</p><button class="go" type="button" id="uovEnd">Done</button>`;
+ if(locked()&&s<5)h+=`<details class="emerg"><summary>Real emergency?</summary><p>Only for a genuine emergency, not the urge. Type <b>emergency</b> to unlock.</p><input id="uovEm" autocomplete="off" aria-label="Type emergency to unlock"></details>`;
+ if(s!==4)h=coachOv(s)+h;OV.innerHTML=h;
+ if(s===4)startTick();
+ const d=OV.querySelector('[data-dwell]');
+ if(d){const end=Date.now()+(s===3?8000:5000),lab=d.dataset.dwell;const up=()=>{const r=Math.ceil((end-Date.now())/1000);if(r<=0){clearInterval(dwell);d.disabled=false;d.textContent=lab}else d.textContent=lab+' ('+r+')'};up();dwell=setInterval(up,250)}
+}
+function delayBtns(){const box=$('#uovDelay');if(!box)return;box.innerHTML=P.done?`<button class="go" type="button" data-n>10 minutes done. Redirect</button><button class="alt" type="button" id="uovAgain">Still strong. Another 10 minutes</button>`:''}
+function surf(){$('#uovSurf').innerHTML=P.ratings.map(r=>`<i style="height:${Math.max(3,r.v*10)}%" title="${r.m} min: ${r.v}"></i>`).join('')}
+function startTick(){
+ let lastTip=-1;surf();delayBtns();
+ const up=()=>{if(!P||P.step!==4||!$('#uovClk'))return clearInterval(tick);const el=Date.now()-P.start,rem=Math.max(0,P.dur-el);
+  $('#uovClk').textContent=Math.floor(rem/60000)+':'+String(Math.floor(rem%60000/1000)).padStart(2,'0');lockBar();
+  const ti=Math.floor(el/25000)%TIPS.length;if(ti!==lastTip){lastTip=ti;const t=$('#uovTip');if(t)t.textContent=TIPS[ti]}
+  const bucket=Math.floor(el/120000),lastB=P.ratings.length?Math.floor(P.ratings[P.ratings.length-1].m/2):-1;
+  if(rem>0)$('#uovRp').innerHTML=bucket>lastB||!P.ratings.length?'<span class="due">Rate it now:</span> how strong is the urge? 0 to 10':'Next rating in '+Math.ceil((120000-el%120000)/1000)+'s. Notice it, don\'t obey it.';
+  if(rem<=0){clearInterval(tick);$('#uovClk').textContent='0:00';$('#uovRp').textContent='You made it through. How strong is it now?';if(!P.done){P.done=true;keepP()}lockBar();delayBtns();const em=OV.querySelector('.emerg');em&&em.remove()}};
+ up();tick=setInterval(up,500);
+}
+function ovDraft(){if(!P)return;if(P.step===5)P.redirect=readChips(OV,'red');else if(P.step===6){const f=$('#uovForm');if(!f)return;P.log={out:readChips(f,'out'),trig:readChips(f,'trig'),feel:readChips(f,'feel'),exc:readChips(f,'exc'),neg:readChips(f,'neg'),note:($('#uovNote')||{}).value||''}}else return;keepP()}
+OV.addEventListener('input',e=>{if(e.target.id==='uovNote')ovDraft();if(e.target.id==='uovEm'&&e.target.value.trim().toLowerCase()==='emergency'){P.free=true;keepP();closeOv()}});
+OV.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||!P)return;
+ if(b.classList.contains('chip')){const c=b.closest('.chips');if(c&&c.dataset.multi!=='1')c.querySelectorAll('.chip').forEach(x=>{if(x!==b)x.classList.remove('on')});b.classList.toggle('on');setTimeout(ovDraft,0);return}
+ if(b.hasAttribute('data-n')){if(b.disabled)return;if(P.step===5)P.redirect=readChips(OV,'red');P.step++;drawOv()}
+ else if(b.dataset.rate){const el=(Date.now()-P.start)/60000;P.ratings.push({m:Math.round(el*10)/10,v:+b.dataset.rate});keepP();OV.querySelectorAll('[data-rate]').forEach(x=>x.classList.toggle('on',x===b));surf();if(!P.done)$('#uovRp').textContent='Noted. Keep breathing.'}
+ else if(b.id==='uovAgain'){P.dur+=DUR;lockStart(P.start+P.dur);P.done=false;keepP();lockBar();startTick()}
+ else if(b.id==='uovSkip'){P.step=7;drawOv()}
+ else if(b.id==='uovEnd')closeOv();
+});
+OV.addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target,out=readChips(f,'out');
+ if(!out){say('Pick what happened first');return}
+ P.outcome=out;const feel=readChips(f,'feel')||[],exc=readChips(f,'exc'),neg=readChips(f,'neg'),r=P.ratings;
+ data.entries.push({type:'urge',date:today(),what:'Urge now',trigger:readChips(f,'trig')||'Not specified',story:exc?'Excuse: '+exc:'',before:r.length?r[0].v:undefined,after:r.length?r[r.length-1].v:undefined,outcome:out==='gave'?'acted':out==='partly'?'delayed':'resisted',learn:$('#uovNote').value.trim(),feel,excuse:exc,neg,ratings:r,redirect:P.redirect,via:P.start?'protocol':'quick',ts:P.ts});save();
+ P.step=7;drawOv();
+});
+// The emergency button, and anything that opens the emergency page, now runs these steps.
+const _setPage=setPage;
+setPage=function(p){if(p==='emergency'){if(!P)startFromPause();return}return _setPage.apply(this,arguments)};
+emergencyClick=function(){if(P){$('#uov').classList.add('show');return}openOv(0)};
+function startFromPause(){
+ let sp=null;try{sp=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
+ const until=data.emergencyPause&&data.emergencyPause.until||0;
+ if(sp&&sp.step<7){openOv(sp.step,sp);return}
+ if(until>Date.now()){const st=until-DUR,el=Date.now()-st;openOv(el>60000?4:0,{mode:'life',step:el>60000?4:0,start:st,ratings:[],dur:DUR,redirect:'',ts:st,free:false,done:false});return}
+ openOv(0);
+}
+// Pick up where you were if the page was closed or reloaded mid-way, or if TradingView sent you here.
+const h=window.location.hash;let sp=null;try{sp=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
+if(h==='#emergency'||h.startsWith('#pause-')||(sp&&sp.step<7))startFromPause()
+})();
 </script></body></html>
