@@ -309,6 +309,15 @@ footer{padding:10px 0 calc(30px + env(safe-area-inset-bottom))}footer .sync{colo
 .mem{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px}.mem p{margin:4px 0 0}
 .sug .say2{margin:10px 0}.tkmore{margin-top:26px;color:var(--mut)}.ln{margin-top:14px}.answers{margin-top:12px}
 .jobv{max-width:560px;margin:0 auto}.jobv h2{font-size:clamp(26px,5vw,34px);margin:6px 0 8px}.blownimg{display:block;width:100%;max-width:520px;border-radius:14px;border:1px solid var(--line);margin:14px 0 8px}
+.coach{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:8;display:flex;align-items:flex-end;gap:8px;flex-direction:row-reverse;pointer-events:none}
+.coach>*{pointer-events:auto}.coach .face{width:54px;height:54px;border-radius:50%;padding:0;border:2px solid var(--good);background:#16302b;box-shadow:0 6px 18px rgba(0,0,0,.35);min-height:0}
+.coach .face svg,.cface svg{width:100%;height:100%;display:block}
+.cbub{background:var(--card,#1b2523);color:var(--ink);border:1px solid rgba(127,160,150,.35);border-radius:16px 16px 4px 16px;padding:10px 12px;max-width:min(300px,72vw);font-size:15px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.cbub b{display:block;font-size:12px;color:var(--good);letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
+.cbub .crow{display:flex;gap:12px;margin-top:6px}.cbub .crow button{font-size:13px;padding:4px 8px;min-height:32px;background:none;color:var(--mut);border:0;text-decoration:underline}
+.ocoach{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px}.ocoach .cface{flex:none;width:64px;height:64px;border-radius:50%;border:2px solid var(--good);background:#16302b;overflow:hidden}
+.ocoach .cbub{border-radius:4px 16px 16px 16px;max-width:none;flex:1;font-size:16px;box-shadow:none;background:rgba(255,255,255,.07);color:inherit}
+body{padding-bottom:76px}
 </style>
 </head>
 <body>
@@ -973,7 +982,9 @@ function tkPlans(){const n=dayNum();
  <div class="card"><h3>No negotiation</h3><p class="mut small">Learn to spot the bargaining lines:</p><div class="chips" style="margin:10px 0">${BARG.map(x=>`<span class="chip">“${esc(x)}”</span>`).join('')}</div><p class="say2">“I'm negotiating with myself. I don't need to continue this conversation. My decision hasn't changed.”</p><p class="small"><b>If I'm arguing with myself, the answer is no for now.</b></p>
  <h3 style="margin-top:18px">My principles</h3><ol class="pr">${PRINC.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></div>`)+
  sec('ifthen','If-then plans','Decide now, while calm, what you\'ll do in a risky moment.',vPlans())}
-function tkSetup(){return sec('acct','You','',`<div class="grid"><div class="card"><h3>Your name</h3><p class="small mut">Used in the greeting on Today.</p><form id="nameForm" class="row"><input id="nameIn" value="${esc(S.set.name||'')}" autocomplete="given-name" placeholder="First name"><button class="sm" style="flex:none">Save</button></form></div></div>`)+
+function tkSetup(){return sec('acct','You','',`<div class="grid"><div class="card"><h3>Your name</h3><p class="small mut">Used in the greeting on Today.</p><form id="nameForm" class="row"><input id="nameIn" value="${esc(S.set.name||'')}" autocomplete="given-name" placeholder="First name"><button class="sm" style="flex:none">Save</button></form></div><div class="card"><h3>Your coach</h3><p class="small mut">The coach in the corner, and the voice in Urge now.</p><div class="row" style="align-items:center;gap:12px"><div class="cface" style="width:64px;height:64px;border-radius:50%;overflow:hidden;border:2px solid var(--good);background:#16302b;flex:none">${coachFace()}</div><label class="sm btnlink" style="cursor:pointer;margin:0">Change picture<input type="file" id="coachPic" accept="image/*" hidden></label>${S.set.coachImg?'<button class="sm ghost" data-coachreset>Use Coach Kai</button>':''}</div>
+ <form id="coachNameForm" class="row" style="margin-top:10px"><input id="coachNameIn" value="${esc(S.set.coachName||'')}" autocomplete="off" placeholder="Coach's name (Coach Kai)" maxlength="24"><button class="sm" style="flex:none">Save</button></form>
+ <p style="margin-top:10px">${coachOn()?'<button class="sm ghost" data-choff>Hide coach</button>':'<button class="sm" data-coachon>Show coach</button>'}</p></div></div>`)+
  sec('phone','Phone setup','Reminders, and blocking trading apps when an urge hits.',`<div class="grid">${vRemind()}${vBlock()}</div>`)+
  sec('more','Sync and data','',`<div class="grid">${syncCard()}<div class="card"><h3>About</h3><p class="small mut">App version ${esc(BUILD)}</p>
   <details><summary>When to get extra support</summary><p class="small">If thoughts become repetitive or distressing, or checking, resisting or this routine starts to feel compulsive, talk to a GP or a therapist. CBT and ERP are well-supported treatments for that. If you're ever in crisis, contact local emergency services or a crisis line.</p></details></div>
@@ -1064,6 +1075,39 @@ V.addEventListener('click',e=>{if(e.target.closest('#flowStep .chip'))setTimeout
 
 function vJob(){const h=new Date().getHours(),J=typeof JOB!=='undefined'?JOB:{},ks=Object.keys(J).map(Number).filter(x=>x<=h),m=J[ks.length?ks[ks.length-1]:8]||['Trading is your job','Follow your rules and you get paid.'];
  return `<div class="jobv"><span class="eyebrow">Trading is your job</span><h2>${esc(m[0])}</h2><p class="coach">${esc(m[1])}</p><img src="img/blown.jpg" alt="Your breached account email from 20 November" class="blownimg"><p class="small mut">One revenge-trading session did this. Following your rules is the pay cheque.</p><div class="row" style="margin-top:12px"><a class="btnlink" href="#trading">Open Trading</a><a class="btnlink ghost" href="#today">Today</a></div></div>`}
+
+/* ---------- coach (original character: Coach Kai) ---------- */
+const KAI=`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#16302b"/><path d="M10 64c2-12 10-18 22-18s20 6 22 18z" fill="#3d7d64"/><path d="M26 46l6 7 6-7" fill="#e9e2d0"/><rect x="27" y="38" width="10" height="9" rx="3" fill="#b98560"/><ellipse cx="32" cy="29" rx="14" ry="15" fill="#c8946b"/><path d="M19 32c1 9 6 13 13 13s12-4 13-13c-2 4-6 6-13 6s-11-2-13-6z" fill="#4a3426"/><path d="M17 24c0-9 7-14 15-14s15 5 15 14c-4-2-9-3-15-3s-11 1-15 3z" fill="#2f5f4e"/><rect x="16" y="22" width="32" height="5" rx="2.5" fill="#25493d"/><circle cx="32" cy="10" r="3" fill="#25493d"/><g fill="none" stroke="#1c1c1c" stroke-width="1.6"><circle cx="26" cy="30" r="4.2"/><circle cx="38" cy="30" r="4.2"/><path d="M30.2 30h3.6"/></g><circle cx="26" cy="30.5" r="1.4" fill="#1c1c1c"/><circle cx="38" cy="30.5" r="1.4" fill="#1c1c1c"/><path d="M28 38c2 1.6 6 1.6 8 0" stroke="#2a1a12" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
+const coachFace=()=>S.set.coachImg&&/^data:image\/(jpeg|png|webp);base64,/.test(S.set.coachImg)?`<img src="${S.set.coachImg}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">`:KAI,coachNm=()=>S.set.coachName||'Coach Kai';
+const CK='holdsteady.coach',coachOn=()=>{try{return localStorage.getItem(CK)!=='off'}catch(e){return true}};
+const pickOf=a=>a[Math.floor(Math.random()*a.length)];
+function coachLines(){const d=new Date(),hm=d.getHours()*60+d.getMinutes(),k=today(),y=S.refl[addD(k,-1)],L=[];
+ if(hm>=840&&hm<870)L.push(['now','Pre-market first. Rules before charts. No check-in, no trading today.']);
+ else if(hm>=870&&hm<960)L.push(['now','Session is live. Your only job is to follow the plan. A trade you skip costs nothing. A revenge trade cost you an account.']);
+ else if(hm>=960&&hm<1020)L.push(['now','Session done. Close the charts and log it. Following your rules is the win, not the P&L.']);
+ else if(hm>=1260)L.push(['now','Five minutes on Reflect before bed. Honest, not perfect.']);
+ if(y&&y.diff)L.push(['','Last night you said: “'+y.diff+'”. Today you get to do it.']);
+ ['When an urge hits, you don\'t argue with it. You press Urge now and wait 10 minutes.','You don\'t need to feel motivated. You need to follow the plan.','Think of it as a job. You get paid for following rules, not for being right.','One slip is data. Two in a row is a pattern. Never miss twice.',...PRINC].forEach(x=>L.push(['',x]));return L}
+let coachI=0,coachT=null;
+function coachDraw(open,line){let c=$('#coach');if(!coachOn()){c&&c.remove();return}
+ if(!c){c=document.createElement('div');c.id='coach';c.className='coach';document.body.appendChild(c)}
+ c.innerHTML=`<button class="face" id="coachFace" aria-label="${esc(coachNm())}: tap for a word" aria-expanded="${!!open}">${coachFace()}</button>${open?`<div class="cbub" role="status"><b>${esc(coachNm())}</b>${esc(line)}<div class="crow"><button data-cnext>Another</button><button data-choff>Hide coach</button></div></div>`:''}`}
+function coachSay(line,ms){clearTimeout(coachT);coachDraw(true,line||coachLines()[0][1]);if(ms)coachT=setTimeout(()=>coachDraw(false),ms)}
+document.addEventListener('click',e=>{const t=e.target.closest('#coachFace,[data-cnext],[data-choff],[data-coachon]');if(!t)return;
+ if(t.hasAttribute('data-coachon')){try{localStorage.removeItem(CK)}catch(e){}coachSay('Back in your corner.',5000);keepY(render);return}
+ if(t.hasAttribute('data-choff')){try{localStorage.setItem(CK,'off')}catch(e){}coachDraw(false);toast('Coach hidden. Turn him back on in Setup.');keepY(render);return}
+ const open=!!document.querySelector('#coach .cbub');if(t.id==='coachFace'&&open&&!e.target.closest('[data-cnext]')){clearTimeout(coachT);coachDraw(false);return}
+ const L=coachLines();coachI=t.id==='coachFace'?0:(coachI+1)%L.length;if(coachI>0&&!L[coachI][0])coachI=1+Math.floor(Math.random()*(L.length-1));coachSay(L[coachI][1])});
+
+document.addEventListener('change',e=>{if(e.target.id!=='coachPic'||!e.target.files[0])return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const z=160,c=document.createElement('canvas');c.width=c.height=z;const m=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);S.set.coachImg=c.toDataURL('image/jpeg',.8);saveSet();keepY(render);coachSay('New look. Same rules.',5000)};im.onerror=()=>toast('That picture didn\'t load. Try another.');im.src=fr.result};fr.readAsDataURL(e.target.files[0])});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-coachreset]'))return;delete S.set.coachImg;saveSet();keepY(render);coachDraw(false)});
+function coachAuto(){if(!coachOn())return;coachDraw(false);const L=coachLines();if(!L[0][0])return;const key=today()+'|'+L[0][1].slice(0,12);try{if(localStorage.getItem(CK+'.seen')===key)return;localStorage.setItem(CK+'.seen',key)}catch(e){}setTimeout(()=>coachSay(L[0][1],9000),1200)}
+const OVC={trade:['Hands off. Nothing gets placed, moved or closed for 10 minutes. That\'s the rule, not a debate.','Up you get. Get away from the screen.','Walk away. The chart will still be there. Your account might not be if you stay.','You already decided how you trade. Nothing about this moment changes that.','','Pick one and go do it. The session can wait.','Twenty seconds of honesty. This is how we find the pattern.'],
+ life:['Stop right there. You don\'t have to fight it. Just don\'t follow it.','Stand up. Change your body and you break the loop.','Distance beats willpower. Go.','No reasons needed. The answer is no for now.','','Pick one and do it. Moving settles it.','Twenty seconds of honesty. This is how we find the pattern.']};
+function coachOv(s){if(!coachOn())return '';const T=P.mode==='trade';let l=s<7?OVC[T?'trade':'life'][s]:(P.outcome==='gave'?'Logged. That\'s the job done. Next time, we wait it out together.':'That\'s a rep. Every one makes the next one easier.');
+ if(s===3){const pl=Object.values(S.plans).filter(p=>(p.cat||'life')===(T?'trade':'life'))[0];if(pl)l='You already made this call: if '+pl.if+', then '+pl.then+'.'}
+ return `<div class="ocoach"><div class="cface">${coachFace()}</div><div class="cbub"><b>${esc(coachNm())}</b><span${s===4?' id="tipx"':''}>${esc(l)}</span></div></div>`}
+function coachTips(){const T=P&&P.mode==='trade';return T?['Real money is on the line. Your only job right now is to not click.','Think of it as your job. You only get paid for following the rules.','The urge says now. The rules say wait. We follow the rules.',...TIPS]:TIPS}
 /* ---------- breathing ---------- */
 let brT=null;
 function brRun(){clearInterval(brT);const ph=[['Breathe in',4],['Hold',4],['Breathe out',6]];brT=setInterval(()=>{if(!BR)return clearInterval(brT);const el=(Date.now()-BR.start)/1e3,left=BR.len-el;const c=$('#bCirc'),tx=$('#bTxt'),l=$('#bLeft');if(left<=0){save('train',{id:nid(),ts:Date.now(),date:today(),kind:'breathe',ok:true});BR=null;clearInterval(brT);toast('Reset done');keepY(render);return}
@@ -1224,6 +1268,7 @@ V.addEventListener('submit',e=>{const f=e.target;
  if(f.id==='waitForm'){const rw=$('#wRew').value.trim();if(!rw){toast('Name the reward first');return}const r=dayRec(today());r.wait={reward:rw.slice(0,80),start:Date.now(),until:Date.now()+(+readChips(f,'wdel')||60)*6e4};save('days',r);keepY(render)}
  if(f.id==='discForm'){const v=$('#discIn').value.trim();if(!v)return;save('train',{id:nid(),ts:Date.now(),date:today(),kind:'disc',ok:true,what:v.slice(0,120)});const r=dayRec(today());r.ch={...(r.ch||{}),disc:true};save('days',r);keepY(render);toast('Logged. Hard things done on purpose.')}
  if(f.id==='decForm'){const w=$('#dWhat').value.trim(),c=readChips(f,'dch');if(!w||!c){toast('Fill in the decision and your choice');return}save('train',{id:nid(),ts:Date.now(),date:today(),kind:'decide',ok:c==='disc'||c==='wait',what:w.slice(0,120),t10:$('#d10').value.trim(),t10m:$('#d10m').value.trim(),friend:$('#dFr').value.trim(),choice:c});keepY(render);toast('Decision saved')}
+ if(f.id==='coachNameForm'){e.preventDefault();S.set.coachName=$('#coachNameIn').value.trim().slice(0,24);saveSet();keepY(render);coachDraw(false);toast('Saved');return}
  if(f.id==='nameForm'){S.set.name=$('#nameIn').value.trim().slice(0,30);saveSet();render();toast('Saved')}
  if(f.id==='reflForm2'){const k=$('#rDate').value||today(),pq=$('#rPq');const o={id:k,v:3,fol:readChips(f,'rfol'),good:$('#rGood').value.trim(),lack:$('#rLack').value.trim(),distr:readChips(f,'rdis'),distrNote:$('#rDisN').value.trim(),trig:readChips(f,'rtrig'),trigNote:$('#rTrigN').value.trim(),diff:$('#rDiff').value.trim(),obj:$('#rObj').value.trim().slice(0,160),pq:pq?pq.value.trim():'',pqq:pq?pq.dataset.pqq:''};
   save('refl',o);reflSaved[k]=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});if(k===today()){const r=dayRec(k);r.done={...(r.done||{}),reflect:true};const rb=blocks().find(b=>b.id==='refl');if(rb){r.steps={...(r.steps||{})};rb.steps.forEach((_,i)=>r.steps['refl:'+i]=true)}save('days',r)}render();toast(reflOk(k)?'Reflection saved':'Saved. Answer at least 3 questions for it to count.')}
@@ -1335,7 +1380,7 @@ function drawOv(){
  else if(s===2)h=`<h2>Leave.</h2><p>${T?'Put the phone or iPad face down in another room for a moment, or walk away from the desk.':'Walk out of the room, or put real distance between you and the trigger.'}</p>${go("I've moved away")}`;
  else if(s===3)h=`<h2>Name it.</h2><p class="say">“This is an urge. I recognise what's happening.”</p><p class="say">“I'm not going to make an impulsive decision. I don't need to debate this. My decision hasn't changed.”</p>
   ${plans.length?`<p style="margin-top:14px"><b style="color:var(--bandink)">Your plan:</b></p>${plans.map(p=>`<div class="plan"><div><b>If</b> ${esc(p.if)}, <b>then</b> ${esc(p.then)}.</div></div>`).join('')}`:`<p>If your mind starts listing reasons, that settles it: the answer is no for now.</p>`}${go('Start the 10-minute delay')}`;
- else if(s===4){if(!P.start){P.start=Date.now();keepP()}h=`<p style="text-align:center">Don't act on it. Let it be there. This screen won't close until your 10 minutes are up.</p><div class="clock" id="clk">10:00</div><div class="tip" id="tipx"></div>
+ else if(s===4){if(!P.start){P.start=Date.now();keepP()}h=`<p style="text-align:center">Don't act on it. Let it be there. This screen won't close until your 10 minutes are up.</p><div class="clock" id="clk">10:00</div>${coachOn()?coachOv(4):'<div class="tip" id="tipx"></div>'}
   <p style="text-align:center;margin-top:14px" id="rp">How strong is the urge right now? <span class="due">0 = nothing, 10 = overwhelming</span></p><div class="rates">${Array.from({length:11},(_,i)=>`<button data-rate="${i}" aria-label="Rate ${i}">${i}</button>`).join('')}</div>
   <div class="surf" id="surf" aria-label="Your ratings"></div><div id="delayBtns"></div>`}
  else if(s===5)h=`<h2>Redirect.</h2><p>Pick something to do now, then go and do it.</p>${chipHtml('red',T?['Close the charts','Go for a walk','Write the setup I wanted to take in my journal','Re-read my trading rules',...S.set.redirects]:S.set.redirects,P.redirect,false)}<button class="go" data-n>Doing it</button>`;
@@ -1349,7 +1394,7 @@ function drawOv(){
   <button class="go">Save and carry on</button><button type="button" class="alt" id="ovSkip">Skip logging</button></form>`;
  else h=`<h2>Carry on.</h2><p>Back to your day. No need to keep analysing it. If the urge comes back, run this again. ${P.outcome==='gave'?'You acted on it this time, and you logged it. That honesty is the work. One slip doesn\'t erase your progress.':'You chose your behaviour despite the urge. That\'s the skill.'}</p><p class="say">${esc(PRINC[Math.floor(Math.random()*8)])}</p><button class="go" id="ovEnd">Done</button>`;
  if(locked()&&s<5)h+=`<details class="emerg"><summary>Real emergency?</summary><p class="small">Only for a genuine emergency, not the urge. Type <b>emergency</b> to unlock.</p><input id="emIn" autocomplete="off" aria-label="Type emergency to unlock"></details>`;
- OV.innerHTML=h;
+ if(s!==4)h=coachOv(s)+h;OV.innerHTML=h;
  if(s===4)startTick();
  const d=OV.querySelector('[data-dwell]');
  if(d){const end=Date.now()+(s===3?8000:5000),lab=d.dataset.dwell;const up=()=>{const r=Math.ceil((end-Date.now())/1000);if(r<=0){clearInterval(dwell);d.disabled=false;d.textContent=lab}else d.textContent=lab+' ('+r+')'};up();dwell=setInterval(up,250)}
@@ -1359,7 +1404,7 @@ function startTick(){
  let lastTip=-1;$('#surf').innerHTML=P.ratings.map(r=>`<i style="height:${Math.max(3,r.v*10)}%" title="${r.m} min: ${r.v}"></i>`).join('');delayBtns();
  const up=()=>{if(!P||P.step!==4||!$('#clk'))return clearInterval(tick);const el=Date.now()-P.start,rem=Math.max(0,P.dur-el);
   $('#clk').textContent=Math.floor(rem/60000)+':'+String(Math.floor(rem%60000/1000)).padStart(2,'0');lockBar();
-  const ti=Math.floor(el/25000)%TIPS.length;if(ti!==lastTip){lastTip=ti;$('#tipx').textContent=TIPS[ti]}
+  const CT=coachTips(),ti=Math.floor(el/25000)%CT.length;if(ti!==lastTip){lastTip=ti;$('#tipx').textContent=CT[ti]}
   const bucket=Math.floor(el/120000),lastB=P.ratings.length?Math.floor(P.ratings[P.ratings.length-1].m/2):-1;
   if(rem>0)$('#rp').innerHTML=bucket>lastB||!P.ratings.length?'<span class="due">Rate it now:</span> how strong is the urge? 0 to 10':'Next rating in '+Math.ceil((120000-el%120000)/1000)+'s. Notice it, don\'t obey it.';
   if(rem<=0){clearInterval(tick);$('#clk').textContent='0:00';$('#rp').textContent='You made it through. How strong is it now?';if(!P.done){P.done=true;keepP();lockPush(Date.now()-1)}lockBar();delayBtns();const em=OV.querySelector('.emerg');em&&em.remove()}};
@@ -1389,7 +1434,7 @@ function hashOpen(){const h=location.hash.slice(1);const ml=/^link-([A-Za-z0-9_-
    if(sp&&sp.start===st){P=null;openOv(sp.mode,sp.step,sp)}else{P=null;openOv(mode,el>60000?4:0,{mode,step:el>60000?4:0,start:st,ratings:[],dur:600000,redirect:'',ts:st,free:false,done:false})}}
   return true}if(h==='urge'||h==='trade-urge'){history.replaceState(null,'','#today');if(!P)openOv(h==='urge'?'life':'trade');return true}return false}
 try{const sp=JSON.parse(localStorage.getItem(PK)||'null');if(sp&&sp.step<7)setTimeout(()=>{if(!P)openOv(sp.mode,sp.step,sp)},0)}catch(e){}
-hashOpen();
+setTimeout(hashOpen,0);
 /* ---------- device sync: encrypted file in the user's own private GitHub gist ---------- */
 const SYK='holdsteady.sync';
 let syncCfg=null,syncing=false,syncAgain=false,lastSync=0,syncErr='';
@@ -1456,11 +1501,11 @@ function syncCard(){
 }
 
 /* ---------- auto-update: reload when a newer version is published ---------- */
-const BUILD='202612161000';
+const BUILD='202612161045';
 async function checkUpdate(){if(window.claude||location.protocol!=='https:')return;try{const v=await fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());if(v.build&&v.build!==BUILD){if($('#view').contains(document.activeElement)||(P&&OV.contains(document.activeElement)&&document.activeElement.matches('input,textarea'))){setTimeout(checkUpdate,20000);return}keepP();location.reload()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 setTimeout(checkUpdate,1500);setInterval(checkUpdate,15*60000);
-render();
+render();coachAuto();
 initDb();
 setInterval(()=>{if(!P&&document.activeElement===document.body)header()},60000);
 }
