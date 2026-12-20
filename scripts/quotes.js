@@ -11,6 +11,12 @@ var HS_QUOTES = [
   ['If they can, you can', 'If they can do it so can you. Just control your mind, it\u2019s your only problem now.'],
   ['Focus on today', 'Just stop thinking ahead. Focus on today and think, what can I do which will contribute to my domination on the markets!'],
   ['Have some self respect', 'Stop embarrassing yourself and letting the intrusive thoughts take over. Have some self respect.'],
-  ['Stop rushing it', 'Trust the process. Stop rushing it.']
+  ['Stop rushing it', 'Trust the process. Stop rushing it.'],
+  ['Missing costs nothing', 'Missing an opportunity costs you nothing. Forcing one can cost you everything you\u2019ve worked for.'],
+  ['Just relax', 'You\u2019re trying to achieve in weeks what takes people years. Just fucking relax.'],
+  ['A year from now', 'Imagine where you could be in a year if you stopped repeating the same mistakes.'],
+  ['Keep every promise', 'Imagine waking up tomorrow knowing you actually kept every promise you made to yourself today.'],
+  ['Your younger self', 'Imagine telling your younger self that you gave up because you couldn\u2019t be patient.'],
+  ['Let time pass', 'Please stop making the journey harder than it needs to be. Follow your rules and let time pass.']
 ];
 if (typeof module !== 'undefined') module.exports = HS_QUOTES;
