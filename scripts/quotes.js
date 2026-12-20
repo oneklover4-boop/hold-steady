@@ -24,4 +24,16 @@ var HS_QUOTES = [
   ['Remember why you started', 'Remember why you started. Remember who doubted you. Now put your emotions aside and follow your fucking rules.'],
   ['Tonight\u2019s victory', 'Imagine going to bed tonight knowing you didn\u2019t give in to a single trading impulse. That is a victory, regardless of your P&L.']
 ];
+// Which quotes go where (numbers are positions in the list above, counting from 0).
+var HS_SETS = {
+  // Hourly notifications: 8 AM to 11 PM plus 1 AM = 17, shuffled daily, no repeats.
+  notify: [17, 18, 19, 20, 21, 5, 13, 15, 12, 14, 7, 4, 8, 10, 11, 16, 6],
+  // Kai, the character in the corner.
+  kai: [1, 3, 16, 13, 14, 7, 8, 10, 19, 5],
+  // Urge / emergency button.
+  urge: [0, 2, 4, 6, 9, 11, 17, 18, 20, 21, 12, 15],
+  // Fixed trading reminders: minutes after midnight UK -> quote. 2:25 PM and 2:55 PM.
+  fixed: { 865: 11, 895: 17 }
+};
+HS_QUOTES.sets = HS_SETS;
 if (typeof module !== 'undefined') module.exports = HS_QUOTES;
