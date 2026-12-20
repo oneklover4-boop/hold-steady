@@ -1,7 +1,7 @@
 // Sends the routine reminders. Runs every 15 minutes from .github/workflows/reminders.yml.
 const webpush = require('web-push');
 const JOB = require('./job.js');
-const subs = require('../subscribers.json');
+const subs = require('../subscribers.json').slice();
 const PUBLIC = 'BEPHWEG1sXfmI-00TtLgYqO15phiO5wNqXGrDagrWKpa370fuXs1fD3b2OgyWhfk3gg2BHiP8rTqsmgpWLD0LbA';
 // The daily routine now follows the wake-up time set in the app, so only the
 // fixed market reminders are sent from here. Other nudges show in the app.
@@ -30,7 +30,18 @@ async function loadList() {
       const r = await fetch('https://api.github.com/gists/' + cfg.gist, { headers: h });
       if (!r.ok) continue;
       const g = await r.json();
-      return JSON.parse(g.files['reminders.json'].content);
+      // Devices register themselves from the app as sub-<id>.json files in this gist.
+      for (const [n, f] of Object.entries(g.files || {})) {
+        if (!/^sub-.*\.json$/.test(n)) continue;
+        try {
+          let c = f.content;
+          if (f.truncated && f.raw_url) c = await (await fetch(f.raw_url)).text();
+          const x = JSON.parse(c);
+          if (x && x.sub && x.sub.endpoint && !subs.some(s => s.sub.endpoint === x.sub.endpoint)) subs.push({ name: x.name || n, tz: x.tz || 'Europe/London', sub: x.sub, off: x.off });
+        } catch (e) {}
+      }
+      console.log('devices:', subs.map(s => s.name + ' ' + s.sub.endpoint.slice(-6)).join(', '));
+      try { return JSON.parse(g.files['reminders.json'].content); } catch (e) { return null; }
     } catch (e) {}
   }
   return null;
@@ -53,9 +64,9 @@ async function loadList() {
     for (const [t, title, body, url, key] of due) {
       try {
         await webpush.sendNotification(s.sub, JSON.stringify({ title, body, tag: 'r' + t, url: url || './#today', image: String(key).startsWith('job') ? 'img/blown.jpg' : undefined }), { TTL: 1800 });
-        console.log('sent', title);
+        console.log('sent', s.name, title);
         if (!force) { sent[day + '|' + dev + '|' + key] = 1; changed = true; }
-      } catch (e) { console.log('failed', title, e.statusCode || e.message); }
+      } catch (e) { console.log('failed', s.name, title, e.statusCode || e.message, (e.statusCode === 404 || e.statusCode === 410) ? '(this device unsubscribed, e.g. app removed)' : ''); }
     }
   }
   if (STATE && changed) {
