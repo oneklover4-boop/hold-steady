@@ -137,7 +137,7 @@ function applyRemote(L,fromRoute){remote=L;if(!L)return;const until=Date.parse(L
 async function check(fromRoute,id){const c=cfg();id=id||(c&&c.gist);if(!id)return;try{applyRemote(await readLock(id),fromRoute)}catch(e){}}
 function expiryWatch(){const L=lsJ(LL,null);if(L&&L.state==='LOCKED-ON'&&Date.parse(L.until)<=Date.now()&&cfg()&&!pend)off('expired')}
 async function verify(){const c=cfg();if(!c)return {ok:false,nolink:true,code:0};try{await api('/gists/'+c.gist);const r=await fetch('https://api.github.com/user',{cache:'no-store',headers:{Authorization:'token '+c.token}});return r.ok?{ok:true}:{ok:false,code:r.status}}catch(e){return {ok:false,code:e.code||0}}}
-const HSBUILD='202612201345';function verCheck(){fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v&&v.build&&v.build!==HSBUILD&&!document.querySelector('.uov.show')){const k='hs.reloaded.'+v.build;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.reload()}}}).catch(()=>{})}
+const HSBUILD='202612201350';function verCheck(){fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v&&v.build&&v.build!==HSBUILD&&!document.querySelector('.uov.show')){const k='hs.reloaded.'+v.build;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.reload()}}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verCheck()});setTimeout(verCheck,1000);
 window.HSLock={on,off,check,linked:()=>!!cfg(),verify,why,stat:()=>lsJ('holdsteady.lockstat',null)};
 
@@ -604,7 +604,7 @@ async function reg(ask){
     const c=cfg();if(!c)return st({ok:false,why:'nolink'});
     if(!ask&&localStorage.getItem('holdsteady.pushsent')===j.endpoint)return st({ok:true,dev});
     const rc=await (await fetch('reminders-config.json?'+Date.now(),{cache:'no-store'})).json();
-    const name=/iPad/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent))?'iPad':/iPhone/.test(navigator.userAgent)?'iPhone':'device';
+    const name=/iPhone/.test(navigator.userAgent)?'iPhone':/iPad/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent))?'iPad':'device';
     const body={files:{['sub-'+dev+'.json']:{content:JSON.stringify({name,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/London',sub:j,at:new Date().toISOString()})}}};
     const res=await fetch('https://api.github.com/gists/'+rc.gist,{method:'PATCH',cache:'no-store',headers:{Accept:'application/vnd.github+json','Content-Type':'application/json',Authorization:'token '+c.token},body:JSON.stringify(body)});
     if(!res.ok)return st({ok:false,why:res.status===401||res.status===403?'key':'net',code:res.status});
