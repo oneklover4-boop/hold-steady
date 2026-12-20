@@ -17,6 +17,11 @@ var HS_QUOTES = [
   ['A year from now', 'Imagine where you could be in a year if you stopped repeating the same mistakes.'],
   ['Keep every promise', 'Imagine waking up tomorrow knowing you actually kept every promise you made to yourself today.'],
   ['Your younger self', 'Imagine telling your younger self that you gave up because you couldn\u2019t be patient.'],
-  ['Let time pass', 'Please stop making the journey harder than it needs to be. Follow your rules and let time pass.']
+  ['Let time pass', 'Please stop making the journey harder than it needs to be. Follow your rules and let time pass.'],
+  ['For that little kid', 'Do it for that little kid who dreamed of this for so long. Don\u2019t sacrifice his dreams for five minutes of satisfaction.'],
+  ['You said you\u2019d be different', 'You said you were going to be different. So why are you repeating the same habits that cause so many people to fail?'],
+  ['Years ahead of you', 'Bro, just fucking relax. You have years ahead of you. You don\u2019t need to achieve everything today.'],
+  ['Remember why you started', 'Remember why you started. Remember who doubted you. Now put your emotions aside and follow your fucking rules.'],
+  ['Tonight\u2019s victory', 'Imagine going to bed tonight knowing you didn\u2019t give in to a single trading impulse. That is a victory, regardless of your P&L.']
 ];
 if (typeof module !== 'undefined') module.exports = HS_QUOTES;
