@@ -21,16 +21,18 @@ const STATE = process.argv[2];
 let sent = {}; try { sent = JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch (e) {}
 let changed = false;
 // The app writes the tasks you marked "Remind me" to a secret gist. Its id lives in reminders-config.json.
+let gistOK = false;
 let cfg = {}; try { cfg = require('../reminders-config.json'); } catch (e) {}
 async function loadList() {
   if (!cfg.gist) return null;
-  for (const auth of [true, false]) {
+  for (const auth of [true, false, true, false, true]) {
     try {
       const h = { 'Accept': 'application/vnd.github+json', 'User-Agent': 'hold-steady-reminders' };
       if (auth && process.env.GH_TOKEN) h.Authorization = 'Bearer ' + process.env.GH_TOKEN;
       const r = await fetch('https://api.github.com/gists/' + cfg.gist, { headers: h });
-      if (!r.ok) continue;
+      if (!r.ok) { console.log('gist fetch', auth ? 'auth' : 'public', r.status); await new Promise(z => setTimeout(z, 3000)); continue; }
       const g = await r.json();
+      gistOK = true;
       // Devices register themselves from the app as sub-<id>.json files in this gist.
       for (const [n, f] of Object.entries(g.files || {})) {
         if (!/^sub-.*\.json$/.test(n)) continue;
@@ -38,17 +40,28 @@ async function loadList() {
           let c = f.content;
           if (f.truncated && f.raw_url) c = await (await fetch(f.raw_url)).text();
           const x = JSON.parse(c);
-          if (x && x.sub && x.sub.endpoint && !subs.some(s => s.sub.endpoint === x.sub.endpoint)) subs.push({ name: x.name || n, tz: x.tz || 'Europe/London', sub: x.sub, off: x.off });
+          if (x && x.sub && x.sub.endpoint && !subs.some(s => s.sub.endpoint === x.sub.endpoint)) subs.push({ name: x.name || n, tz: x.tz || 'Europe/London', sub: x.sub, off: x.off, fromGist: 1 });
         } catch (e) {}
       }
       console.log('devices:', subs.map(s => s.name + ' ' + s.sub.endpoint.slice(-6)).join(', '));
       try { return JSON.parse(g.files['reminders.json'].content); } catch (e) { return null; }
-    } catch (e) {}
+    } catch (e) { console.log("gist fetch error", e.message); }
   }
   return null;
 }
 (async () => {
-  const L = await loadList();
+  let L = await loadList();
+  // Keep the last good device list and reminder list, so a failed GitHub fetch doesn't drop devices.
+  const C = sent.__cache || {};
+  if (gistOK) {
+    const extra = subs.filter(x => x.fromGist);
+    const nc = { subs: extra, L };
+    if (JSON.stringify(nc) !== JSON.stringify(C)) { sent.__cache = nc; changed = true; }
+  } else if (C.subs) {
+    for (const x of C.subs) if (!subs.some(s => s.sub.endpoint === x.sub.endpoint)) subs.push(x);
+    if (!L && C.L) L = C.L;
+    console.log('Gist unreachable, using saved copy. devices:', subs.map(s => s.name + ' ' + s.sub.endpoint.slice(-6)).join(', '));
+  }
   console.log(L ? 'Using the app reminder list' : 'Using the fallback list');
   for (const s of subs) {
     const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: s.tz || 'UTC', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(p => [p.type, p.value]));
@@ -76,6 +89,7 @@ async function loadList() {
   if (STATE && changed) {
     const keep = {}; const cutoff = new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10);
     for (const k in sent) if (k.slice(0, 10) >= cutoff) keep[k] = 1;
+    if (sent.__cache) keep.__cache = sent.__cache;
     fs.writeFileSync(STATE, JSON.stringify(keep));
     fs.writeFileSync(STATE + '.changed', '1');
   }
