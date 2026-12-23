@@ -137,17 +137,17 @@ function applyRemote(L,fromRoute){remote=L;if(!L)return;const until=Date.parse(L
 async function check(fromRoute,id){const c=cfg();id=id||(c&&c.gist);if(!id)return;try{applyRemote(await readLock(id),fromRoute)}catch(e){}}
 function expiryWatch(){const L=lsJ(LL,null);if(L&&L.state==='LOCKED-ON'&&Date.parse(L.until)<=Date.now()&&cfg()&&!pend)off('expired')}
 async function verify(){const c=cfg();if(!c)return {ok:false,nolink:true,code:0};try{await api('/gists/'+c.gist);const r=await fetch('https://api.github.com/user',{cache:'no-store',headers:{Authorization:'token '+c.token}});return r.ok?{ok:true}:{ok:false,code:r.status}}catch(e){return {ok:false,code:e.code||0}}}
-const HSBUILD='202612201400';function verCheck(){fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v&&v.build&&v.build!==HSBUILD&&!document.querySelector('.uov.show')){const k='hs.reloaded.'+v.build;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.reload()}}}).catch(()=>{})}
+const HSBUILD='202612231900';function verCheck(){fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v&&v.build&&v.build!==HSBUILD&&!document.querySelector('.uov.show')){const k='hs.reloaded.'+v.build;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.reload()}}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verCheck()});setTimeout(verCheck,1000);
 window.HSLock={on,off,check,linked:()=>!!cfg(),verify,why,stat:()=>lsJ('holdsteady.lockstat',null)};
 
 /* ---- device sync for the new site: encrypted copy in the same private gist (file hold-steady-v2.json) ---- */
-const SF='hold-steady-v2.json',ARR=['entries','trades','commitments','ratings','toolLogs'],OBJ=['tasks','programmeDone','programmeNotes','routineDone','routineSteps','routineNotes','toolPlan','toolDrafts'];
+const SF='hold-steady-v2.json',ARR=['entries','trades','commitments','ratings','toolLogs'],OBJ=['tasks','programmeDone','programmeNotes','routineDone','routineSteps','routineNotes','toolPlan','toolDrafts','routineWake'];
 function mObj(a,b){if(Array.isArray(a)||Array.isArray(b)){const A=Array.isArray(a)?a:[],B=Array.isArray(b)?b:[];const n=Math.max(A.length,B.length),o=[];for(let i=0;i<n;i++)o.push(A[i]!=null&&A[i]!==''?A[i]:B[i]);return o}
  if(a&&b&&typeof a==='object'&&typeof b==='object'){const o={...b};for(const k in a)o[k]=k in b?mObj(a[k],b[k]):a[k];return o}
  if(typeof a==='boolean'||typeof b==='boolean')return !!a||!!b;return (a!=null&&a!=='')?a:b}
 const akey=(k,x)=>k==='commitments'?'c|'+x.date+'|'+x.text:JSON.stringify(x);
-function mergeRemote(D,R){let ch=false;ARR.forEach(k=>{const L=D[k]=D[k]||[],m=new Map(L.map(x=>[akey(k,x),x]));(R[k]||[]).forEach(x=>{const y=m.get(akey(k,x));if(!y){L.push(x);m.set(akey(k,x),x);ch=true}else if(k==='commitments'&&x.done&&!y.done){y.done=true;ch=true}});if(ch)L.sort((a,b)=>String(a.date).localeCompare(String(b.date)))});
+function mergeRemote(D,R){let ch=false;{const a=D.routineCfg||{},c=R.routineCfg;if(c&&(c.u||0)>(a.u||0)){D.routineCfg=c;ch=true}}ARR.forEach(k=>{const L=D[k]=D[k]||[],m=new Map(L.map(x=>[akey(k,x),x]));(R[k]||[]).forEach(x=>{const y=m.get(akey(k,x));if(!y){L.push(x);m.set(akey(k,x),x);ch=true}else if(k==='commitments'&&x.done&&!y.done){y.done=true;ch=true}});if(ch)L.sort((a,b)=>String(a.date).localeCompare(String(b.date)))});
  OBJ.forEach(k=>{const b=JSON.stringify(D[k]||{});D[k]=mObj(D[k]||{},R[k]||{});if(JSON.stringify(D[k])!==b)ch=true});
  if(R.start&&D.start&&R.start<D.start){D.start=R.start;ch=true}return ch}
 async function aesKey(pass,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
@@ -158,7 +158,7 @@ async function syncV2(){const c=cfg();if(!c||!c.pass||!(window.crypto&&crypto.su
   if(f){let t=f.content;if(f.truncated&&f.raw_url)t=await (await fetch(f.raw_url,{cache:'no-store'})).text();const j=JSON.parse(t);
    const R=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(j.iv)},await aesKey(c.pass,b64d(j.salt)),b64d(j.ct))));changed=mergeRemote(data,R)}
   if(changed){localStorage.setItem(V2,JSON.stringify(data));const cp=typeof currentPage!=='undefined'?currentPage:'';if(cp&&cp!=='emergency'&&!document.querySelector('.uov.show')&&!document.activeElement?.matches?.('input,textarea,select'))render(cp)}
-  const out={};ARR.concat(OBJ).forEach(k=>out[k]=data[k]);out.start=data.start;const body=JSON.stringify(out);
+  const out={};ARR.concat(OBJ).forEach(k=>out[k]=data[k]);out.routineCfg=data.routineCfg;out.start=data.start;const body=JSON.stringify(out);
   if(!f||changed||body!==syncV2.lastSent){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await aesKey(c.pass,salt),new TextEncoder().encode(body));
    const files={[SF]:{content:JSON.stringify({app:'hold-steady-v2',salt:b64e(salt),iv:b64e(iv),ct:b64e(ct)})}};if(pend)files.lock={content:JSON.stringify(pend)};
    await api('/gists/'+c.gist,{method:'PATCH',body:JSON.stringify({files})});syncV2.lastSent=body}
@@ -446,7 +446,7 @@ let d=dayNum(),lesson=lessons[(d-1)%lessons.length],routineCount=routineDoneCoun
 html=`<section class="hero"><div class="eyebrow">DAY ${d} OF 30</div><h1>Strengthen the pause<br>between urge and action.</h1><p>Practise choosing your response, one day at a time.</p><div class="quote" id="hsHeroQ">“${esc(hsHero())}”</div></section>
 <section class="card next-step-card" style="margin-top:24px"><div class="next-step-copy"><div class="eyebrow">YOUR NEXT STEP</div><h3>${dayDone?'Today’s exercise is complete':PROGRAMME[d-1][0]}</h3><p>${dayDone?'You can review your notes or continue with your daily routine.':PROGRAMME[d-1][1]}</p><div class="actions"><button class="btn" onclick="openProgrammeDay(${d})">${dayDone?'Review today’s exercise':'Start today’s exercise'}</button></div></div></section>
 <div class="sectionhead"><h2>Throughout your day</h2></div><div class="home-flow">
-<button class="home-row" onclick="setPage('routine')"><span class="home-card-icon">☼</span><span><strong>Follow your daily routine</strong><small>${coreRoutineCount()} of 12 daily activities complete · Morning to evening</small></span><span class="row-action">Open</span></button>
+<button class="home-row" onclick="setPage('routine')"><span class="home-card-icon">☼</span><span><strong>Follow your daily routine</strong><small>${coreRoutineCount()} of ${ROUTINE.filter(x=>!OPTIONAL_ROUTINE.has(x.id)).length} daily activities complete · Morning to evening</small></span><span class="row-action">Open</span></button>
 ${todayToolRow()}
 <button class="home-row" onclick="setPage('urge')"><span class="home-card-icon">◎</span><span><strong>When an urge appears</strong><small>Pause, choose, and record your response.</small></span><span class="row-action">Open</span></button>
 <button class="home-row" onclick="setPage('reflect')"><span class="home-card-icon">⌁</span><span><strong>Reflect at the end of the day</strong><small>Review your choices and plan one improvement.</small></span><span class="row-action">Open</span></button>
@@ -621,6 +621,46 @@ window.HSpush=async function(btn){if(btn){btn.disabled=true;btn.textContent='Tur
 window.HSpushHTML=function(){const x=lsJ('holdsteady.pushstat',null);return `<div class="card span-12" id="hsPush"><div class="eyebrow">NOTIFICATIONS</div><h3>Reminders on this device</h3><p class="tiny" id="hsPushStat"></p><button class="btn" onclick="HSpush(this)">${x&&x.ok?'Re-register this device':'Turn on notifications'}</button><p class="tiny">Each Home Screen copy needs this once. If you add a new copy, open it and tap the button.</p></div>`};
 function bar(){if(document.getElementById('hsPushBar'))return;const d=document.createElement('div');d.id='hsPushBar';d.style.cssText='display:none;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9998;background:#13202b;border:1px solid #c9a96e;border-radius:14px;padding:12px 14px;gap:10px;align-items:center;color:#e9e3d6;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.4)';d.innerHTML='<span style="flex:1">Your reminders are off on this copy of the app.</span><button class="btn" style="white-space:nowrap" onclick="HSpush(this).then(x=>{if(x.ok)document.getElementById(\'hsPushBar\').style.display=\'none\'})">Turn on</button><button aria-label="Close" style="background:none;border:0;color:#9aa;font-size:20px" onclick="sessionStorage.setItem(\'hs.pushbar.x\',1);this.parentNode.style.display=\'none\'">×</button>';document.body.appendChild(d)}
 window.addEventListener('load',()=>{bar();setTimeout(()=>reg(false),2500);setInterval(()=>{const el=document.getElementById('hsPushStat');if(el&&!el.dataset.p){el.dataset.p=1;paint()}},700)});
+})();
+</script>
+<script>/* Routine follows your wake time + add/remove items */
+(function(){
+const BASE=ROUTINE.map(x=>({...x})),BASEDET={...ROUTINE_DETAIL},FIXED={pretrade:1,market:1},DEFW=420;
+const toMin=t=>{const m=/^(\d+):(\d+)\s*(AM|PM)$/i.exec(t||'');if(!m)return null;let h=+m[1]%12;if(/pm/i.test(m[3]))h+=12;return h*60+ +m[2]};
+const fmt=m=>{m=((Math.round(m)%1440)+1440)%1440;let h=Math.floor(m/60),mm=m%60,ap=h<12?'AM':'PM';h=h%12||12;return h+':'+String(mm).padStart(2,'0')+' '+ap};
+BASE.forEach((x,i)=>{const c=toMin(x.time);x._fixed=!!FIXED[x.id];x._text=c==null;x._min=c==null?null:(x._fixed?c:c-DEFW)});
+function cfg(){const c=data.routineCfg=data.routineCfg&&typeof data.routineCfg==='object'&&!Array.isArray(data.routineCfg)?data.routineCfg:{};c.hidden=Array.isArray(c.hidden)?c.hidden:[];c.custom=Array.isArray(c.custom)?c.custom:[];return c}
+function wakeToday(){return (data.routineWake||{})[today()]}
+window.hsWakeMin=function(){const w=wakeToday();return typeof w==='number'?w:null};
+function rebuild(){const c=cfg(),w=hsWakeMin()??DEFW,list=[];let last=w;
+ BASE.forEach(x=>{if(c.hidden.includes(x.id))return;let y={...x},m;
+  if(x._text){m=last+1;y.time=x.time}else{m=x._fixed?x._min:w+x._min;y.time=fmt(m)}y._sort=m;if(!x._text)last=m;list.push(y)});
+ c.custom.forEach(u=>{const m=u.mode==='clock'?u.min:w+u.min;list.push({id:u.id,title:u.title,desc:u.desc||'Your own routine item.',time:fmt(m),_sort:m,steps:u.steps});
+  ROUTINE_DETAIL[u.id]=(u.steps&&u.steps.length?u.steps:[u.title]).map(s=>[s,''])});
+ list.forEach(y=>{const m=y._sort;y.period=m<720?'Morning':m<1020?'Afternoon':'Evening'});
+ list.sort((a,b)=>a._sort-b._sort);ROUTINE.length=0;list.forEach(y=>ROUTINE.push(y))}
+window.hsRoutineRebuild=rebuild;
+window.hsImUp=function(){const d=new Date();data.routineWake=data.routineWake||{};data.routineWake[today()]=d.getHours()*60+d.getMinutes();data.routineCfg=cfg();save();render('routine')};
+window.hsSetWake=function(v){const m=/^(\d+):(\d+)$/.exec(v||'');if(!m)return;data.routineWake=data.routineWake||{};data.routineWake[today()]=+m[1]*60+ +m[2];save();render('routine')};
+function touch(){cfg().u=Date.now();save();render('routine')}
+window.hsHideItem=function(id){const c=cfg();if(!c.hidden.includes(id))c.hidden.push(id);touch()};
+window.hsShowItem=function(id){const c=cfg();c.hidden=c.hidden.filter(x=>x!==id);touch()};
+window.hsDelCustom=function(id){const c=cfg();c.custom=c.custom.filter(x=>x.id!==id);touch()};
+window.hsAddItem=function(){const g=id=>document.getElementById(id),title=(g('hsNewTitle').value||'').trim();if(!title){g('hsNewTitle').focus();return}
+ const mode=g('hsNewMode').value;let min;if(mode==='clock'){const m=/^(\d+):(\d+)$/.exec(g('hsNewClock').value||'');if(!m){g('hsNewClock').focus();return}min=+m[1]*60+ +m[2]}else{min=(+g('hsNewH').value||0)*60+(+g('hsNewM').value||0)}
+ const steps=(g('hsNewSteps').value||'').split('\n').map(s=>s.trim()).filter(Boolean);
+ cfg().custom.push({id:'c'+Date.now().toString(36),title,mode,min,steps});touch()};
+window.hsModeSwap=function(v){document.getElementById('hsNewAfter').style.display=v==='clock'?'none':'';document.getElementById('hsNewClockWrap').style.display=v==='clock'?'':'none'};
+const pad=n=>String(n).padStart(2,'0'),hm=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);
+const offTxt=m=>{const h=Math.floor(m/60),mm=m%60;return m<=0?'when you wake':(h?h+'h ':'')+(mm?mm+'m ':'')+'after waking'};
+function wakeHTML(){const w=hsWakeMin();return `<div style="margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px">${w==null?`<button class="btn" onclick="hsImUp()">I’m up</button><span class="tiny">Times below assume you got up at 7:00 AM. Tap when you get up and they move with you.</span>`:`<span class="tiny">You got up at <b>${fmt(w)}</b>. Times below follow that.</span><input type="time" value="${hm(w)}" onchange="hsSetWake(this.value)" style="width:auto;padding:6px 8px" aria-label="Change wake time">`}</div>`}
+function editHTML(){const c=cfg();const rows=BASE.map(x=>{const off=c.hidden.includes(x.id);return `<div class="entry" style="display:flex;justify-content:space-between;align-items:center;gap:10px${off?';opacity:.55':''}"><span><strong>${esc(x.title)}</strong><br><span class="tiny">${x._fixed?'Fixed at '+esc(x.time):x._text?esc(x.time):offTxt(x._min)}</span></span>${off?`<button class="btn secondary" onclick="hsShowItem('${x.id}')">Add back</button>`:`<button class="btn ghost" onclick="hsHideItem('${x.id}')">Remove</button>`}</div>`}).join('')
+ +c.custom.map(u=>`<div class="entry" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span><strong>${esc(u.title)}</strong><br><span class="tiny">${u.mode==='clock'?'Fixed at '+fmt(u.min):offTxt(u.min)} · added by you</span></span><button class="btn ghost" onclick="hsDelCustom('${u.id}')">Remove</button></div>`).join('');
+ return `<details class="card" id="hsEditRoutine" style="margin-top:22px"${window.hsEditOpen?' open':''} ontoggle="window.hsEditOpen=this.open"><summary style="cursor:pointer;color:var(--gold2);font-weight:700">Edit my routine</summary><p class="tiny" style="margin-top:10px">Remove anything you don’t do, or add your own. Items move with the time you get up unless you give them a fixed time.</p>${rows}<div class="line"></div><h3>Add an item</h3><div class="field"><label for="hsNewTitle">WHAT IS IT?</label><input id="hsNewTitle" placeholder="e.g. Cold shower"></div><div class="field"><label for="hsNewMode">WHEN?</label><select id="hsNewMode" onchange="hsModeSwap(this.value)"><option value="wake">A set time after I wake up</option><option value="clock">A fixed clock time</option></select></div><div class="field" id="hsNewAfter"><label>HOW LONG AFTER WAKING?</label><div style="display:flex;gap:8px;align-items:center"><input id="hsNewH" type="number" min="0" max="23" value="0" style="width:80px"> hours <input id="hsNewM" type="number" min="0" max="59" step="5" value="30" style="width:80px"> minutes</div></div><div class="field" id="hsNewClockWrap" style="display:none"><label for="hsNewClock">TIME</label><input id="hsNewClock" type="time" value="12:00" style="width:auto"></div><div class="field"><label for="hsNewSteps">STEPS TO TICK (optional, one per line)</label><textarea id="hsNewSteps" placeholder="Leave empty for a single tick"></textarea></div><button class="btn" onclick="hsAddItem()">Add to my routine</button></details>`}
+const origHTML=routineHTML;
+routineHTML=function(){rebuild();let h=origHTML();h=h.replace(/(<div class="progress"><span style="width:[^"]*"><\/span><\/div>)/,'$1'+wakeHTML());return h+editHTML()};
+rebuild();
+if(typeof currentPage!=='undefined'&&currentPage==='routine')render('routine');
 })();
 </script>
 <script>
