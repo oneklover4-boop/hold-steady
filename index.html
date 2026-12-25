@@ -137,12 +137,12 @@ function applyRemote(L,fromRoute){remote=L;if(!L)return;const until=Date.parse(L
 async function check(fromRoute,id){const c=cfg();id=id||(c&&c.gist);if(!id)return;try{applyRemote(await readLock(id),fromRoute)}catch(e){}}
 function expiryWatch(){const L=lsJ(LL,null);if(L&&L.state==='LOCKED-ON'&&Date.parse(L.until)<=Date.now()&&cfg()&&!pend)off('expired')}
 async function verify(){const c=cfg();if(!c)return {ok:false,nolink:true,code:0};try{await api('/gists/'+c.gist);const r=await fetch('https://api.github.com/user',{cache:'no-store',headers:{Authorization:'token '+c.token}});return r.ok?{ok:true}:{ok:false,code:r.status}}catch(e){return {ok:false,code:e.code||0}}}
-const HSBUILD='202612231915';function verCheck(){fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v&&v.build&&v.build!==HSBUILD&&!document.querySelector('.uov.show')){const k='hs.reloaded.'+v.build;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.reload()}}}).catch(()=>{})}
+const HSBUILD='202612251100';function verCheck(){fetch('version.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v&&v.build&&v.build!==HSBUILD&&!document.querySelector('.uov.show')){const k='hs.reloaded.'+v.build;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,1);location.reload()}}}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verCheck()});setTimeout(verCheck,1000);
 window.HSLock={on,off,check,linked:()=>!!cfg(),verify,why,stat:()=>lsJ('holdsteady.lockstat',null)};
 
 /* ---- device sync for the new site: encrypted copy in the same private gist (file hold-steady-v2.json) ---- */
-const SF='hold-steady-v2.json',ARR=['entries','trades','commitments','ratings','toolLogs'],OBJ=['tasks','programmeDone','programmeNotes','routineDone','routineSteps','routineNotes','toolPlan','toolDrafts','routineWake'];
+const SF='hold-steady-v2.json',ARR=['entries','trades','commitments','ratings','toolLogs'],OBJ=['tasks','programmeDone','programmeNotes','routineDone','routineSteps','routineNotes','toolPlan','toolDrafts','routineWake','routineAt','routineMoved'];
 function mObj(a,b){if(Array.isArray(a)||Array.isArray(b)){const A=Array.isArray(a)?a:[],B=Array.isArray(b)?b:[];const n=Math.max(A.length,B.length),o=[];for(let i=0;i<n;i++)o.push(A[i]!=null&&A[i]!==''?A[i]:B[i]);return o}
  if(a&&b&&typeof a==='object'&&typeof b==='object'){const o={...b};for(const k in a)o[k]=k in b?mObj(a[k],b[k]):a[k];return o}
  if(typeof a==='boolean'||typeof b==='boolean')return !!a||!!b;return (a!=null&&a!=='')?a:b}
@@ -640,8 +640,28 @@ function rebuild(){const c=cfg(),w=hsWakeMin()??DEFW,list=[];let last=w;
  list.forEach(y=>{const m=y._sort;y.period=m<720?'Morning':m<1020?'Afternoon':'Evening'});
  list.sort((a,b)=>a._sort-b._sort);ROUTINE.length=0;list.forEach(y=>ROUTINE.push(y))}
 window.hsRoutineRebuild=rebuild;
-window.hsImUp=function(){const d=new Date();data.routineWake=data.routineWake||{};data.routineWake[today()]=d.getHours()*60+d.getMinutes();data.routineCfg=cfg();save();render('routine')};
-window.hsSetWake=function(v){const m=/^(\d+):(\d+)$/.exec(v||'');if(!m)return;data.routineWake=data.routineWake||{};data.routineWake[today()]=+m[1]*60+ +m[2];save();render('routine')};
+
+/* Fresh day on "I'm up": routine ticks made last night (after midnight, before waking) move to yesterday */
+const ST=['routineDone','routineSteps','routineNotes'];
+function dkey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function yKey(){const d=new Date(today()+'T12:00:00');d.setDate(d.getDate()-1);return dkey(d)}
+function stamp(id){const t=today();data.routineAt=data.routineAt||{};(data.routineAt[t]=data.routineAt[t]||{})[id]=Date.now();save()}
+['setRoutineAction','routineToggle','setRoutineNote'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(id){stamp(id);return f.apply(this,arguments)}});
+setRoutineAction=window.setRoutineAction;routineToggle=window.routineToggle;setRoutineNote=window.setRoutineNote;
+function moveTo(t,y,id){let any=false;ST.forEach(k=>{const S=data[k]=data[k]||{},v=S[t]&&S[t][id];if(v==null||v===''||(typeof v==='object'&&!Object.keys(v).length)){if(S[t])delete S[t][id];return}S[y]=S[y]||{};const o=S[y][id];
+  if(typeof v==='boolean')S[y][id]=!!o||v;else if(typeof v==='object'){S[y][id]=Object.assign({},v,o||{});Object.keys(v).forEach(i=>{if(v[i])S[y][id][i]=true})}else S[y][id]=o&&String(o).trim()?o+'\n'+v:v;
+  delete S[t][id];any=true});return any}
+function applyMoved(){const t=today(),M=(data.routineMoved||{})[t];if(!M)return false;const y=yKey(),A=(data.routineAt||{})[t]||{};let ch=false;
+ Object.keys(M).forEach(id=>{if(A[id]&&A[id]>M[id])return;if(moveTo(t,y,id))ch=true;else ST.forEach(k=>{if(data[k]&&data[k][t]&&id in data[k][t]){delete data[k][t][id];ch=true}})});
+ if(ch){data.tasks=data.tasks||{};(data.tasks[y]=data.tasks[y]||{}).routine=true;(data.tasks[t]=data.tasks[t]||{}).routine=coreRoutineCount()>0;save()}return ch}
+window.hsFreshDay=function(wakeMin){const t=today(),d=new Date(t+'T00:00:00'),cut=d.getTime()+Math.min(wakeMin-30,300)*60000,A=(data.routineAt||{})[t]||{},ids=new Set();
+ ST.forEach(k=>Object.keys((data[k]||{})[t]||{}).forEach(id=>ids.add(id)));
+ const now=Date.now();data.routineMoved=data.routineMoved||{};const M=data.routineMoved[t]=data.routineMoved[t]||{};
+ ids.forEach(id=>{if(!A[id]||A[id]<cut)M[id]=now});applyMoved();save()};
+const origRender=render;render=function(p){try{applyMoved()}catch(e){}return origRender.apply(this,arguments)};
+try{const t=today(),w=(data.routineWake||{})[t];if(typeof w==='number'&&!(data.routineMoved||{})[t]&&!localStorage.getItem('hs.fresh1')){localStorage.setItem('hs.fresh1','1');hsFreshDay(w)}}catch(e){}
+window.hsImUp=function(){const d=new Date();data.routineWake=data.routineWake||{};data.routineWake[today()]=d.getHours()*60+d.getMinutes();hsFreshDay(data.routineWake[today()]);data.routineCfg=cfg();save();render('routine')};
+window.hsSetWake=function(v){const m=/^(\d+):(\d+)$/.exec(v||'');if(!m)return;data.routineWake=data.routineWake||{};data.routineWake[today()]=+m[1]*60+ +m[2];hsFreshDay(data.routineWake[today()]);save();render('routine')};
 function touch(){cfg().u=Date.now();save();render('routine')}
 window.hsHideItem=function(id){const c=cfg();if(!c.hidden.includes(id))c.hidden.push(id);touch()};
 window.hsShowItem=function(id){const c=cfg();c.hidden=c.hidden.filter(x=>x!==id);touch()};
